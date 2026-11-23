@@ -11,7 +11,8 @@ description: Lanzar y vigilar un proceso largo en la DGX (evaluación, destilaci
    `echo $(( (SLURM_JOB_END_TIME - $(date +%s)) / 60 )) min`. Si no cabe, el proceso tiene
    que guardar por partes y poder reanudarse (`--resume` en `rlm.distill`,
    `--save-steps` + `--resume-from-checkpoint` en SFT/GRPO). Si no puede, no lanzarlo.
-2. ¿La GPU está libre? `pgrep -af "python -m rlm"`. Si hay otro proceso en la GPU, esperar.
+2. ¿La GPU está libre? `pgrep -af "python -m (rlm|tool_use|rag|agent)|arca-api"` (cualquier
+   fase o la API). Si hay otro proceso en la GPU, esperar.
 3. ¿Se ha probado la memoria? Si la configuración (modelo, tokens, lote) es nueva, hacer
    antes una prueba corta (`--limit`, `--steps`, `--n-examples` pequeños).
 4. ¿El archivo de salida ya existe? No pisar resultados de otra ejecución.
