@@ -2084,3 +2084,53 @@ Juicio de las 57 respuestas de cada generador:
   15 de 30).
 - **`/rag` cumple por HTTP todo lo que mira el corrector.** El script queda para probar la
   demo contra ngrok.
+
+---
+
+### 2026-11-23 · Fase 3 · Ajuste de Qwen3-Embedding con pares sintéticos
+
+**Qué queríamos saber.** Si ajustar el modelo de embeddings con pares pregunta-fragmento de
+nuestro dominio (la pérdida contrastiva de clase) mejora la recuperación, y en particular el hueco
+de vocabulario.
+
+**Qué hicimos.** `rag/finetune_embed.py`.
+- **Pares.** Qwen3-1.7B escribió, para 1.500 fragmentos elegidos al azar en el índice de `/rag`,
+  la pregunta que haría un inversor con palabras corrientes
+  (`reports/fase3/phase3_finetune_pairs.jsonl`). Se excluyeron los 209 fragmentos relevantes del
+  conjunto dorado y sus vecinos (±2), para no aprender el examen.
+- **Entrenamiento.** `MultipleNegativesRankingLoss` (negativos del propio lote), con la pregunta
+  embebida con la instrucción de consulta, como al recuperar. Una época, lotes de 16, 384 tokens.
+  El primer intento se quedó sin memoria: la GPU de 71 GB estaba compartida con las
+  evaluaciones de la fase 2 (`logs/fase3_finetune_oom.log`).
+- **Dos ejecuciones:**
+  - (a) los 1.500 pares, lr 2e-5;
+  - (b) como mucho 30 pares por documento (426 pares), lr 1e-5 (`--max-per-doc 30`).
+- **Evaluación.** Las 51 preguntas con el troceado de `/rag`, modelo original frente a ajustado
+  (`reports/fase3/phase3_finetune_eval{,_max30}.json`).
+
+**Qué pasó.**
+
+| 51 preguntas | Acierto@1 | Acierto@5 | Acierto@10 | MRR |
+|---|---|---|---|---|
+| Denso original | 29,4 % | 58,8 % | 72,5 % | 0,425 |
+| Denso, ajuste (a) 1.500 pares | 23,5 % | 45,1 % | 56,9 % | **0,346** |
+| Denso, ajuste (b) 426 equilibrados | 33,3 % | 56,9 % | 64,7 % | 0,425 |
+| Híbrido original | 29,4 % | 56,9 % | 72,5 % | 0,429 |
+| Híbrido, ajuste (a) | 25,5 % | 52,9 % | 56,9 % | 0,359 |
+| Híbrido, ajuste (b) | 35,3 % | 56,9 % | 68,6 % | 0,449 |
+
+- 708 de los 1.500 pares (47 %) y 1.395 (93 %) salen, respectivamente, de la LIRPF y su
+  reglamento y del BOE. Son preguntas sobre planes de pensiones, acciones o Canarias con un «al
+  alquilar una vivienda» añadido.
+- La pérdida final fue 0,18 en (a): el modelo aprendió los pares, no las preguntas reales.
+
+**Qué concluimos.**
+- **Al muestrear fragmentos al azar, los pares copian la distribución del corpus, no la de las
+  preguntas.** Nuestro corpus está lleno de distractores a propósito, y el ajuste (a) enseñó al
+  modelo a acercarlos a las preguntas de alquiler. Es el mismo efecto que la instrucción de
+  dominio.
+- **Equilibrando por documento ya no empeora, pero tampoco mejora de forma fiable.** Sube el
+  acierto@1 y baja el @10, y +0,02 de MRR del híbrido está dentro del ruido de 51 preguntas
+  (±0,06 en validación cruzada). No se adopta.
+- Para que valga la pena harían falta preguntas más realistas, de un modelo mayor o escritas por
+  nosotros, y más de las que caben en una tarde. El reranker da más mejora con menos riesgo.

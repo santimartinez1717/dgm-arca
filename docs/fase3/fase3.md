@@ -298,7 +298,7 @@ mano, convertida en una prueba que se puede repetir cada vez que se descarga el 
 | Reranker (Qwen3-Reranker-0.6B) | Hecho, opcional en `/rag` | Acierto@5 del 58,8 % al **66,7 %**, MRR de 0,428 a **0,480** |
 | Reescritura de la consulta (HyDE, varias consultas) | Hecho, **no compensa** | HyDE: MRR 0,428 → 0,440 (13 mejoran, 11 empeoran); varias consultas: 0,333 |
 | Fidelidad con un modelo juez (Qwen3-4B) | Hecho; **no sustituye el juicio humano** | Coincide en 29 de 34 respuestas (correcta / no correcta) |
-| Ajuste del modelo de embeddings | Pares generados; entrenamiento pendiente | — |
+| Ajuste del modelo de embeddings | Hecho, **no se adopta** | 1.500 pares al azar: MRR 0,425 → 0,346; 426 equilibrados: 0,425 → 0,425 (denso) |
 | Opción 2: memoria de problemas resueltos para la fase 1 | En espera | Código listo (`rag/case_memory.py`), sin ejecutar |
 
 **Reranker** ([`rag/rerank.py`](../../rag/rerank.py),
@@ -322,6 +322,15 @@ mano, convertida en una prueba que se puede repetir cada vez que se descarga el 
   entregas».
 - **Varias consultas** empeora: las reformulaciones se van a otros temas («¿los honorarios en
   relación con el IVA y el IRPF?») y la fusión diluye la pregunta original.
+
+**Ajuste del modelo de embeddings** ([`rag/finetune_embed.py`](../../rag/finetune_embed.py)).
+Qwen3-1.7B escribe una pregunta corriente para cada fragmento, y se entrena con la pérdida
+contrastiva de clase, sin los fragmentos del conjunto dorado ni sus vecinos.
+- **Con 1.500 fragmentos al azar empeora mucho** (MRR del denso, de 0,425 a 0,346). El 47 % de los
+  pares salen de la LIRPF y su reglamento (pensiones, acciones…), y el modelo aprende a acercar
+  esos distractores a las preguntas de alquiler.
+- **Limitando a 30 pares por documento ya no empeora, pero tampoco mejora más allá del ruido.**
+  La lección: los pares sintéticos copian la distribución del corpus, no la de las preguntas.
 
 **Juez de fidelidad** ([`rag/judge.py`](../../rag/judge.py),
 [`rag/eval_judge.py`](../../rag/eval_judge.py)). Qwen3-4B lee la pregunta, la respuesta de

@@ -84,7 +84,7 @@ def make_pairs(n: int, batch_size: int) -> None:
             )
 
 
-def train(epochs: int, batch_size: int, lr: float) -> None:
+def train(epochs: int, batch_size: int, lr: float, max_per_doc: int = 0) -> None:
     from datasets import Dataset
     from sentence_transformers import (
         SentenceTransformer,
@@ -96,6 +96,18 @@ def train(epochs: int, batch_size: int, lr: float) -> None:
     from rag.embed import DEFAULT_MODEL, DEFAULT_QUERY_INSTRUCTION
 
     pairs = [json.loads(line) for line in PAIRS_PATH.read_text(encoding="utf-8").splitlines()]
+    if max_per_doc:
+        # random chunks mirror the corpus (93 % BOE, 47 % LIRPF + RIRPF: the distractors), not
+        # the questions; a cap per document keeps the long tax laws from dominating
+        per_doc: dict[str, int] = {}
+        kept = []
+        for p in pairs:
+            doc = p["chunk_id"].rsplit("-", 1)[0]
+            per_doc[doc] = per_doc.get(doc, 0) + 1
+            if per_doc[doc] <= max_per_doc:
+                kept.append(p)
+        print(f"{len(kept)} of {len(pairs)} pairs with at most {max_per_doc} per document")
+        pairs = kept
     data = Dataset.from_dict(
         {"anchor": [p["question"] for p in pairs], "positive": [p["chunk"] for p in pairs]}
     )
@@ -121,11 +133,12 @@ def train(epochs: int, batch_size: int, lr: float) -> None:
         loss=MultipleNegativesRankingLoss(model),
     )
     trainer.train()
-    model.save(str(MODEL_DIR))
-    print(f"saved {MODEL_DIR} ({len(pairs)} pairs)")
+    model_dir = MODEL_DIR.with_name(MODEL_DIR.name + (f"_max{max_per_doc}" if max_per_doc else ""))
+    model.save(str(model_dir))
+    print(f"saved {model_dir} ({len(pairs)} pairs)")
 
 
-def evaluate(out: Path) -> None:
+def evaluate(out: Path, model_dir: Path = MODEL_DIR) -> None:
     from rag.chunking import SentenceCache, semantic_chunks
     from rag.embed import DEFAULT_MODEL, Embedder
     from rag.evaluate import load_gold, rank_lists, score_rankings
@@ -147,7 +160,7 @@ def evaluate(out: Path) -> None:
     bm25 = BM25Retriever(chunks)
     bm25_pools = [bm25.search(q, 20) for q in questions]
     report = {}
-    for name, embedder in (("original", base), ("ajustado", Embedder(str(MODEL_DIR)))):
+    for name, embedder in (("original", base), ("ajustado", Embedder(str(model_dir)))):
         dense = DenseRetriever(chunks, embedder, c.index_dir)
         dense_pools = dense.search_many(questions, 20)
         hybrid = [
@@ -175,14 +188,19 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=1)
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--lr", type=float, default=2e-5)
+    parser.add_argument("--max-per-doc", type=int, default=0, help="cap of pairs per document")
     args = parser.parse_args()
     if args.eval:
-        evaluate(Path("reports/fase3/phase3_finetune_eval.json"))
+        suffix = f"_max{args.max_per_doc}" if args.max_per_doc else ""
+        evaluate(
+            Path(f"reports/fase3/phase3_finetune_eval{suffix}.json"),
+            MODEL_DIR.with_name(MODEL_DIR.name + suffix),
+        )
         return
     if args.pairs:
         make_pairs(args.pairs, batch_size=8)
     if not args.no_train:
-        train(args.epochs, args.batch_size, args.lr)
+        train(args.epochs, args.batch_size, args.lr, args.max_per_doc)
 
 
 if __name__ == "__main__":
