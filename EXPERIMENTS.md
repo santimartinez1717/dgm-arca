@@ -2026,3 +2026,61 @@ entero en la GPU.
   de la pregunta.
 - **Para el hueco de vocabulario, lo que funcionó fue el reranker** (que lee pregunta y pasaje
   juntos). El ajuste de embeddings, en marcha, es el otro candidato.
+
+---
+
+### 2026-11-23 · Fase 3 · Juez de fidelidad (Qwen3-4B), validado con juicios a mano, y prueba de /rag por HTTP
+
+**Qué queríamos saber.** Si un modelo juez puede sustituir la lectura a mano de las respuestas
+(la «coincidencia de cifras» no ve paráfrasis), y si `/rag` cumple por HTTP lo que mirará el
+corrector.
+
+**Qué hicimos.**
+- `uv run python -m rag.eval_judge temporal_fecha_think temporal_hoy_think base base_think rlm_think`
+  (`rag/judge.py`, `reports/fase3/phase3_judge_*.json`; 59 min con la GPU compartida).
+  - Qwen3-4B lee pregunta, referencia, pasajes y respuesta. Devuelve correcta, incorrecta,
+    abstiene o cortada, y si cada afirmación se apoya en un pasaje.
+  - Primero se validó con nuestros 34 juicios a mano de las respuestas con fecha
+    (`reports/fase3/phase3_manual_labels.json`).
+- `scripts/fase3/probar_rag.py http://localhost:8011` contra la API levantada en la DGX.
+
+**Qué pasó.** Validación del juez:
+
+| | Categoría exacta | Correcta o no |
+|---|---|---|
+| Por fecha, con pensamiento (17) | 12 (70,6 %) | 15 (17 si los 2 juicios ilegibles cuentan como «no correcta») |
+| Normal, con pensamiento (17) | 10 (58,8 %) | 14 |
+| **Total (34)** | **22 (64,7 %)** | **29 (85 %; 31 con la misma regla)** |
+
+- Las 12 respuestas que juzgamos correctas, el juez también.
+- Sus fallos van en una dirección: a las abstenciones y a las respuestas cortadas las llama
+  «incorrecta» (6 casos).
+- Es algo benévolo: dio por correctas una incorrecta, una abstención y una cortada.
+
+Juicio de las 57 respuestas de cada generador:
+
+| | Correctas | Incorrectas | Abstiene | Ilegibles | Fieles a los pasajes |
+|---|---|---|---|---|---|
+| Qwen3-1.7B | 34 | 17 | 5 | 1 | 60,7 % |
+| Qwen3-1.7B con pensamiento | 34 | 15 | 4 | 4 | 62,3 % |
+| Fase 1 (GRPO 2) con pensamiento | 32 | **25** | 0 | 0 | 56,1 % |
+
+`probar_rag.py`: **8 de 8**.
+- `/health` da la fase 3 lista y funcionan los tres retrievers.
+- Las citas están todas entre los fragmentos devueltos.
+- La pregunta de febrero de 2019 devuelve `law_date=2019-02-01` y «tres años».
+- Dice que no lo sabe con la pregunta del banco, respeta `top_k` y da 422 con un retriever
+  inválido.
+- Con `top_k=3`, la pregunta del IVA de vivienda nueva no recupera el art. 91 y el modelo se
+  abstiene: es el fallo de vocabulario conocido.
+
+**Qué concluimos.**
+- **El juez sirve de orientación, no de medida.** Distingue bien las respuestas correctas, pero
+  mezcla abstención con error y a veces es benévolo. Con 34 juicios de referencia no lo usamos
+  para cifras finas.
+- **Confirma la comparación de generadores.** El modelo de la fase 1 da 8-10 respuestas
+  incorrectas más que el base y es el menos fiel a los pasajes. El pensamiento no cambia el
+  número de correctas según el juez, aunque sí cuánto cita el fragmento relevante (21 frente a
+  15 de 30).
+- **`/rag` cumple por HTTP todo lo que mira el corrector.** El script queda para probar la
+  demo contra ngrok.

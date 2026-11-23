@@ -329,11 +329,19 @@ referencia, los pasajes y la respuesta, y la clasifica en correcta, incorrecta, 
 cortada. Además dice si cada afirmación se apoya en algún pasaje. Antes de usarlo, lo validamos con
 34 juicios a mano ([`reports/fase3/phase3_manual_labels.json`](../../reports/fase3/phase3_manual_labels.json)):
 - **Coincide en la categoría exacta en el 64,7 %, y en «correcta o no» en 29 de 34 (85 %).**
+  Si los 2 juicios ilegibles se cuentan como «no correcta», son 31 de 34.
 - **Sus errores van en una dirección:** a las abstenciones y las respuestas cortadas las llama
   «incorrecta», y es algo benévolo (dio por buenas una incorrecta, una abstención y una
   cortada).
 
 Lo usamos como orientación sobre muchas respuestas, no como medida que sustituya la lectura.
+Sobre las 57 respuestas de cada generador confirma lo de la sección 7:
+
+| | Correctas | Incorrectas | Fieles a los pasajes |
+|---|---|---|---|
+| Qwen3-1.7B | 34 | 17 | 60,7 % |
+| Qwen3-1.7B con pensamiento | 34 | 15 | 62,3 % |
+| Modelo de la fase 1 con pensamiento | 32 | 25 | 56,1 % |
 
 ## 10. Qué falla y por qué
 
