@@ -1,0 +1,43 @@
+{
+ "description": "Juicios a mano (Claude, 23/11/2026) de las respuestas con fecha y pensamiento: correcta, incorrecta (afirma algo falso), abstiene (dice que no lo sabe) o cortada (sin cerrar el razonamiento). Sirven para validar el juez de rag/eval_judge.py.",
+ "labels": {
+  "temporal_hoy_think": {
+   "t-plazo-2017": "incorrecta",
+   "t-plazo-2021": "incorrecta",
+   "t-plazo-2019-01": "correcta",
+   "t-plazo-2019-02": "incorrecta",
+   "t-tacita-2016": "incorrecta",
+   "t-tacita-2020": "correcta",
+   "t-garantia-2017": "incorrecta",
+   "t-garantia-2021": "correcta",
+   "t-honorarios-2021": "abstiene",
+   "t-honorarios-2024": "abstiene",
+   "t-honorarios-hoy": "abstiene",
+   "t-reduccion-2019": "abstiene",
+   "t-reduccion-2024": "correcta",
+   "t-itp-2020": "incorrecta",
+   "t-itp-2023": "cortada",
+   "t-imputacion-2025": "cortada",
+   "t-imputacion-2027": "abstiene"
+  },
+  "temporal_fecha_think": {
+   "t-plazo-2017": "correcta",
+   "t-plazo-2021": "incorrecta",
+   "t-plazo-2019-01": "correcta",
+   "t-plazo-2019-02": "correcta",
+   "t-tacita-2016": "correcta",
+   "t-tacita-2020": "correcta",
+   "t-garantia-2017": "abstiene",
+   "t-garantia-2021": "correcta",
+   "t-honorarios-2021": "cortada",
+   "t-honorarios-2024": "abstiene",
+   "t-honorarios-hoy": "incorrecta",
+   "t-reduccion-2019": "correcta",
+   "t-reduccion-2024": "correcta",
+   "t-itp-2020": "incorrecta",
+   "t-itp-2023": "incorrecta",
+   "t-imputacion-2025": "incorrecta",
+   "t-imputacion-2027": "incorrecta"
+  }
+ }
+}

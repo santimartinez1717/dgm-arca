@@ -221,3 +221,26 @@ def test_pipeline_reranks_a_deeper_pool_when_enabled():
     pipeline.reranker = FakeReranker()
     hits, _ = pipeline.retrieve_dated("¿fianza?", 1, "bm25")
     assert [h.chunk.id for h in hits] == ["d-0002"]  # third by BM25, first after reranking
+
+
+def test_judge_prompt_and_parsing():
+    from rag.judge import UNANSWERABLE_REFERENCE, build_judge_prompt, parse_judgment
+
+    prompt = build_judge_prompt("¿fianza?", None, ["Una mensualidad."], "Una mensualidad [1].")
+    assert UNANSWERABLE_REFERENCE in prompt and "[1] Una mensualidad." in prompt
+    ok = parse_judgment('<think></think>{"veredicto": "Correcta", "fiel": true, "sin_apoyo": []}')
+    assert ok["verdict"] == "correcta" and ok["faithful"] is True
+    bad = parse_judgment("no sé")
+    assert bad["verdict"] is None and bad["faithful"] is None
+
+
+def test_finetune_pairs_exclude_the_gold_chunks_and_their_neighbours():
+    from rag.finetune_embed import candidate_chunks, excluded_chunks
+
+    chunks = [Chunk(f"d-{i:04d}", "d", "d.md", "x" * 300, i) for i in range(10)]
+    chunks += [Chunk("e-0000", "e", "e.md", "y" * 300, 0)]
+    gold = [{"relevant_chunk_ids": ["d-0005"]}]
+    excluded = excluded_chunks(chunks, gold)
+    assert excluded == {"d-0003", "d-0004", "d-0005", "d-0006", "d-0007"}
+    used = candidate_chunks(chunks, excluded, n=100)
+    assert {c.id for c in used} & excluded == set() and len(used) == 6

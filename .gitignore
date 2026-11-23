@@ -17,6 +17,7 @@ rlm/data/sft_traces*
 rag/corpus/*
 !rag/corpus/.gitkeep
 rag/index/
+rag/weights/
 outputs/
 runs/
 wandb/
