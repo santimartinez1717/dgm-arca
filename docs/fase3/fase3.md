@@ -20,7 +20,7 @@ Por eso la fase tiene dos partes:
 1. **El RAG que pide el enunciado**, sobre 52 documentos oficiales. Responde la «cola larga»
    que ninguna herramienta cubre: alquiler de temporada, por habitaciones, seguro de impago,
    plusvalía, IBI de pisos vacíos, pisos turísticos en la comunidad… Responde con citas.
-2. **El derecho aplicable en una fecha** (sección 7). Indexamos cada versión de cada artículo
+2. **El derecho aplicable en una fecha** (sección 8). Indexamos cada versión de cada artículo
    del BOE con las fechas en que estuvo en vigor, y al responder solo se ven las versiones
    vigentes en la fecha de la pregunta. Con esas mismas versiones, una auditoría comprueba si
    el motor de reglas de las fases 1 y 2 sigue de acuerdo con la ley vigente.
@@ -258,6 +258,19 @@ de otros apartados.
 - **El límite ahora es el generador.** En 3 de los 5 fallos que quedan tiene delante la versión
   correcta y la lee mal: el ITP de 2020, la escala de imputación de 2027 y la garantía de 2017.
 
+### Cómo lo usa `/rag`
+
+La fecha se usa **pregunta a pregunta**:
+- **Si la pregunta menciona una fecha,** los artículos del BOE salen de las versiones vigentes ese
+  día. La respuesta lo indica en `law_date`.
+- **Si no menciona ninguna,** se usa el índice normal, el elegido con el conjunto dorado.
+
+En las 51 preguntas normales, solo 2 llevan fecha (rdl-01, aeat-03), y el resultado es idéntico al
+del RAG sin fechas: acierto@5 del 58,8 % y MRR de 0,428. Si se mandan *todas* las preguntas por
+las versiones, empata (60,8 % y 0,419), así que el troceado por artículos tampoco es peor
+([`reports/fase3/phase3_temporal_routing.json`](../../reports/fase3/phase3_temporal_routing.json)).
+`ARCA_RAG_TEMPORAL=0` lo desactiva.
+
 ### Auditoría del motor de reglas
 
 [`rag/audit_rules.py`](../../rag/audit_rules.py) toma cada regla de
@@ -278,7 +291,42 @@ contratos firmados hasta el 1/12/2026 ([`docs/fase2/fase2.md`](../fase2/fase2.md
 avisa; el régimen transitorio lo decide una persona. Es la misma lección que la fase 2 sacó a
 mano, convertida en una prueba que se puede repetir cada vez que se descarga el corpus.
 
-## 9. Qué falla y por qué
+## 9. Más allá de los mínimos
+
+| Idea | Estado | Resultado |
+|---|---|---|
+| Reranker (Qwen3-Reranker-0.6B) | Hecho, opcional en `/rag` | Acierto@5 del 58,8 % al **66,7 %**, MRR de 0,428 a **0,480** |
+| Reescritura de la consulta (HyDE, varias consultas) | En evaluación | — |
+| Fidelidad con un modelo juez (Qwen3-4B) | Hecho; **no sustituye el juicio humano** | Coincide en 29 de 34 respuestas (correcta / no correcta) |
+| Ajuste del modelo de embeddings | Pares generados; entrenamiento pendiente | — |
+| Opción 2: memoria de problemas resueltos para la fase 1 | En espera | Código listo (`rag/case_memory.py`), sin ejecutar |
+
+**Reranker** ([`rag/rerank.py`](../../rag/rerank.py),
+[`reports/fase3/phase3_rerank.json`](../../reports/fase3/phase3_rerank.json)).
+- **Cómo funciona.** El denso compara dos vectores calculados por separado. El reranker lee
+  pregunta y pasaje juntos y puntúa la probabilidad de que «el pasaje responde»: es más preciso
+  y mucho más caro, así que solo reordena los 20 primeros del híbrido.
+- **Resultado.** Entran en los cinco primeros 6 preguntas (lau-11, aeat-04, itp-02, ibi-01,
+  hip-01, zon-03) y salen 2 (irpf-03, aeat-01).
+- **Techo.** La respuesta está entre los 20 candidatos en el 82,4 % de las preguntas, y más
+  arriba el reranker no puede llegar.
+- **Instrucción.** Como con los embeddings, la genérica (0,480) gana a una de dominio (0,469).
+- **Coste.** Unos 25 s por pregunta en CPU y alrededor de 1,2 GB más de GPU. Por eso va
+  desactivado por defecto (`ARCA_RAG_RERANK=1`).
+
+**Juez de fidelidad** ([`rag/judge.py`](../../rag/judge.py),
+[`rag/eval_judge.py`](../../rag/eval_judge.py)). Qwen3-4B lee la pregunta, la respuesta de
+referencia, los pasajes y la respuesta, y la clasifica en correcta, incorrecta, abstiene o
+cortada. Además dice si cada afirmación se apoya en algún pasaje. Antes de usarlo, lo validamos con
+34 juicios a mano ([`reports/fase3/phase3_manual_labels.json`](../../reports/fase3/phase3_manual_labels.json)):
+- **Coincide en la categoría exacta en el 64,7 %, y en «correcta o no» en 29 de 34 (85 %).**
+- **Sus errores van en una dirección:** a las abstenciones y las respuestas cortadas las llama
+  «incorrecta», y es algo benévolo (dio por buenas una incorrecta, una abstención y una
+  cortada).
+
+Lo usamos como orientación sobre muchas respuestas, no como medida que sustituya la lectura.
+
+## 10. Qué falla y por qué
 
 De las 51 preguntas, 22 no tienen la respuesta entre los 5 primeros con la configuración
 elegida. Los fallos se agrupan en cuatro patrones:
@@ -299,7 +347,7 @@ Hay también conflictos reales entre fuentes, marcados en el conjunto dorado: el
 vinculante de 14 días) frente a la Ley 5/2019 (10 días naturales). Son precisamente los casos que
 la sección 8 resuelve con la fecha.
 
-## 10. Cómo reproducirlo
+## 11. Cómo reproducirlo y probarlo
 
 ```bash
 source smoke/dgx_env.sh                                  # en la DGX: caché de modelos del clúster
@@ -309,10 +357,37 @@ uv run python -m rag.evaluate                            # troceado, retrievers,
 uv run python -m rag.eval_generation --name base         # generación con citas (GPU)
 uv run python -m rag.eval_temporal                       # derecho en una fecha: recuperación (GPU)
 uv run python -m rag.audit_rules                         # auditoría del motor de reglas
+uv run python -m rag.eval_temporal --normal-gold         # el enrutado por fecha no cambia lo demás
+uv run python -m rag.eval_rerank                         # reranker sobre los 20 primeros
+uv run python -m rag.eval_judge base base_think          # juez (validado con phase3_manual_labels)
 ```
+
+**Probar `/rag` contra una API en marcha**, como lo hará el corrector:
+
+```bash
+uv run python scripts/fase3/probar_rag.py http://localhost:8000      # o la URL de ngrok
+```
+
+Comprueba ocho cosas:
+- que `/health` dé la fase 3 lista;
+- que funcionen los tres retrievers;
+- que todas las citas estén entre los fragmentos devueltos;
+- que una pregunta con fecha devuelva `law_date` y la versión correcta del artículo;
+- que diga que no lo sabe cuando el corpus no tiene la respuesta;
+- que respete `top_k`;
+- que un retriever inválido dé 422.
+
+El 23/11 pasó las ocho en la DGX.
 
 Configuración de `/rag` (`RagConfig` en [`rag/generate.py`](../../rag/generate.py), cada campo con
 su variable `ARCA_RAG_*`): troceado semántico con umbral 0,8215, λ = 0,2, Qwen3-Embedding-0.6B,
-Qwen3-1.7B sin pensamiento y 512 tokens. `ARCA_RAG_THINKING=1` activa el pensamiento,
-`ARCA_RAG_GENERATOR_ADAPTER` carga el modelo de la fase 1 y `ARCA_RAG_TEMPORAL=1` la sección 8. El
-generador se carga con la primera pregunta, no en `/health`.
+Qwen3-1.7B (la copia compartida de la API) sin pensamiento y 512 tokens, y fechas leídas de la
+pregunta. Las demás opciones:
+- `ARCA_RAG_THINKING=1` activa el pensamiento.
+- `ARCA_RAG_RERANK=1` activa el reranker.
+- `ARCA_RAG_TEMPORAL=0` hace que se use siempre la ley de hoy.
+- `ARCA_RAG_GENERATOR_ADAPTER` carga el modelo de la fase 1.
+- `ARCA_RAG_EMBEDDING_DEVICE=cpu` deja el embedder en CPU, como en la demo de 6 GB
+  ([`docs/servir_api.md`](../servir_api.md)).
+
+El generador y el reranker se cargan con la primera pregunta, no en `/health`.

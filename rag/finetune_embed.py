@@ -100,7 +100,7 @@ def train(epochs: int, batch_size: int, lr: float) -> None:
         {"anchor": [p["question"] for p in pairs], "positive": [p["chunk"] for p in pairs]}
     )
     model = SentenceTransformer(DEFAULT_MODEL)
-    model.max_seq_length = 512
+    model.max_seq_length = 384  # with batch 16, ~12-15 GB: the GPU may be shared
     args = SentenceTransformerTrainingArguments(
         output_dir=str(MODEL_DIR) + "_ckpt",
         num_train_epochs=epochs,
@@ -108,7 +108,6 @@ def train(epochs: int, batch_size: int, lr: float) -> None:
         learning_rate=lr,
         warmup_ratio=0.1,
         bf16=True,
-        gradient_checkpointing=True,
         logging_steps=10,
         save_strategy="no",
         batch_sampler="no_duplicates",
