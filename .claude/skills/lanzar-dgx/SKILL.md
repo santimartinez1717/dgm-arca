@@ -11,7 +11,10 @@ description: Lanzar y vigilar un proceso largo en la DGX (evaluación, destilaci
    `echo $(( (SLURM_JOB_END_TIME - $(date +%s)) / 60 )) min`. Si no cabe, el proceso tiene
    que guardar por partes y poder reanudarse (`--resume` en `rlm.distill`,
    `--save-steps` + `--resume-from-checkpoint` en SFT/GRPO). Si no puede, no lanzarlo.
-2. ¿La GPU está libre? `pgrep -af "python -m rlm"`. Si hay otro proceso en la GPU, esperar.
+2. ¿Cabe en la GPU? Ver qué hay (`pgrep -af "python -m (rlm|tool_use|rag|agent)|arca-api"`,
+   también de otros worktrees) y cuánto queda libre (`torch.cuda.mem_get_info()`). En la MIG de
+   17 GB, si hay otro proceso, esperar. En la de 71 GB caben varios si lo libre cubre el pico del
+   nuevo con margen; si no, esperar o reducir el lote (CLAUDE.md, sección de la DGX).
 3. ¿Se ha probado la memoria? Si la configuración (modelo, tokens, lote) es nueva, hacer
    antes una prueba corta (`--limit`, `--steps`, `--n-examples` pequeños).
 4. ¿El archivo de salida ya existe? No pisar resultados de otra ejecución.

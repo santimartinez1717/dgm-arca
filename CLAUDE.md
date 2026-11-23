@@ -22,17 +22,25 @@ inmobiliaria para alquilar en España (propuesta en `docs/propuesta.md`). Enunci
 
 ## La DGX (lo que no está en `docs/dgx.md`)
 
-- Cada sesión es un trabajo de Slurm que corre `code-server`; Claude vive dentro. Recursos:
-  **MIG 1g.18gb (~17,2 GB usables) y 4 CPUs**. `nvidia-smi` enseña la H200 entera (143 GB) y
-  la memoria de todas las particiones: no sirve para medir lo nuestro, usar
-  `torch.cuda.max_memory_reserved()`.
+- Cada sesión es un trabajo de Slurm que corre `code-server`; Claude vive dentro. **La partición
+  cambia de una sesión a otra**: hasta el 22/11, MIG 1g.18gb (~17,2 GB usables) y 4 CPUs; el
+  23/11, MIG 3g.71gb (69,8 GB) y 8 CPUs. Comprobarlo al empezar:
+  `uv run python -c "import torch; f,t=torch.cuda.mem_get_info(); print(torch.cuda.get_device_name(), f/2**30, t/2**30)"`
+  (`nproc` para las CPUs). `nvidia-smi` enseña la H200 entera (143 GB) y la memoria de todas las
+  particiones: no sirve para medir lo nuestro; usar `torch.cuda.mem_get_info()` para lo libre y
+  `torch.cuda.max_memory_reserved()` para lo que gasta un proceso.
 - La sesión termina en `$SLURM_JOB_END_TIME` (epoch) y Slurm mata todo lo que hay dentro,
   `nohup` incluido. Cerrar el navegador no la termina. Dentro no hay `squeue`/`scontrol`/`sbatch`.
 - Antes de cualquier proceso largo: `source smoke/dgx_env.sh` (pone `HF_HOME` en la caché
   del clúster; si no, los modelos van a `~/.cache`).
 - No hay `py-spy` ni `gdb` y `ptrace_scope=1`: un proceso en marcha no se puede inspeccionar.
   Si no escribe su progreso en el log, no hay forma de saberlo.
-- Mientras un proceso usa la GPU, no lanzar otro en ella: con 17 GB, el segundo tumba al primero.
+- **La GPU se comparte entre sesiones y worktrees** (fase2, fase3…): antes de lanzar, mirar qué
+  hay (`pgrep -af "python -m (rlm|tool_use|rag|agent)|arca-api"`) y cuánta memoria queda
+  (`mem_get_info`). Con 17 GB, un segundo proceso tumba al primero: uno cada vez. Con 71 GB caben
+  varios, pero solo si lo libre cubre el pico del nuevo con margen; si no, el que se queda sin
+  memoria puede ser el proceso de otra sesión. El 23/11, un ajuste de embeddings de 30 GB falló por
+  OOM mientras corrían cinco evaluaciones de la fase 2 (~26 GB): se relanzó más pequeño y en cola.
   Las pruebas de código se hacen en CPU con `CUDA_VISIBLE_DEVICES=""` y
   `HuggingFaceTB/SmolLM2-135M-Instruct`.
 
@@ -55,10 +63,11 @@ Para lanzar y vigilar procesos largos, usar la skill `lanzar-dgx`.
   **47,3 % en test a 2048**, el mejor modelo. Pendiente: `irpf_rental` (2/50) y max_price.
 - Filtro de fugas (`RULES_LEAK`): la hoja ("background knowledge") y la clave ("the key says…")
   no pueden llegar al alumno; `train_sft` las limpia (`scrub_leaks`) o descarta la traza.
-- Memoria en la MIG de 17 GB: destilación lotes de 2; SFT 1,7B con `--batch-size 2 --grad-accum
+- Memoria medida en la MIG de 17 GB (con 71 GB caben lotes mayores): destilación lotes de 2; SFT 1,7B con `--batch-size 2 --grad-accum
   8 --max-length 3328` (5,3 GB); GRPO con micro-lotes de 2 y sin atención de cuDNN (10,6 GB).
-- La GPU está libre solo si `pgrep -af "python -m (rlm|tool_use)"` no devuelve nada (la fase 2
-  corre como `python -m tool_use`; mirar solo `rlm` provocó un OOM el 18/11).
+- La GPU está libre solo si `pgrep -af "python -m (rlm|tool_use|rag|agent)|arca-api"` no
+  devuelve nada (la fase 2 corre como `python -m tool_use`, la 3 como `python -m rag` y la API
+  como `arca-api`; mirar solo `rlm` provocó un OOM el 18/11).
 
 ## EXPERIMENTS.md
 
