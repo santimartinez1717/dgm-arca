@@ -180,3 +180,44 @@ def test_pipeline_routes_only_dated_questions_to_the_law_versions():
     assert pipeline.temporal.calls == ["2017-07-01"]
     pipeline.temporal = None  # ARCA_RAG_TEMPORAL=0
     assert pipeline.retrieve_dated("¿fianza en 2017?", 2, "bm25")[1] is None
+
+
+def test_rerank_reorders_by_the_reranker_score():
+    from rag.rerank import format_pair, rerank
+
+    class FakeReranker:
+        def score(self, query, documents):
+            return [0.9 if "hipoteca" in d else 0.1 for d in documents]
+
+    hits = [Hit(c, 1.0) for c in CHUNKS]
+    out = rerank("¿y la hipoteca?", hits, FakeReranker(), top_k=2)
+    assert [h.chunk.id for h in out] == ["d-0001", "d-0000"] and out[0].score == 0.9
+    assert format_pair("q", "d", "i") == "<Instruct>: i\n<Query>: q\n<Document>: d"
+
+
+def test_query_rewriting_helpers():
+    from rag.rewrite import parse_queries, rrf
+
+    text = "1. ¿Está exenta de IVA la segunda entrega?\n- ¿Tributa por ITP la compraventa?\n\nok"
+    assert parse_queries(text) == [
+        "¿Está exenta de IVA la segunda entrega?",
+        "¿Tributa por ITP la compraventa?",
+    ]
+    a, b, c = CHUNKS
+    fused = rrf([[Hit(a, 1), Hit(b, 1)], [Hit(b, 1), Hit(c, 1)]], top_k=3)
+    assert [h.chunk.id for h in fused] == ["d-0001", "d-0000", "d-0002"]  # b is in both
+
+
+def test_pipeline_reranks_a_deeper_pool_when_enabled():
+    from rag.generate import RagConfig, RagPipeline
+
+    class FakeReranker:
+        def score(self, query, documents):
+            return [float("iva" in d) for d in documents]
+
+    pipeline = RagPipeline(RagConfig(rerank=True, rerank_pool=3))
+    pipeline.retrievers = {"bm25": BM25Retriever(CHUNKS)}
+    pipeline.temporal = None
+    pipeline.reranker = FakeReranker()
+    hits, _ = pipeline.retrieve_dated("¿fianza?", 1, "bm25")
+    assert [h.chunk.id for h in hits] == ["d-0002"]  # third by BM25, first after reranking

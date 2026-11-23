@@ -124,6 +124,11 @@ class RagConfig:
     # option 1: a question that mentions a date is answered with the BOE articles in force on
     # that date; a question without one goes through the normal index (ARCA_RAG_TEMPORAL=0: never)
     temporal: bool = True
+    # Qwen3-Reranker over the first rerank_pool hits: MRR 0.428 -> 0.480 on the gold set, but
+    # one pass per passage (~1 s per question on a GPU, ~25 s on CPU); off by default
+    rerank: bool = False
+    rerank_pool: int = 20
+    reranker_device: str | None = None
     thinking: bool = False  # Qwen3 thinking mode before the answer
     max_new_tokens: int = 512
     index_dir: str = "rag/index"
@@ -226,9 +231,27 @@ class RagPipeline:
         if retriever not in self.retrievers:
             raise ValueError(f"retriever must be one of {sorted(self.retrievers)}")
         on = question_date(question) if self.temporal is not None else None
+        depth = max(top_k, self.config.rerank_pool) if self.config.rerank else top_k
         if on:
-            return self.temporal.search(question, top_k, mode=retriever, on=on), on
-        return self.retrievers[retriever].search(question, top_k=top_k), None
+            hits = self.temporal.search(question, depth, mode=retriever, on=on)
+        else:
+            hits = self.retrievers[retriever].search(question, top_k=depth)
+        if self.config.rerank:
+            from rag.rerank import rerank
+
+            hits = rerank(question, hits, self.load_reranker(), top_k)
+        return hits, on
+
+    def load_reranker(self):
+        """Qwen3-Reranker with the generic instruction (it beat the domain one, as with the
+        embeddings: rag/eval_rerank.py), loaded on the first question that needs it."""
+        if getattr(self, "reranker", None) is None:
+            from rag.rerank import GENERIC_RERANK_INSTRUCTION, Reranker
+
+            self.reranker = Reranker(
+                device=self.config.reranker_device, instruction=GENERIC_RERANK_INSTRUCTION
+            )
+        return self.reranker
 
     def answer(self, question: str, top_k: int = 5, retriever: str = "hybrid") -> RagResponse:
         return self.answer_many([question], top_k, retriever)[0]

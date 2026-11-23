@@ -1930,3 +1930,53 @@ Auditoría del motor de reglas (versión del 15/09/2026 frente a la del 22/11/20
   1/12/2026 sigue valiendo, por la transitoria 38.ª; eso lo decide una persona. Cuando se
   fusione la fase 2, que añade `rental_reduction_pct_2026` al motor, hay que darle reglas en
   `RULES`.
+
+---
+
+### 2026-11-23 · Fase 3 · Enrutado por fecha en /rag y reranker (Qwen3-Reranker)
+
+**Qué queríamos saber.** Si `/rag` puede usar la ley de la fecha solo cuando la pregunta trae
+una, sin cambiar nada en las demás. Y cuánto sube la recuperación al reordenar los 20 primeros
+con un cross-encoder.
+
+**Qué hicimos.**
+- **Enrutado.** `RagPipeline.retrieve_dated` manda a las versiones de los artículos solo las
+  preguntas en que `question_date` encuentra una fecha; el resto va al índice normal. Activo por
+  defecto (`ARCA_RAG_TEMPORAL=0` lo apaga).
+  - Medido con `uv run python -m rag.eval_temporal --normal-gold`
+    (`reports/fase3/phase3_temporal_routing.json`).
+  - Probado de punta a punta con el `TestClient` de FastAPI en CPU, sobre el modelo compartido.
+- **Reranker.** Qwen3-Reranker-0.6B (`rag/rerank.py`): lee pregunta y pasaje juntos y puntúa
+  p(«yes»). Reordena los 20 primeros del híbrido.
+  - Probado con su instrucción genérica y con una de dominio.
+  - `uv run python -m rag.eval_rerank --device cpu`, 42 min en CPU porque la GPU la ocupaba la
+    API de la fase 2 (`reports/fase3/phase3_rerank.json`).
+
+**Qué pasó.**
+
+| 51 preguntas normales | Acierto@1 | Acierto@5 | Acierto@10 | MRR |
+|---|---|---|---|---|
+| Híbrido (`/rag` hasta ahora) | 29,4 % | 58,8 % | 72,5 % | 0,428 |
+| Enrutado por fecha | 29,4 % | 58,8 % | 72,5 % | 0,428 |
+| Todas las preguntas por las versiones | — | 60,8 % | — | 0,419 |
+| Híbrido + reranker, instrucción de dominio | 33,3 % | 66,7 % | 76,5 % | 0,469 |
+| **Híbrido + reranker, instrucción genérica** | **37,3 %** | **66,7 %** | **78,4 %** | **0,480** |
+
+- La respuesta está entre los 20 candidatos en el 82,4 % de las preguntas: es el techo del
+  reranker.
+- Con el reranker entran en los cinco primeros lau-11, aeat-04, itp-02, ibi-01, hip-01 y
+  zon-03, y salen irpf-03 y aeat-01. Mejora el puesto de 10 preguntas y empeora el de 9.
+- **En la API**, `«Firmé… el 1 de febrero de 2019…»` devuelve `law_date=2019-02-01`, cita
+  `lau-a9-v4` y responde tres años. «¿Puedo cobrarle al inquilino los honorarios de la
+  agencia?», más corta que lau-06, no recupera el art. 20 LAU y el modelo se abstiene.
+
+**Qué concluimos.**
+- **El enrutado es gratis.** Solo 2 de las 51 preguntas llevan fecha (rdl-01, aeat-03) y se
+  recuperan igual. Pasar todas por las versiones empata, así que su troceado por artículos no
+  es peor. Nos quedamos con el enrutado porque el índice normal es el que elegimos con el
+  conjunto dorado.
+- **El reranker es la mejora más grande de las probadas sobre el híbrido** (+8 puntos de
+  acierto@5, +0,05 de MRR). Como con los embeddings, la instrucción de dominio rinde menos que
+  la genérica.
+- **Pero es caro:** unos 25 s por pregunta en CPU y unos 1,2 GB más de GPU, que en la demo de
+  6 GB no caben con holgura. Queda como opción (`ARCA_RAG_RERANK=1`) y desactivado por defecto.
