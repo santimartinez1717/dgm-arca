@@ -244,3 +244,22 @@ def test_finetune_pairs_exclude_the_gold_chunks_and_their_neighbours():
     assert excluded == {"d-0003", "d-0004", "d-0005", "d-0006", "d-0007"}
     used = candidate_chunks(chunks, excluded, n=100)
     assert {c.id for c in used} & excluded == set() and len(used) == 6
+
+
+def test_case_memory_keeps_only_clean_verified_traces(tmp_path):
+    import json
+
+    from rag.case_memory import build_case_prompt, load_cases
+
+    def write(name, rows):
+        (tmp_path / name).write_text("\n".join(json.dumps(r) for r in rows))
+
+    good = {"question": "q1", "trace": "t1", "family": "f", "verified": "True",
+            "truncated": "False", "mentions_rules": "False"}  # fmt: skip
+    write("sft_traces.jsonl", [good, good | {"question": "q2", "verified": "False"},
+                               good | {"question": "q3", "mentions_rules": "True"}])  # fmt: skip
+    write("sft_traces_priv_x.jsonl", [good | {"question": "q4"}])  # raw privileged: skipped
+    write("sft_traces_priv_x.rewritten.jsonl", [good | {"question": "q5"}])
+    assert sorted(c["question"] for c in load_cases(tmp_path)) == ["q1", "q5"]
+    prompt = build_case_prompt("nuevo", good)
+    assert prompt.index("q1") < prompt.index("t1") < prompt.index("nuevo")
