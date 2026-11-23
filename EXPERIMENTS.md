@@ -1980,3 +1980,49 @@ con un cross-encoder.
   la genérica.
 - **Pero es caro:** unos 25 s por pregunta en CPU y unos 1,2 GB más de GPU, que en la demo de
   6 GB no caben con holgura. Queda como opción (`ARCA_RAG_RERANK=1`) y desactivado por defecto.
+
+---
+
+### 2026-11-23 · Fase 3 · Reescritura de la consulta: HyDE y varias consultas
+
+**Qué queríamos saber.** Si reescribir la pregunta antes de recuperar cierra el hueco de
+vocabulario entre el inversor y la ley («piso usado» frente a «segundas y ulteriores
+entregas»), que es la causa de varios fallos de recuperación.
+
+**Qué hicimos.** `uv run python -m rag.eval_rewrite` (`rag/rewrite.py`,
+`reports/fase3/phase3_rewrite.json`, con los textos generados), sobre el índice de `/rag`
+(semántico p90, híbrido λ = 0,2). Generador: Qwen3-1.7B sin pensamiento.
+- **HyDE:** el modelo escribe un párrafo «con el estilo de una ley o del manual de la AEAT» que
+  respondería a la pregunta. El denso busca con ese párrafo, y BM25 con pregunta + párrafo.
+- **Varias consultas:** tres reformulaciones con vocabulario técnico, más la original, fusionadas
+  con RRF.
+
+Empezó en CPU y se paró a la mitad por lento (`logs/fase3_rewrite_cpu_parado.log`); se repitió
+entero en la GPU.
+
+**Qué pasó.**
+
+| 51 preguntas | Acierto@1 | Acierto@5 | Acierto@10 | MRR | Mejora / empeora el puesto |
+|---|---|---|---|---|---|
+| Híbrido | 29,4 % | 58,8 % | 72,5 % | 0,428 | — |
+| HyDE | 31,4 % | 60,8 % | 74,5 % | 0,440 | 13 / 11 |
+| Varias consultas | 21,6 % | 49,0 % | 68,6 % | 0,333 | 7 / 17 |
+| HyDE + varias consultas | 23,5 % | 58,8 % | 72,5 % | 0,384 | — |
+
+- **HyDE no arregla las dos preguntas de IVA.** El párrafo hipotético habla de IVA en general
+  («depende de la naturaleza del contrato…»): el modelo no conoce el término de la ley, así que
+  no puede escribirlo.
+- **HyDE sí arregla irpf-01** (la amortización, que tapaba el caso práctico de la AEAT): pasa
+  del puesto >10 al 4.
+- **Las varias consultas cambian de tema.** «¿Puedo cobrarle al inquilino los honorarios de la
+  agencia?» genera «¿cómo se consideran los honorarios en relación con el IVA y el IRPF?», y la
+  fusión con RRF diluye la pregunta original.
+
+**Qué concluimos.**
+- **HyDE solo tiende el puente si el generador ya conoce las palabras de la ley.** Con un 1,7B
+  la ganancia es pequeña (+1 pregunta en el top-5, +0,012 de MRR) y con mucha variación
+  (13 mejoran, 11 empeoran). No compensa una generación más por pregunta. No va a `/rag`.
+- **Con un modelo pequeño, varias consultas es peor que ninguna:** las reformulaciones se alejan
+  de la pregunta.
+- **Para el hueco de vocabulario, lo que funcionó fue el reranker** (que lee pregunta y pasaje
+  juntos). El ajuste de embeddings, en marcha, es el otro candidato.

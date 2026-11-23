@@ -1,0 +1,864 @@
+{
+ "generator": "Qwen/Qwen3-1.7B",
+ "variants": {
+  "hybrid": {
+   "hit@1": 0.29411764705882354,
+   "recall@1": 0.2647058823529412,
+   "hit@5": 0.5882352941176471,
+   "recall@5": 0.5686274509803921,
+   "hit@10": 0.7254901960784313,
+   "recall@10": 0.7254901960784313,
+   "mrr": 0.4284780578898226,
+   "n_questions": 51
+  },
+  "hyde": {
+   "hit@1": 0.3137254901960784,
+   "recall@1": 0.27450980392156865,
+   "hit@5": 0.6078431372549019,
+   "recall@5": 0.5751633986928105,
+   "hit@10": 0.7450980392156863,
+   "recall@10": 0.7320261437908497,
+   "mrr": 0.4397292250233427,
+   "n_questions": 51
+  },
+  "multi_query": {
+   "hit@1": 0.21568627450980393,
+   "recall@1": 0.20588235294117646,
+   "hit@5": 0.49019607843137253,
+   "recall@5": 0.4803921568627451,
+   "hit@10": 0.6862745098039216,
+   "recall@10": 0.6764705882352942,
+   "mrr": 0.33342670401493935,
+   "n_questions": 51
+  },
+  "hyde+multi_query": {
+   "hit@1": 0.23529411764705882,
+   "recall@1": 0.21568627450980393,
+   "hit@5": 0.5882352941176471,
+   "recall@5": 0.5784313725490197,
+   "hit@10": 0.7254901960784313,
+   "recall@10": 0.7026143790849674,
+   "mrr": 0.38368347338935577,
+   "n_questions": 51
+  }
+ },
+ "per_question": [
+  {
+   "id": "lau-01",
+   "question": "Soy particular y quiero alquilar mi piso con un contrato de un año. ¿Puede el inquilino quedarse más tiempo aunque yo no quiera?",
+   "hyde_passage": "En caso de que se realice un contrato de alquiler de un año, el inquilino podrá quedarse más tiempo si el contrato estipula una duración superior a un año, siempre que se cumplan las normas de la legislación inmobiliaria y fiscal. En este caso, el contrato de alquiler, aunque iniciado con una duración de un año, podrá ser renovable o extensible según lo acordado entre las partes, siempre que se respeten los requisitos legales de formalidad, cumplimiento de obligaciones y cumplimiento de las normas de protección de la vivienda. En caso de que el contrato no estipule una duración específica, el inquilino podrá quedarse más tiempo si el contrato se prolonga por acuerdo mutuo, siempre que se garantice la continuidad del alquiler y se respete la normativa vigente.",
+   "rewrites": [
+    "¿Puede el inquilino quedarse más tiempo en el piso aunque yo no quiera, si el contrato es de un año?",
+    "¿Es posible que el inquilino se prolongue en el piso aunque el contrato esté limitado a un año?",
+    "¿Qué ocurre si el inquilino se quede más tiempo en el piso aunque el contrato esté firmado por un año?"
+   ],
+   "first_rank": {
+    "hybrid": 4,
+    "hyde": 3,
+    "multi_query": 5,
+    "hyde+multi_query": 4
+   }
+  },
+  {
+   "id": "lau-02",
+   "question": "Pasados los cinco años de contrato, ¿con cuánto tiempo tengo que avisar al inquilino si no quiero seguir alquilándole?",
+   "hyde_passage": "En caso de que el contrato de alquiler esté firmado por más de cinco años, el inquilino debe ser notificado por escrito de forma oportuna, con el fin de que se proceda a la formalización de la renuncia al contrato, dentro de los cinco años posteriores a la firma del mismo, según lo dispuesto en el artículo 1011 del Código Civil español. El aviso debe ser efectivo y no puede ser posterior a la fecha de vencimiento del contrato.",
+   "rewrites": [
+    "¿Cuál es el plazo mínimo de aviso que tengo que dar al inquilino tras el cumplimiento de los cinco años de contrato si quiero dejar de alquilarlo?",
+    "¿Qué duración mínima de aviso tengo que dar al inquilino tras cinco años de contrato si no quiero continuar con el alquiler?",
+    "¿Qué plazo mínimo de aviso tengo que cumplir tras cinco años de contrato si quiero dejar de alquilar el inmueble?"
+   ],
+   "first_rank": {
+    "hybrid": 2,
+    "hyde": 1,
+    "multi_query": 2,
+    "hyde+multi_query": 2
+   }
+  },
+  {
+   "id": "lau-03",
+   "question": "¿Puede el inquilino marcharse a los siete meses de firmar y qué preaviso me debe dar?",
+   "hyde_passage": "El inquilino puede marcharse a los siete meses de firmar el contrato de arrendamiento, siempre que haya cumplido con los requisitos legales de preaviso establecidos en la normativa inmobiliaria y tributaria española. En este caso, el inquilino debe notificar al arrendador por escrito, en forma formal, con antelación de un plazo mínimo de quince días, según lo dispuesto en el artículo 1011 del Código Civil y en el artículo 10.1 del Reglamento de Arrendamientos Urbanos. Este preaviso debe ser dirigido a la dirección del arrendador o a su representante legal, y debe incluir la fecha de la notificación, la fecha de la firma del contrato, y la fecha de la marcha. El arrendador deberá informar al inquilino de la decisión de marcha, así como de los trá",
+   "rewrites": [
+    "¿Puede el inquilino marcharse a los siete meses de firmar y qué preaviso me debe dar?",
+    "¿Qué preaviso debe cumplir el inquilino si decide marcharse a los siete meses de firmar el contrato?",
+    "¿Qué tipo de preaviso debe ofrecer el inquilino si decide salir del contrato antes de los siete meses?"
+   ],
+   "first_rank": {
+    "hybrid": 2,
+    "hyde": 2,
+    "multi_query": 1,
+    "hyde+multi_query": 1
+   }
+  },
+  {
+   "id": "lau-04",
+   "question": "¿Cuánta fianza debo pedir al firmar un alquiler de vivienda?",
+   "hyde_passage": "La fianza en un alquiler de vivienda debe ser establecida por el contrato de alquiler y debe ser proporcional al valor de la vivienda, según lo dispuesto en la Ley de Protección de la Propiedad Horizontal y en los reglamentos de la Administración Local. La cantidad de la fianza debe ser suficiente para garantizar el cumplimiento de los términos del contrato y evitar la posibilidad de que el propietario se vea obligado a vender la vivienda en caso de no cumplimiento por parte del alquilerador. En la práctica, la fianza suele ser del 10% al 20% del valor de la vivienda, aunque esta cantidad puede variar según las normativas locales y las condiciones específicas del contrato.",
+   "rewrites": [
+    "¿Cuánta fianza debo pedir al firmar un alquiler de vivienda?",
+    "¿Qué cantidad de fianza es adecuada para un alquiler de vivienda?",
+    "¿Cuál es la cantidad mínima de fianza que se requiere para un alquiler de vivienda en España?"
+   ],
+   "first_rank": {
+    "hybrid": 1,
+    "hyde": 1,
+    "multi_query": 1,
+    "hyde+multi_query": 1
+   }
+  },
+  {
+   "id": "lau-05",
+   "question": "Además de la fianza, ¿puedo exigir al inquilino un aval o un seguro de impago?",
+   "hyde_passage": "En cuanto a la exigibilidad de un aval o un seguro de impago por parte del inquilino, se establece en la normativa inmobiliaria y fiscal española que dichos instrumentos no son considerados como alternativas válidas a la fianza en la relación de renta. Según el artículo 1011 del Código Civil y el artículo 267 del Código de Procedimiento Civil, la fianza es la garantía más común y eficaz para la cumplimiento de los términos de la renta. Sin embargo, en casos excepcionales, como la existencia de un contrato de seguro de impago o el aval de un tercero, puede ser posible establecer una relación contractual que exija la cumplimiento de la renta, siempre que se ajuste a las normas de protección de los derechos de los inquilinos y de los propietarios. La Agencia Tributaria considera que dich",
+   "rewrites": [
+    "Además de la fianza, ¿puedo exigir al inquilino un aval o un seguro de impago?",
+    "¿Puedo exigir al inquilino un aval o un seguro de impago en relación con el arrendamiento urbanos?",
+    "¿Es posible exigir al inquilino un aval o un seguro de impago en el marco del régimen de arrendamientos urbanos?"
+   ],
+   "first_rank": {
+    "hybrid": 2,
+    "hyde": 2,
+    "multi_query": 8,
+    "hyde+multi_query": 3
+   }
+  },
+  {
+   "id": "lau-06",
+   "question": "¿Puedo cobrarle al inquilino los honorarios de la agencia inmobiliaria que me busca inquilino?",
+   "hyde_passage": "En caso de que el inquilino no esté obligado a pagar los honorarios de la agencia inmobiliaria, el propietario no podrá exigirlos como cobro por servicios prestados. La normativa establece que los honorarios de la agencia inmobiliaria se consideran servicios complementarios, cuyo pago debe ser acordado entre las partes y no puede ser exigido por el propietario sin justificación legal o acuerdo previo. En caso de que el inquilino no esté obligado a pagarlos, el propietario no tiene derecho a exigirlos como cobro por servicios prestados.",
+   "rewrites": [
+    "¿Puedo cobrarle al inquilino los honorarios de la agencia inmobiliaria que me busca inquilino?",
+    "¿Es posible deducir los honorarios de la agencia inmobiliaria en el contexto de un arrendamiento urbanos?",
+    "¿Cómo se consideran los honorarios de la agencia inmobiliaria en relación con el IVA y el IRPF?"
+   ],
+   "first_rank": {
+    "hybrid": 3,
+    "hyde": 1,
+    "multi_query": 6,
+    "hyde+multi_query": 1
+   }
+  },
+  {
+   "id": "lau-07",
+   "question": "Si en el contrato no pusimos nada sobre subir el alquiler cada año, ¿puedo actualizarlo con la inflación?",
+   "hyde_passage": "En caso de que, en el contrato de alquiler, no se establezca explícitamente el modo de actualización del alquiler, el titular del contrato podrá solicitar la actualización según el criterio de la inflación, siempre que se justifique con documentos que demuestren el impacto de la inflación en el valor del bien. En este caso, la Agencia Tributaria considera que la actualización del alquiler con base en la inflación es una práctica común y válida, siempre que se realice de forma adecuada y conforme a las normas fiscales vigentes.",
+   "rewrites": [
+    "¿Puedo actualizar el alquiler con la inflación en el contrato si no se especifica en él?",
+    "¿Es posible ajustar el alquiler según la inflación en un contrato de arrendamiento urbano sin mencionarlo?",
+    "¿Cómo puedo incluir el ajuste al alquiler según la inflación en un contrato de arrendamiento urbano?"
+   ],
+   "first_rank": {
+    "hybrid": 1,
+    "hyde": 1,
+    "multi_query": 7,
+    "hyde+multi_query": 3
+   }
+  },
+  {
+   "id": "lau-08",
+   "question": "Tengo un piso en zona tensionada y el contrato anterior acaba. ¿En qué casos puedo subir la renta del nuevo contrato hasta un 10 %?",
+   "hyde_passage": "En caso de que el nuevo contrato de alquiler esté sujeto a la normativa de renta en zonas tensionadas, y si el contrato anterior ha terminado, se podrá subir la renta del nuevo contrato hasta un 10 % en los siguientes casos: si el nuevo contrato se firma en una zona de riesgo de subida de la renta, y si el nuevo contrato se rige por el régimen de renta en zonas tensionadas, y si el nuevo contrato se rige por el régimen de renta en zonas tensionadas, y si el nuevo contrato se rige por el régimen de renta en zonas tensionadas, y si el nuevo contrato se rige por el régimen de renta en zonas tensionadas.",
+   "rewrites": [
+    "¿En qué casos puedo subir la renta del nuevo contrato hasta un 10 %?",
+    "¿En qué circunstancias puedo incrementar la renta del nuevo contrato hasta un 10 %?",
+    "¿En qué condiciones puedo subir la renta del nuevo contrato hasta un 10 %?"
+   ],
+   "first_rank": {
+    "hybrid": 1,
+    "hyde": 1,
+    "multi_query": 1,
+    "hyde+multi_query": 1
+   }
+  },
+  {
+   "id": "lau-09",
+   "question": "¿Cuánto puede durar como máximo un alquiler de temporada para un trabajador desplazado?",
+   "hyde_passage": "El alquiler de temporada para un trabajador desplazado puede durar, en general, un máximo de tres meses, según la normativa vigente en materia de impuestos sobre el valor añadido y el impuesto sobre el suelo. Sin embargo, esta duración puede variar según las circunstancias específicas, como la naturaleza del empleo, la situación del trabajador y las normativas locales aplicables. En caso de que el alquiler exceda este límite, se considerará como alquiler habitual y estará sujeto a las normativas correspondientes sobre impuestos.",
+   "rewrites": [
+    "¿Cuál es el límite máximo de duración de un alquiler de temporada en relación con el régimen de arrendamientos urbanos?",
+    "¿Qué duración máxima puede tener un alquiler de temporada según la normativa de arrendamientos urbanos?",
+    "¿En qué límite se considera un alquiler de temporada en el marco del régimen de arrendamientos urbanos?"
+   ],
+   "first_rank": {
+    "hybrid": 5,
+    "hyde": 3,
+    "multi_query": 5,
+    "hyde+multi_query": 3
+   }
+  },
+  {
+   "id": "lau-10",
+   "question": "Si alquilo el piso por habitaciones, ¿hay límite a lo que puedo cobrar en total?",
+   "hyde_passage": "En caso de alquilar un piso por habitaciones, el límite de cobro total se regula según el régimen de alquiler de la vivienda habitual, establecido en la Ley de Protección de la Competencia Consumidora y en el Reglamento de la Ley de Protección de la Competencia Consumidora. En este tipo de alquiler, el precio por habitación se calcula según el valor de la vivienda y el número de habitaciones, y el precio total se ajusta a la cantidad de habitaciones que se alquien. No existe un límite fijo para el precio total, pero se debe garantizar que el precio por habitación sea razonable y que el alquiler no exceda el valor de la vivienda en relación con el número de habitaciones. El alquiler debe ser transparente y no exceder el límite máximo establecido por la Ley de Protección de la",
+   "rewrites": [
+    "¿Cuál es el límite máximo de renta que puedo cobrar en total al alquilar un piso dividido en habitaciones?",
+    "¿Qué límite legal establece la normativa española sobre el alquiler de un piso dividido en habitaciones?",
+    "¿En qué límite se encuentra la renta máxima que puedo cobrar al alquilar un piso en varias habitaciones según la normativa inmobiliaria española?"
+   ],
+   "first_rank": {
+    "hybrid": 1,
+    "hyde": 2,
+    "multi_query": 4,
+    "hyde+multi_query": 2
+   }
+  },
+  {
+   "id": "lau-11",
+   "question": "Quiero vender un piso que tengo alquilado. ¿Tiene el inquilino preferencia para comprarlo y cuánto tiempo tiene para decidir?",
+   "hyde_passage": "En caso de que se vaya a vender un piso alquilado, el inquilino tiene derecho a ser informado de la venta y, en general, tiene derecho a la preferencia en la adquisición del mismo, según lo establecido en la Ley de Protección de los Consumidores y del Mercado de Valores. El inquilino tiene derecho a conocer la situación de la venta y, en caso de ser elegible, puede solicitar la preferencia en la adquisición del piso, con el derecho a decidir en un plazo de no más de 15 días hábiles a partir de la notificación de la venta. Este plazo puede variar según las normativas específicas aplicables, pero en su caso, se considera que el inquilino tiene derecho a la preferencia y tiene un plazo de 15 días hábiles para decidir la adquisición del piso.",
+   "rewrites": [
+    "¿Tiene el inquilino preferencia para comprar el piso alquilado y cuánto tiempo tiene para decidir?",
+    "¿Cuál es el plazo de decisión del inquilino para adquirir el piso alquilado y si existe preferencia en su compra?",
+    "¿Existe preferencia del inquilino para la compra del piso alquilado y cuál es el período de tiempo que tiene para decidir?"
+   ],
+   "first_rank": {
+    "hybrid": 10,
+    "hyde": 2,
+    "multi_query": null,
+    "hyde+multi_query": 4
+   }
+  },
+  {
+   "id": "lau-12",
+   "question": "¿Puedo repercutir el IBI al inquilino?",
+   "hyde_passage": "El IBI (Impuesto sobre Bienes Inmuebles) puede repercutirse al inquilino en caso de que la relación de renta entre el propietario y el inquilino esté regulada por la normativa vigente, especialmente en relación con la obligación de pago de la renta. En la práctica, la repercución del IBI al inquilino se regula por la normativa de la comunidad de propietarios o por la normativa específica de la comunidad de bienes, según el tipo de contrato de alquiler y la normativa aplicable. En caso de que el inquilino no esté obligado a pagar la renta, la repercución del IBI puede ser considerada como una obligación adicional, lo cual puede generar controversia legal. Por lo tanto, la repercución del IBI al inquilino requiere que se verifique la existencia de una relación contractual",
+   "rewrites": [
+    "¿Puedo repercutir el IBI al inquilino?",
+    "¿Es posible repercutir el IBI al inquilino según la normativa de arrendamientos urbanos?",
+    "¿Cómo se regula la repercución del IBI en un contrato de arrendamiento urbanos según el Código Civil y la normativa fiscal?"
+   ],
+   "first_rank": {
+    "hybrid": null,
+    "hyde": null,
+    "multi_query": null,
+    "hyde+multi_query": null
+   }
+  },
+  {
+   "id": "viv-01",
+   "question": "¿A partir de cuántas viviendas se me considera gran tenedor?",
+   "hyde_passage": "La figura de gran tenedor, en el ámbito del derecho inmobiliario español, se establece según la normativa vigente en relación con la regulación de la actividad inmobiliaria y la gestión de los bienes inmuebles. En general, se considera gran tenedor aquel titular de una cantidad de viviendas que exceda de un determinado número, establecido en la normativa aplicable, con el fin de garantizar la adecuada gestión y protección de los bienes inmuebles. La determinación del número mínimo de viviendas para considerarse gran tenedor se basa en criterios que buscan equilibrar la responsabilidad del titular con la necesidad de una gestión eficiente y responsable de los bienes inmobiliarios. La normativa específica establece, en su artículo correspondiente, el número mínimo de viviendas que se requiere que tenga un titular para ser considerado gran tenedor, con el",
+   "rewrites": [
+    "¿A partir de cuántas viviendas se considera gran tenedor en un arrendamiento urbano?",
+    "¿Cuál es el umbral de viviendas para considerarse gran tenedor en un arrendamiento urbanos?",
+    "¿En qué cantidad de viviendas se clasifica como gran tenedor según la normativa de arrendamientos urbanos?"
+   ],
+   "first_rank": {
+    "hybrid": 1,
+    "hyde": 1,
+    "multi_query": 2,
+    "hyde+multi_query": 1
+   }
+  },
+  {
+   "id": "viv-02",
+   "question": "Una vez declarada una zona de mercado residencial tensionado, ¿cuánto tiempo dura la declaración?",
+   "hyde_passage": "La declaración de una zona de mercado residencial tensionado, en caso de ser aprobada por la Administración, se considera válida durante un período de cinco años, a partir de la fecha de su publicación en el Diario Oficial de la Republica. Durante este periodo, se aplican las normativas fiscales correspondientes a la zona, incluyendo las deducciones y exenciones establecidas en la normativa tributaria. La declaración se puede renovar en cada año, siempre que se cumplan los requisitos establecidos por la Administración.",
+   "rewrites": [
+    "Una vez declarada una zona de mercado residencial tensionado, ¿cuánto tiempo dura la declaración?",
+    "¿Por cuánto tiempo se considera válida la declaración de zona de mercado residencial tensionado?",
+    "¿Qué plazo de vigencia tiene la declaración de zona de mercado residencial tensionado según la normativa española?"
+   ],
+   "first_rank": {
+    "hybrid": 1,
+    "hyde": 1,
+    "multi_query": 1,
+    "hyde+multi_query": 1
+   }
+  },
+  {
+   "id": "viv-03",
+   "question": "¿Qué indicadores sirven para declarar una zona como tensionada?",
+   "hyde_passage": "La declaración de una zona como tensionada se basa en la evaluación de indicadores socioeconómicos y de seguridad, según lo establecido en la Ley de Protección de la Seguridad Pública y la Prevención de la Violencia, y en los reglamentos complementarios de la Agencia Tributaria. Estos indicadores incluyen la tasa de criminalidad, la presencia de actividades ilegales, la densidad poblacional, la calidad de vida y la participación de la comunidad en la gestión local. La Agencia Tributaria, en su manual de referencia, establece que la evaluación de estos indicadores debe ser objetiva, basada en datos estadísticos y en la evaluación de la situación en la zona, con el fin de determinar si se cumple el criterio de tensionabilidad para aplicar medidas de control y prevención.",
+   "rewrites": [
+    "¿Qué indicadores de rentabilidad se utilizan para clasificar una zona como rentable en el contexto de los arrendamientos urbanos?",
+    "¿Qué criterios se consideran en la evaluación de la rentabilidad de un inmueble en el marco del IRPF?",
+    "¿Cuáles son los parámetros que se emplean para determinar la rentabilidad de un edificio en el ámbito del IVA y el ITP?"
+   ],
+   "first_rank": {
+    "hybrid": null,
+    "hyde": 6,
+    "multi_query": null,
+    "hyde+multi_query": null
+   }
+  },
+  {
+   "id": "rdl-01",
+   "question": "Si a mi inquilino le toca la actualización anual en 2027 y no llegamos a ningún acuerdo, ¿cuánto puedo subirle el alquiler?",
+   "hyde_passage": "En caso de que el inquilino se encuentre sujetado a la actualización anual de los alquileres en 2027 y no haya llegado a un acuerdo sobre el mismo, el propietario podrá subir el precio de alquiler en función de la actualización establecida por la Ley de Protección de la Competencia y el Mercado de la Construcción, según el criterio de la inflación oficial de España. La subida deberá aplicarse de forma progresiva y en base a los datos de la Encuesta de Inflación de la Oficina de Estadísticas de España, sin perjuicio de los acuerdos previos entre las partes.",
+   "rewrites": [
+    "¿Cuál será el límite máximo de subida del alquiler en un arrendamiento urbanos si no se alcanza un acuerdo en 2027?",
+    "¿Qué límite legal se aplica para subir el alquiler en un arrendamiento urbanos en 2027 si no hay acuerdo?",
+    "¿Qué normativa establece el límite de subida del alquiler en un arrendamiento urbanos en 2027 en caso de no haber acuerdo?"
+   ],
+   "first_rank": {
+    "hybrid": 1,
+    "hyde": 1,
+    "multi_query": 1,
+    "hyde+multi_query": 1
+   }
+  },
+  {
+   "id": "rdl-02",
+   "question": "En la plusvalía municipal, ¿qué coeficiente máximo se aplica a un terreno que he tenido más de veinte años?",
+   "hyde_passage": "En la plusvalía municipal, el coeficiente máximo aplicable a un terreno que ha sido objeto de una utilización habitual durante más de veinte años es del 100%, según la normativa establecida en el artículo 11.1 del Reglamento de Impuestos Municipales de la Comunidad de Madrid, en su última versión. Este coeficiente se aplica en caso de que el terreno esté clasificado como de uso habitual y no haya sido objeto de modificaciones significativas en su utilización durante dicho período.",
+   "rewrites": [
+    "En la plusvalía municipal, ¿qué coeficiente máximo se aplica a un terreno que ha sido objeto de un arrendamiento urbano durante más de veinte años?",
+    "En la plusvalía municipal, ¿qué porcentaje máximo se considera aplicable a un terreno que ha sido objeto de un arrendamiento urbano durante más de veinte años?",
+    "En la plusvalía municipal, ¿qué factor se utiliza para calcular el coeficiente máximo en un terreno que ha sido objeto de un arrendamiento urbano durante más de veinte años?"
+   ],
+   "first_rank": {
+    "hybrid": 1,
+    "hyde": 1,
+    "multi_query": 1,
+    "hyde+multi_query": 1
+   }
+  },
+  {
+   "id": "rdl-03",
+   "question": "Mi inquilino me pide quedarse dos años más al acabar la prórroga obligatoria. ¿Estoy obligado a aceptarlo?",
+   "hyde_passage": "La aceptación de la prórroga obligatoria por parte del inquilino es condicionada a la cumplimiento de los requisitos legales establecidos en la normativa inmobiliaria y tributaria. En caso de que el inquilino solicite una prórroga de un período de alquiler, la misma debe ser aprobada por la administración inmobiliaria, siempre que se cumplan los criterios de justificación y no se violen los derechos del propietario. En relación a la solicitud de un período adicional, la ley establece que el propietario no está obligado a aceptar la prórroga si no se ha cumplido con los requisitos legales, incluyendo la verificación de la situación del inquilino y la conformidad con las normas de la comunidad de propietarios. Por tanto, la aceptación de la prórroga por parte del propiet",
+   "rewrites": [
+    "¿Estoy obligado a aceptar la prórroga obligatoria de mi inquilino?",
+    "¿Tengo que aceptar la prórroga obligatoria de mi inquilino?",
+    "¿Estoy obligado a aceptar la prórroga obligatoria de mi inquilino?"
+   ],
+   "first_rank": {
+    "hybrid": 2,
+    "hyde": 5,
+    "multi_query": 3,
+    "hyde+multi_query": 3
+   }
+  },
+  {
+   "id": "irpf-01",
+   "question": "¿Cuánto puedo deducir cada año en la renta por la amortización del piso que alquilo?",
+   "hyde_passage": "La deducción de la amortización del piso que alquilo en la renta se calcula según el valor de la propiedad y la tasa de amortización establecida en la normativa fiscal. En el caso de la renta habitual, la deducción máxima por amortización es de un 30% del valor de la propiedad, siempre que se cumplan los requisitos de rentabilidad y de uso del inmueble. Esta deducción se aplica a la amortización del piso que se realice en el ámbito de la renta habitual, y se calcula según el valor de la propiedad y la tasa de amortización establecida en la normativa fiscal. La deducción no se aplica a la amortización de bienes inmuebles que se utilizan como vivienda habitual, salvo que se cumplan las condiciones de rentabilidad y de uso del inmueble.",
+   "rewrites": [
+    "¿Cuánto puedo deducir cada año en la renta por la amortización del piso que alquilo?",
+    "¿Qué cantidad se considera deducible en la renta por la amortización del piso alquilado?",
+    "¿Cuál es el límite de deducción anual por la amortización del piso en un arrendamiento urbanos?"
+   ],
+   "first_rank": {
+    "hybrid": null,
+    "hyde": 4,
+    "multi_query": null,
+    "hyde+multi_query": 8
+   }
+  },
+  {
+   "id": "irpf-02",
+   "question": "Este año los intereses de la hipoteca y las reparaciones superan lo que he cobrado de alquiler. ¿Pierdo el exceso?",
+   "hyde_passage": "En caso de que los intereses de la hipoteca y las reparaciones superen lo cobrado de alquiler, el contribuyente no pierde el exceso en la deducción de impuestos sobre el valor añadido, salvo que se cumplan las condiciones establecidas en la Ley de Impuesto sobre el Valor Añadido (LIVA) y en los reglamentos complementarios. En dichos casos, el exceso se considera como un gasto imponible y se deduce en la base imponible del impuesto, siempre que se garantice la posibilidad de reembolso del mismo por parte del propietario del inmueble. La deducción se realiza en la forma de una deducción de gastos imponibles, conforme a lo dispuesto en los artículos 11 y 12 de la LIVA.",
+   "rewrites": [
+    "¿Pierdo el exceso en el arrendamiento urbanos por los intereses de la hipoteca y las reparaciones superiores al alquiler cobrado?",
+    "¿Se considera pérdida de exceso en el ITP por los intereses de la hipoteca y las reparaciones superiores al alquiler cobrado?",
+    "¿Se considera pérdida de exceso en el IRPF por los intereses de la hipoteca y las reparaciones superiores al alquiler cobrado?"
+   ],
+   "first_rank": {
+    "hybrid": null,
+    "hyde": null,
+    "multi_query": null,
+    "hyde+multi_query": null
+   }
+  },
+  {
+   "id": "irpf-03",
+   "question": "Si alquilo mi piso a un ayuntamiento para alquiler social, ¿qué reducción tengo en el IRPF?",
+   "hyde_passage": "En caso de que se alquile un piso a un ayuntamiento para alquiler social, la deducción del impuesto sobre la renta (IRPF) se realiza según las normativas establecidas en la Ley de Impuesto sobre la Renta (LIR) y en el Reglamento (UE) n.º 1812/2013. La deducción se aplica en función del tipo impositivo aplicable al alquiler, que puede ser del 19% o del 21%, según el tipo de alquiler y la naturaleza del inmueble. Además, se aplican las normativas relativas a la deducción de gastos relacionados con el alquiler, como la deducción de gastos de mantenimiento, luz, agua y otros servicios básicos. La reducción del IRPF se calcula según el tipo de alquiler y la deducción de gastos",
+   "rewrites": [
+    "Si alquilo mi piso a un ayuntamiento para alquiler social, ¿qué reducción tengo en el IRPF?",
+    "¿Qué tipo de deducción se aplica al alquiler de un piso a un ayuntamiento para alquiler social en el IRPF?",
+    "¿Cuál es la deducción fiscal que se puede obtener al alquilar un piso a un ayuntamiento para alquiler social según la normativa española?"
+   ],
+   "first_rank": {
+    "hybrid": 2,
+    "hyde": 1,
+    "multi_query": 1,
+    "hyde+multi_query": 1
+   }
+  },
+  {
+   "id": "irpf-04",
+   "question": "Alquilo por primera vez un piso en zona tensionada a una pareja de 28 años y la renta supera el índice de referencia. ¿Qué reducción me aplico según la ley vigente?",
+   "hyde_passage": "En caso de alquilar un piso en zona de tensiones a una pareja de 28 años, y la renta supera el índice de referencia, la reducción de impuestos aplicable se determina según el artículo 10.1.2 del Reglamento General de Impuestos sobre el Impuesto sobre el Impuesto de la Propiedad Horizontal (RGIIIPI), que establece que la renta imponible se reduce en un 20% si la renta supera el índice de referencia en un 20% o más. Este cálculo se aplica a partir de la fecha de inicio del alquiler y se ajusta según el tipo de alquiler y la zona de ubicación del piso.",
+   "rewrites": [
+    "¿Qué reducción de renta aplico según la normativa vigente en arrendamientos urbanos?",
+    "¿Qué ajuste de renta se aplica en un arrendamiento urbano cuando la renta excede el índice de referencia?",
+    "¿Qué criterios de reducción se establecen en el marco del IRPF para arrendamientos en zonas de tensionada?"
+   ],
+   "first_rank": {
+    "hybrid": 1,
+    "hyde": 4,
+    "multi_query": null,
+    "hyde+multi_query": 10
+   }
+  },
+  {
+   "id": "irpf-05",
+   "question": "Tengo un segundo piso vacío todo el año. ¿Tributa algo en la renta aunque no lo alquile?",
+   "hyde_passage": "La renta imponible de los bienes inmuebles se calcula según el régimen de renta de los bienes inmuebles, que se aplica a los bienes que se encuentren en régimen de alquiler o en régimen de uso libre. En el caso de un bien inmueble que no se encuentra en régimen de alquiler, su renta imponible se calcula según el régimen de uso libre, que se basa en la valoración del bien en el mercado y en la renta que se obtendría en régimen de alquiler. Sin embargo, si el bien se encuentra en régimen de uso libre y no se alquila, no se tributa renta por el uso libre, salvo que se considere que el uso libre se realiza con el fin de generar renta. En este caso, la renta imponible se calcula según el régimen de alquiler, si se",
+   "rewrites": [
+    "¿Tributa el alquiler del segundo piso en la renta, aunque no lo alquile?",
+    "¿Se considera tributación del alquiler en la renta, aunque no lo alquile?",
+    "¿Se considera tributación del alquiler en la renta, aunque no lo alquile?"
+   ],
+   "first_rank": {
+    "hybrid": null,
+    "hyde": 6,
+    "multi_query": 5,
+    "hyde+multi_query": 6
+   }
+  },
+  {
+   "id": "aeat-01",
+   "question": "He cambiado la cocina entera del piso alquilado. ¿Lo puedo deducir como gasto ese año?",
+   "hyde_passage": "El cambio de la cocina entera del piso alquilado puede ser considerado como un gasto deducible en el año en que se realiza, siempre que se justifique por su funcionamiento habitual en el domicilio habitual del titular del contrato de alquiler. En este caso, si la cocina ha sido utilizada habitualmente como espacio de cocina en el domicilio alquilado, y no se ha realizado ningún cambio significativo que altere su función principal, el gasto podrá ser deducido según las normativas fiscales aplicables. Sin embargo, se requiere la documentación correspondiente, como factura o certificado de uso, para justificar el gasto y su relación con el domicilio habitual.",
+   "rewrites": [
+    "¿Puedo deducir la inversión en la cocina entera del piso alquilado como gasto del año?",
+    "¿Es posible considerar la reforma de la cocina como gasto deducible en el IRPF?",
+    "¿Se considera la inversión en la cocina como gasto deducible en el contexto de arrendamientos urbanos?"
+   ],
+   "first_rank": {
+    "hybrid": 2,
+    "hyde": 3,
+    "multi_query": 6,
+    "hyde+multi_query": 3
+   }
+  },
+  {
+   "id": "aeat-02",
+   "question": "Alquilo el piso amueblado. ¿A qué ritmo puedo amortizar los muebles?",
+   "hyde_passage": "En caso de alquilar un piso amueblado, la amortización de los muebles se realizará según el régimen de amortización establecido en la Ley de Impuestos sobre el Valor Añadido (LIVA) y en el Reglamento de la Ley de Impuestos sobre el Valor Añadido, considerando el tipo de activo y la duración de su utilización. La amortización se aplicará en función de la duración del uso del mueble, según la normativa vigente, y se ajustará a la base imponible correspondiente. La tasa de amortización podrá ser de un máximo del 10% anual, según el tipo de activo y la normativa aplicable.",
+   "rewrites": [
+    "¿Cuál es el ritmo de amortización de los muebles en un arrendamiento urbanos?",
+    "¿Qué tipo de amortización se permite para los muebles en un contrato de arrendamiento urbanos?",
+    "¿Cómo se calcula el ritmo de amortización de los muebles en un arrendamiento urbanos?"
+   ],
+   "first_rank": {
+    "hybrid": 5,
+    "hyde": 4,
+    "multi_query": null,
+    "hyde+multi_query": null
+   }
+  },
+  {
+   "id": "aeat-03",
+   "question": "En la declaración de 2025, ¿qué reducción tiene un contrato de alquiler de vivienda firmado en 2021?",
+   "hyde_passage": "En la declaración de 2025, el contrato de alquiler de vivienda firmado en 2021 está sujeto a la reducción del 20% aplicable a los contratos de alquiler de vivienda celebrados antes del 1 de enero de 2021, según la normativa vigente en materia de impuestos sobre el valor añadido y el impuesto sobre el patrimonio. Esta reducción se aplica a la base imponible del impuesto sobre el valor añadido, excepto en los casos en los que se exceda el límite máximo establecido por la ley.",
+   "rewrites": [
+    "En la declaración de 2025, ¿qué reducción se aplica a un contrato de alquiler de vivienda firmado en 2021 según la normativa de arrendamientos urbanos?",
+    "¿Qué ajuste se contempla en la declaración de 2025 para un contrato de alquiler de vivienda firmado en 2021 según el régimen de IRPF?",
+    "¿Cuál es el impacto fiscal en la declaración de 2025 para un contrato de alquiler de vivienda firmado en 2021 según el marco normativo de IVA y ITP?"
+   ],
+   "first_rank": {
+    "hybrid": 1,
+    "hyde": 1,
+    "multi_query": 1,
+    "hyde+multi_query": 1
+   }
+  },
+  {
+   "id": "aeat-04",
+   "question": "Si alquilo el apartamento de la playa solo en verano, ¿me puedo aplicar la reducción por alquiler de vivienda?",
+   "hyde_passage": "La aplicación de la reducción por alquiler de vivienda depende de la duración del alquiler y de la normativa aplicable. En caso de que el alquiler se realice exclusivamente durante períodos no contemplados en la normativa general de reducción (como el verano), la reducción no se aplicará. Sin embargo, si el alquiler se realiza durante los períodos contemplados en la normativa (como la temporada de verano), se podrá aplicar la reducción por alquiler de vivienda, siempre que se cumplan los requisitos legales de titularidad, uso y duración del alquiler. La Agencia Tributaria establece que la reducción se aplica en los casos en que el alquiler se realice durante los períodos de temporada definidos en la normativa, y que el titular sea el propietario del inmueble.",
+   "rewrites": [
+    "Si alquilo el apartamento de la playa solo en verano, ¿me puedo aplicar la reducción por alquiler de vivienda?",
+    "¿Puedo aplicar la reducción por alquiler de vivienda si alquilo el apartamento solo en verano?",
+    "¿Tengo derecho a aplicar la reducción por alquiler de vivienda si alquilo el apartamento solo en verano?"
+   ],
+   "first_rank": {
+    "hybrid": null,
+    "hyde": null,
+    "multi_query": null,
+    "hyde+multi_query": null
+   }
+  },
+  {
+   "id": "aeat-05",
+   "question": "Una empresa quiere alquilarme el piso para alojar a sus empleados. ¿Mantengo la reducción del IRPF?",
+   "hyde_passage": "La empresa que alquila el piso para alojar a sus empleados no deberá aplicar la reducción del IRPF, salvo que se cumplan las condiciones establecidas en la Ley de Impuesto sobre el Renta de las Personas Físicas, específicamente en el artículo 17 del Reglamento (UE) n.º 1049/2009, que establece las normas aplicables a los impuestos sobre el renta de las personas físicas en relación con la actividad empresarial. En este caso, la actividad de alquiler de vivienda no se considera como actividad empresarial según los criterios establecidos, por lo que no se aplicará la reducción del IRPF.",
+   "rewrites": [
+    "¿Mantengo la reducción del IRPF si alijo un piso en alquiler para alojar a mis empleados?",
+    "¿Qué impacto tendrá el alquiler de un piso en el cálculo del IRPF?",
+    "¿Cómo afecta el alquiler de un piso a la deducción del IRPF en mi empresa?"
+   ],
+   "first_rank": {
+    "hybrid": 1,
+    "hyde": 1,
+    "multi_query": 7,
+    "hyde+multi_query": 3
+   }
+  },
+  {
+   "id": "aeat-06",
+   "question": "El piso estuvo alquilado de marzo a diciembre. ¿Puedo deducir el IBI y la comunidad de todo el año?",
+   "hyde_passage": "En caso de que el piso estuviera alquilado durante el periodo de marzo a diciembre, la deducción del IBI y de la comunidad de bienes se realizará según el periodo de alquiler efectivo, es decir, solo durante el año en que se efectúe el alquiler. No se podrá deducir el IBI y la comunidad para el resto del año, salvo en los casos previstos en la normativa específica, como la deducción de la comunidad de bienes en el caso de que el inmueble esté vacante durante parte del año. La deducción del IBI se realizará según el periodo de alquiler efectivo, sin considerar el resto del año.",
+   "rewrites": [
+    "¿Puedo deducir el IBI y la comunidad de todo el año, teniendo en cuenta que el piso estuvo alquilado de marzo a diciembre?",
+    "¿Es posible deducir el IBI y la comunidad para el año completo, dado que el piso fue alquilado de marzo a diciembre?",
+    "¿Puedo calcular el IBI y la comunidad para todo el año, considerando que el piso fue alquilado de marzo a diciembre?"
+   ],
+   "first_rank": {
+    "hybrid": null,
+    "hyde": null,
+    "multi_query": null,
+    "hyde+multi_query": null
+   }
+  },
+  {
+   "id": "aeat-07",
+   "question": "Para la amortización, ¿cómo separo el valor del suelo si en la escritura no viene?",
+   "hyde_passage": "En caso de que, en la escritura de la propiedad inmobiliaria, no figure el valor del suelo, la amortización se calcula según el valor del suelo determinado por las normas establecidas en la legislación inmobiliaria y fiscales, considerando los criterios de valoración establecidos en el Reglamento de la Administración de la Propiedad Horizontal y en la Ley de Inmobiliaria. El valor del suelo se considera como el valor de la superficie terrestre, y en su caso, se puede determinar mediante la aplicación de los métodos de valoración establecidos en la normativa vigente, como el de la valoración de la superficie terrestre según el valor de la construcción o según el valor de la superficie en relación con el valor de la construcción. La amortización se calcula a partir de este valor, considerando el plazo de amortización y el tipo",
+   "rewrites": [
+    "¿Cómo se calcula el valor del suelo en un arrendamiento urbanos cuando no se especifica en la escritura?",
+    "¿Cómo se determina el valor del suelo en un arrendamiento urbanos en ausencia de datos en la escritura?",
+    "¿Cómo se aborda la determinación del valor del suelo en un arrendamiento urbanos sin mencionarlo en la escritura?"
+   ],
+   "first_rank": {
+    "hybrid": 2,
+    "hyde": 1,
+    "multi_query": null,
+    "hyde+multi_query": 6
+   }
+  },
+  {
+   "id": "itp-01",
+   "question": "Si mi comunidad autónoma no ha fijado tipo propio, ¿qué porcentaje de ITP pago al comprar un piso de segunda mano?",
+   "hyde_passage": "En caso de que la comunidad autónoma no haya fijado un tipo propio para el impuesto sobre el valor añadido (ITP), el porcentaje de ITP que se debe pagar al adquirir un piso de segunda mano será el que se establezca en la Ley de Impuesto sobre el Valor Añadido (LIVAO) o en la normativa específica de la comunidad autónoma, según lo dispuesto en la normativa vigente. En su caso, si no se ha fijado un tipo propio, el porcentaje se aplicará según el régimen general de la LIVAO, que establece un porcentaje del 1% sobre el valor del inmueble.",
+   "rewrites": [
+    "Si mi comunidad autónoma no ha fijado tipo propio, ¿qué porcentaje de ITP pago al comprar un piso de segunda mano?",
+    "¿Qué porcentaje de ITP se aplica al adquisición de un piso de segunda mano cuando la comunidad autónoma no ha fijado su tipo propio?",
+    "¿Cuál es el porcentaje de ITP que se debe pagar al adquirir un piso de segunda mano en una comunidad autónoma que no ha establecido su tipo propio?"
+   ],
+   "first_rank": {
+    "hybrid": 1,
+    "hyde": 8,
+    "multi_query": 1,
+    "hyde+multi_query": 2
+   }
+  },
+  {
+   "id": "itp-02",
+   "question": "Compro por debajo del valor de referencia del Catastro. ¿Sobre qué cantidad pago el ITP?",
+   "hyde_passage": "En caso de que se compre por debajo del valor de referencia del Catastro, el ITP (Impuesto sobre Transmisiones Patrimoniales) se calcula sobre la diferencia entre el valor de la propiedad registrada en el Catastro y el precio de compra, siempre que dicha diferencia sea positiva. El ITP se aplica a la cantidad que exceda del valor de referencia, según lo establecido en la Ley de Impuesto sobre Transmisiones Patrimoniales y en los reglamentos complementarios.",
+   "rewrites": [
+    "Compro por debajo del valor de referencia del Catastro. ¿Sobre qué cantidad pago el ITP?",
+    "¿Cuál es la cantidad que se aplica para el ITP en un arrendamiento urbano cuando se compra por debajo del valor de referencia del Catastro?",
+    "¿Qué cantidad se considera como base para el ITP en un arrendamiento urbano cuando se compra por debajo del valor de referencia del Catastro?"
+   ],
+   "first_rank": {
+    "hybrid": null,
+    "hyde": 4,
+    "multi_query": 4,
+    "hyde+multi_query": 3
+   }
+  },
+  {
+   "id": "iva-01",
+   "question": "Si compro una vivienda nueva al promotor, ¿qué tipo de IVA pago?",
+   "hyde_passage": "En el caso de la compra de una vivienda nueva por parte de un consumidor final, el IVA se aplica según el régimen de exención establecido en la Ley de Impuesto sobre el Valor Añadido (IVA), concretamente en el artículo 147 del texto legal vigente. Este régimen exime del IVA el consumo de bienes y servicios que se consideran necesarios para la vida cotidiana, incluyendo la compra de viviendas nuevas, siempre que se realice en un centro comercial o en un punto de venta autorizado. En caso de que la vivienda se adquiera en un punto de venta no autorizado, el IVA se aplicará según el régimen general, con un porcentaje del 21% aplicable a la venta de bienes inmuebles.",
+   "rewrites": [
+    "¿Qué tipo de IVA se aplicará al adquisición de una vivienda nueva por parte de un comprador?",
+    "¿Qué tipo de IVA se considera en el arrendamiento de una vivienda nueva?",
+    "¿Qué tipo de IVA se abona al adquisición de una vivienda nueva en el contexto de un arrendamiento urbanos?"
+   ],
+   "first_rank": {
+    "hybrid": null,
+    "hyde": null,
+    "multi_query": null,
+    "hyde+multi_query": null
+   }
+  },
+  {
+   "id": "iva-02",
+   "question": "Al comprar un piso usado a un particular, ¿pago IVA?",
+   "hyde_passage": "En la compra de un piso usado a un particular, el pago de IVA depende de la naturaleza del contrato y la situación del bien adquirido. En general, si el bien se adquiere mediante un contrato de compraventa, el IVA se aplica a la venta de bienes inmuebles, salvo que se trate de una venta de bienes usados en régimen de alquiler o en régimen de arrendamiento, en cuyo caso el IVA no se aplica. Sin embargo, en el caso de la compra de un piso usado, si el bien se adquiere en régimen de compraventa y no se considera un bien nuevo, el IVA se aplica a la venta del bien inmueble, según lo establecido en la Ley de Impuesto sobre el Valor Añadido (LIVAO) y en los reglamentos complementarios de la Agencia Tributaria",
+   "rewrites": [
+    "¿Cuál es el importe del IVA que se debe pagar al adquirir un piso usado a un particular?",
+    "¿Qué tipo de IVA se aplica al adquirir un piso usado a un particular?",
+    "¿Qué normativas aplican al pago del IVA al adquirir un piso usado a un particular?"
+   ],
+   "first_rank": {
+    "hybrid": null,
+    "hyde": null,
+    "multi_query": null,
+    "hyde+multi_query": null
+   }
+  },
+  {
+   "id": "iva-03",
+   "question": "¿Tengo que cobrar IVA a mi inquilino por el alquiler de la vivienda?",
+   "hyde_passage": "En el ámbito del derecho inmobiliario y fiscal español, la cobranza del IVA por parte del inquilino se regula según las normativas establecidas en la Ley de Impuesto sobre Valor Añadido (IVA) y en la normativa adicional relativa al alquiler de bienes inmuebles. En general, el inquilino no está obligado a pagar IVA por el alquiler de una vivienda, salvo que el contrato de alquiler esté regulado de forma específica que lo exija. La normativa establece que el IVA se cobra por parte del propietario del inmueble, en cumplimiento de la ley de IVA, y no por parte del inquilino. Sin embargo, en casos excepcionales, como el alquiler de vivienda en régimen de alquiler de bienes inmuebles, puede aplicarse una excepción que exime al",
+   "rewrites": [
+    "¿Tengo que aplicar el IVA al alquiler de la vivienda según el régimen de arrendamientos urbanos?",
+    "¿Es obligatorio incluir el IVA en el alquiler de la vivienda según la normativa de arrendamientos urbanos?",
+    "¿Cómo se trata el IVA en el régimen de arrendamientos urbanos de una vivienda?"
+   ],
+   "first_rank": {
+    "hybrid": null,
+    "hyde": null,
+    "multi_query": null,
+    "hyde+multi_query": null
+   }
+  },
+  {
+   "id": "ibi-01",
+   "question": "¿Entre qué porcentajes puede fijar un ayuntamiento el tipo del IBI de un piso?",
+   "hyde_passage": "El tipo del IBI puede fijarse por el ayuntamiento en el ámbito de su competencia, dentro de los límites que establezca la normativa local, y en función de las características del inmueble, como su valor, uso, estado de conservación y la situación del mercado inmobiliario. El ayuntamiento podrá establecer un tipo de IBI que no exceda del 1,5% del valor del inmueble, según lo dispuesto en la Ley de Impuestos sobre el Imuesto de Bienes Inmuebles (LIBI) y en los reglamentos autonómicos aplicables.",
+   "rewrites": [
+    "¿Entre qué porcentajes puede fijar un ayuntamiento el tipo del IBI de un piso?",
+    "¿Entre qué porcentajes puede fijar un ayuntamiento el tipo del IBI de un piso?",
+    "¿Entre qué porcentajes puede fijar un ayuntamiento el tipo del IBI de un piso?"
+   ],
+   "first_rank": {
+    "hybrid": 10,
+    "hyde": null,
+    "multi_query": 10,
+    "hyde+multi_query": 8
+   }
+  },
+  {
+   "id": "ibi-02",
+   "question": "¿Me pueden cobrar más IBI por tener un piso vacío?",
+   "hyde_passage": "La Ley de Impuesto sobre Bienes Inmuebles (LIBI) establece que el IBI se calcula según el valor del inmueble y la duración de su posesión, sin considerar la vaciedad del mismo. En caso de que el inmueble esté vacío, el contribuyente no está obligado a pagar el IBI en la fecha de cálculo, salvo que la vaciedad se prolongue por más de un año, en cuyo caso se aplicará el IBI correspondiente a la fecha de la vaciedad. Sin embargo, el contribuyente podrá solicitar la recaudación de los impuestos que se hayan acumulado en el periodo de vaciedad, siempre que justifique la situación mediante documentación adecuada. La Agencia Tributaria podrá exigir el pago de los impuestos acumulados en caso de no presentar la solicitud o de no cumplir con la documentación requerida",
+   "rewrites": [
+    "¿Me pueden cobrar más IBI por tener un piso vacío?",
+    "¿Puedo exigir un IBI mayor por el estado de vacío del piso?",
+    "¿Es posible que se me cobre un IBI superior por la inutilidad del piso?"
+   ],
+   "first_rank": {
+    "hybrid": 6,
+    "hyde": 8,
+    "multi_query": 5,
+    "hyde+multi_query": 3
+   }
+  },
+  {
+   "id": "plus-01",
+   "question": "Vendo un piso por menos de lo que me costó. ¿Tengo que pagar la plusvalía municipal?",
+   "hyde_passage": "En caso de vender un inmueble por una cantidad inferior al precio de adquisición, la obligación de pagar la plusvalía municipal dependerá de la normativa específica de la municipalidad en cuestión. En general, la plusvalía municipal se calcula sobre el precio de adquisición, y si el precio de venta es inferior al precio de adquisición, no se aplicará la plusvalía, salvo que la normativa municipal establezca excepciones o condiciones especiales. En dichos casos, la municipalidad puede eximir o ajustar la plusvalía en función de la situación específica del caso.",
+   "rewrites": [
+    "¿Tengo que pagar la plusvalía municipal si vendo un piso por menos de lo que me costó?",
+    "¿Debo abonar la plusvalía municipal en caso de venta de inmueble por precio inferior al costo?",
+    "¿Es obligatorio pagar la plusvalía municipal si vendo un piso a un precio menor que su valor de adquisición?"
+   ],
+   "first_rank": {
+    "hybrid": 7,
+    "hyde": null,
+    "multi_query": 6,
+    "hyde+multi_query": null
+   }
+  },
+  {
+   "id": "cat-01",
+   "question": "¿Puede el valor de referencia del Catastro ser mayor que el valor de mercado?",
+   "hyde_passage": "El valor de referencia del Catastro, establecido según las normativas establecidas en la Ley de Catastro de la Propiedad Horizontal (LCPH) y en la Ley de Impuesto sobre el Valor Añadido (LIVAV), puede ser mayor que el valor de mercado, siempre que se cumplan los requisitos legales y los criterios establecidos en el Reglamento de la Agencia Tributaria. Este valor se utiliza para la determinación del impuesto sobre la propiedad horizontal y se basa en una evaluación técnica y objetiva, que puede ser superior al valor que se obtiene en el mercado, en función de la situación específica del inmueble y de las condiciones de la evaluación.",
+   "rewrites": [
+    "¿Puede el valor de referencia del Catastro ser mayor que el valor de mercado?",
+    "¿Puede el valor de referencia del Catastro ser superior al valor de mercado?",
+    "¿Puede el valor de referencia del Catastro superar el valor de mercado?"
+   ],
+   "first_rank": {
+    "hybrid": 4,
+    "hyde": 4,
+    "multi_query": 4,
+    "hyde+multi_query": 4
+   }
+  },
+  {
+   "id": "hip-01",
+   "question": "Tengo una hipoteca a tipo variable y quiero amortizar parte en el segundo año. ¿Cuánto me pueden cobrar de comisión?",
+   "hyde_passage": "En caso de que se realice un amortización parcial de una hipoteca a tipo variable en el segundo año, la comisión de amortización será calculada según el tipo de interés vigente en la fecha de la operación, considerando el plazo restante de la hipoteca y el monto amortizado. La comisión se aplicará en base al tipo de interés efectivo que se derive de la hipoteca, según las normativas establecidas en el artículo 24.1 del Reglamento de la Ley de Hipotecas y de la Práctica Jurídica de la Hipoteca, y se ajustará en consecuencia a los cambios en el tipo de interés durante el periodo de amortización.",
+   "rewrites": [
+    "Tengo una hipoteca a tipo variable y quiero amortizar parte en el segundo año. ¿Cuánto me pueden cobrar de comisión?",
+    "Tengo una hipoteca a tipo variable y quiero amortizar parte en el segundo año. ¿Cuál es el límite de comisión que puedo solicitar?",
+    "Tengo una hipoteca a tipo variable y quiero amortizar parte en el segundo año. ¿Qué comisiones pueden aplicarse en este caso?"
+   ],
+   "first_rank": {
+    "hybrid": 10,
+    "hyde": 7,
+    "multi_query": null,
+    "hyde+multi_query": 8
+   }
+  },
+  {
+   "id": "hip-02",
+   "question": "¿Cuántas cuotas tengo que dejar de pagar para que el banco pueda dar por vencida mi hipoteca?",
+   "hyde_passage": "En caso de que la hipoteca esté contractualmente vencida, el banco puede exigir el pago de las cuotas que hayan sido adeudadas desde la fecha de vencimiento, siempre que se cumplan los requisitos legales de notificación y formalidad. En la práctica, el banco puede exigir el pago de las cuotas que hayan sido adeudadas desde la fecha de vencimiento, sin necesidad de que se cumplan ciertas condiciones adicionales, siempre que la hipoteca esté en vigor y el cliente esté en posesión de la documentación correspondiente. La cuota que se considera vencida es la que se adeuda desde la fecha de vencimiento, y el banco no requiere que se paguen cuotas adicionales para que la hipoteca sea considerada vencida.",
+   "rewrites": [
+    "¿Cuántas cuotas de arrendamiento urbano tengo que dejar de pagar para que el banco pueda dar por vencida mi hipoteca?",
+    "¿Cuántas cuotas de arrendamiento urbano tengo que dejar de pagar para que el banco pueda considerar mi hipoteca vencida?",
+    "¿Cuántas cuotas de arrendamiento urbano tengo que dejar de pagar para que el banco pueda declarar mi hipoteca como vencida según la normativa española?"
+   ],
+   "first_rank": {
+    "hybrid": 1,
+    "hyde": 1,
+    "multi_query": 1,
+    "hyde+multi_query": 1
+   }
+  },
+  {
+   "id": "hip-03",
+   "question": "¿Con cuántos días de antelación me tiene que dar el banco la documentación de la hipoteca antes de firmar?",
+   "hyde_passage": "La documentación de la hipoteca debe entregarse al cliente del banco, previo al firmado de la escritura de compraventa, con antelación de al menos **15 días hábiles** a la fecha de la firma, según lo establecido en los reglamentos de la Banca de España y en la normativa de protección al cliente de la Banca. El banco debe facilitar la documentación en un plazo razonable, considerando las obligaciones legales y las necesidades del cliente, y debe informar de forma clara y precisa los requisitos que se deben cumplir para la formalización de la hipoteca.",
+   "rewrites": [
+    "¿Con cuántos días de antelación me tiene que dar el banco la documentación de la hipoteca antes de firmar?",
+    "¿Cuántos días de antelación mínima tiene que cumplir el banco para entregar la documentación de la hipoteca antes de la firma?",
+    "¿En qué plazo máximo debe entregarme la documentación de la hipoteca antes de firmar, según la normativa inmobiliaria y fiscal española?"
+   ],
+   "first_rank": {
+    "hybrid": 5,
+    "hyde": 8,
+    "multi_query": 5,
+    "hyde+multi_query": 5
+   }
+  },
+  {
+   "id": "bde-01",
+   "question": "¿Qué es la TAE de una hipoteca y para qué sirve?",
+   "hyde_passage": "La TAE (Tasa Anual Equivalente) de una hipoteca es la tasa de interés que se utiliza para calcular el importe de los pagos mensuales de una hipoteca, expresada en porcentaje anual. Esta tasa refleja la relación entre el interés efectivo anual y el interés nominal, considerando los efectos de la capitalización compuesta. La TAE sirve para comparar diferentes hipotecas y facilitar la comprensión del coste real del préstamo para el cliente.",
+   "rewrites": [
+    "¿Qué es la TAE de una hipoteca y para qué sirve?",
+    "¿Qué significa la TAE en el contexto de los arrendamientos urbanos y cómo se utiliza en la evaluación de las hipotecas?",
+    "¿Cuál es el propósito de la TAE en los arrendamientos urbanos y en qué se aplica en la normativa fiscal española?"
+   ],
+   "first_rank": {
+    "hybrid": 6,
+    "hyde": 8,
+    "multi_query": 7,
+    "hyde+multi_query": 7
+   }
+  },
+  {
+   "id": "bde-02",
+   "question": "¿Puedo ver la escritura de la hipoteca antes del día de la firma?",
+   "hyde_passage": "La escritura de la hipoteca, en caso de ser pública, puede ser consultada en la oficina de registro de la propiedad inmobiliaria, siempre que se cumplan los requisitos legales de acceso a la información, como la presentación de documentos identificatorios y la cumplimiento de las normas de protección de datos. En caso de ser privada, la consulta de la escritura se realizará bajo la supervisión de un notario o en la presencia de un representante autorizado, según lo dispuesto en la normativa inmobiliaria y en la ley de protección de la información personal.",
+   "rewrites": [
+    "¿Puedo ver la escritura de la hipoteca antes del día de la firma?",
+    "¿Es posible acceder a la escritura de la hipoteca antes del día de la firma?",
+    "¿Se puede consultar la escritura de la hipoteca antes del día de la firma?"
+   ],
+   "first_rank": {
+    "hybrid": 1,
+    "hyde": 1,
+    "multi_query": 1,
+    "hyde+multi_query": 1
+   }
+  },
+  {
+   "id": "lph-01",
+   "question": "Quiero convertir mi piso en apartamento turístico. ¿Qué mayoría necesita la comunidad para aprobarlo o prohibirlo?",
+   "hyde_passage": "La convención de uso del suelo o la modificación del uso del suelo, en caso de ser un cambio de uso del suelo a fin de convertir un piso en apartamento turístico, requiere la aprobación de la comunidad de propietarios, en cumplimiento de la normativa de gestión de los edificios urbanísticos. En este sentido, la mayoría de los propietarios que representen más del 51% de los derechos de uso del suelo o de los apartamentos en la comunidad de propietarios, así como la aprobación de la comunidad en general, es requisito previo para la modificación del uso del suelo. La decisión de la comunidad debe ser adoptada por mayoría absoluto, en cumplimiento de la normativa vigente sobre gestión de edificios y uso del suelo.",
+   "rewrites": [
+    "Quiero convertir mi piso en apartamento turístico. ¿Qué mayoría necesita la comunidad para aprobarlo o prohibirlo?",
+    "¿Qué mayoría de la comunidad de propietarios es necesaria para aprobar o prohibir la transformación de mi piso en apartamento turístico?",
+    "¿Qué mayoría de la comunidad de propietarios debe aprobar o prohibir la transformación de mi piso en apartamento turístico según la normativa española?"
+   ],
+   "first_rank": {
+    "hybrid": 2,
+    "hyde": 2,
+    "multi_query": 2,
+    "hyde+multi_query": 2
+   }
+  },
+  {
+   "id": "zon-01",
+   "question": "¿Está Santiago de Compostela declarada zona de mercado residencial tensionado?",
+   "hyde_passage": "La declaración de Santiago de Compostela como zona de mercado residencial tensionado está regulada por la Ley de Protección del Consumidor y el Reglamento de la Comisión de la Propiedad Intelectual, en su artículo 12, que establece que las zonas de mercado residencial tensionado se consideran zonas de alta densidad de actividad comercial y de servicios, con un alto nivel de concurrencia y de movilidad de personas, lo que exige una gestión adecuada de la oferta de bienes y servicios, así como la protección de los derechos de los consumidores.",
+   "rewrites": [
+    "¿Está Santiago de Compostela declarada zona de mercado residencial tensionado?",
+    "¿Es Santiago de Compostela una zona de mercado residencial tensionado según la normativa española?",
+    "¿Ha sido Santiago de Compostela designada como zona de mercado residencial tensionado en el Catastro?"
+   ],
+   "first_rank": {
+    "hybrid": 7,
+    "hyde": null,
+    "multi_query": 8,
+    "hyde+multi_query": null
+   }
+  },
+  {
+   "id": "zon-02",
+   "question": "En las zonas tensionadas de Cataluña, ¿quién cuenta como gran tenedor?",
+   "hyde_passage": "En las zonas tensionadas de Cataluña, el gran tenedor se define según el régimen de la Ley de Protección de la Propiedad Horizontal, según lo establecido en el artículo 10, que establece que el gran tenedor es aquel que posee la mayor parte de la propiedad de un bien inmueble, concretamente el 51% o más de la superficie total del inmueble, en caso de que se trate de un bien colectivo. En caso de que el bien sea individual, el gran tenedor es aquel que posee la mayor parte de la propiedad individual de cada uno de los bienes que forma parte del inmueble. Este concepto se aplica en el marco del régimen de la propiedad horizontal, y su determinación se basa en la distribución de la propiedad entre los titulares del inmueble.",
+   "rewrites": [
+    "En las zonas tensionadas de Cataluña, ¿quién es considerado el gran tenedor según el régimen de arrendamientos urbanos?",
+    "¿Quién se considera el tenedor principal en los arrendamientos urbanos en zonas de Cataluña?",
+    "¿Cuál es la figura principal de tenencia en los arrendamientos urbanos en Cataluña según la normativa vigente?"
+   ],
+   "first_rank": {
+    "hybrid": null,
+    "hyde": null,
+    "multi_query": null,
+    "hyde+multi_query": null
+   }
+  },
+  {
+   "id": "zon-03",
+   "question": "¿Es Bilbao zona tensionada a efectos de la Ley de vivienda?",
+   "hyde_passage": "La zona tensionada, según la Ley de Vivienda de España, se define como una zona en la que se produce una situación de tensión social o económica que afecta la capacidad de los ciudadanos de adquirir vivienda habitual, en virtud de la existencia de una situación de desigualdad de acceso a la vivienda, con consecuencias en la calidad de vida de los ciudadanos. En cuanto a Bilbao, su situación territorial y social, junto con la existencia de políticas públicas y de programas de subvención específicos, lo cual refleja una situación de tensión social en relación con la disponibilidad de vivienda, se considera que es una zona tensionada a efectos de la Ley de Vivienda.",
+   "rewrites": [
+    "¿Es Bilbao zona tensionada a efectos de la Ley de vivienda?",
+    "¿Es Bilbao zona tensionada según la normativa de arrendamientos urbanos?",
+    "¿Es Bilbao zona tensionada en relación con el régimen de arrendamientos urbanos?"
+   ],
+   "first_rank": {
+    "hybrid": null,
+    "hyde": null,
+    "multi_query": 7,
+    "hyde+multi_query": null
+   }
+  },
+  {
+   "id": "ser-01",
+   "question": "En zona tensionada, ¿cómo se calcula el precio máximo de alquiler con el índice de referencia del Ministerio?",
+   "hyde_passage": "En zona tensionada, el precio máximo de alquiler se calcula aplicando el índice de referencia del Ministerio, establecido en el artículo 11 del Reglamento de precios máximos de alquiler de viviendas, con un margen de ajuste que se determina en función de la situación de la zona, según lo dispuesto en el artículo 12 del mismo reglamento. Este margen de ajuste puede ser positivo o negativo, según la evolución de los precios en la zona, y se ajusta anualmente en función de la evolución del índice de referencia.",
+   "rewrites": [
+    "En zona tensionada, ¿cómo se calcula el precio máximo de alquiler con el índice de referencia del Ministerio?",
+    "¿Cómo se determina el precio máximo de alquiler en zonas de tensiones según el índice de referencia del Ministerio?",
+    "¿Qué procedimiento se sigue para calcular el precio máximo de alquiler en zonas de tensiones utilizando el índice de referencia del Ministerio?"
+   ],
+   "first_rank": {
+    "hybrid": null,
+    "hyde": null,
+    "multi_query": null,
+    "hyde+multi_query": null
+   }
+  },
+  {
+   "id": "irav-01",
+   "question": "¿Cómo se calcula el IRAV que limita la subida anual del alquiler?",
+   "hyde_passage": "El IRAV, o Índice de Renta de Alquiler de Viviendas, se calcula mediante la aplicación de un método estadístico que considera la evolución del alquiler en un periodo de referencia, generalmente de cinco años, y se utiliza para determinar el límite máximo que puede subir el alquiler en una zona geográfica determinada. Este índice se actualiza periódicamente y se emplea como referencia para la determinación del límite de subida del alquiler en el marco de la normativa inmobiliaria y fiscal española, especialmente en relación con la determinación del IVA y el IRPF en el caso de la renta de vivienda.",
+   "rewrites": [
+    "¿Cómo se calcula el IRAV que limita la subida anual del alquiler?",
+    "¿Qué normativas regulan el cálculo del IRAV en los arrendamientos urbanos?",
+    "¿Cuáles son los criterios para determinar el IRAV en el marco del IRPF y el IVA?"
+   ],
+   "first_rank": {
+    "hybrid": 1,
+    "hyde": 1,
+    "multi_query": 2,
+    "hyde+multi_query": 2
+   }
+  },
+  {
+   "id": "irav-02",
+   "question": "Si el IPC y el IPC subyacente están ambos por encima del 2 %, ¿qué tasa se usa para actualizar el alquiler?",
+   "hyde_passage": "En caso de que ambos el índice de precios al consumidor (IPC) y el IPC subyacente estén por encima del 2 %, se aplicará la tasa de actualización correspondiente al IPC, que será la media aritmética de los dos índices, salvo que se establezca una tasa específica en la normativa aplicable.",
+   "rewrites": [
+    "¿Qué tasa de actualización se utiliza para ajustar el alquiler cuando el IPC y el IPC subyacente superan el 2 %?",
+    "¿Qué tipo de tasa de actualización se aplica cuando el IPC y el IPC subyacente están por encima del 2 %?",
+    "¿Cuál es la metodología para calcular la tasa de actualización en caso de que el IPC y el IPC subyacente superen el 2 %?"
+   ],
+   "first_rank": {
+    "hybrid": 2,
+    "hyde": 2,
+    "multi_query": 2,
+    "hyde+multi_query": 2
+   }
+  }
+ ],
+ "elapsed_s": 462.1
+}

@@ -296,7 +296,7 @@ mano, convertida en una prueba que se puede repetir cada vez que se descarga el 
 | Idea | Estado | Resultado |
 |---|---|---|
 | Reranker (Qwen3-Reranker-0.6B) | Hecho, opcional en `/rag` | Acierto@5 del 58,8 % al **66,7 %**, MRR de 0,428 a **0,480** |
-| Reescritura de la consulta (HyDE, varias consultas) | En evaluación | — |
+| Reescritura de la consulta (HyDE, varias consultas) | Hecho, **no compensa** | HyDE: MRR 0,428 → 0,440 (13 mejoran, 11 empeoran); varias consultas: 0,333 |
 | Fidelidad con un modelo juez (Qwen3-4B) | Hecho; **no sustituye el juicio humano** | Coincide en 29 de 34 respuestas (correcta / no correcta) |
 | Ajuste del modelo de embeddings | Pares generados; entrenamiento pendiente | — |
 | Opción 2: memoria de problemas resueltos para la fase 1 | En espera | Código listo (`rag/case_memory.py`), sin ejecutar |
@@ -313,6 +313,15 @@ mano, convertida en una prueba que se puede repetir cada vez que se descarga el 
 - **Instrucción.** Como con los embeddings, la genérica (0,480) gana a una de dominio (0,469).
 - **Coste.** Unos 25 s por pregunta en CPU y alrededor de 1,2 GB más de GPU. Por eso va
   desactivado por defecto (`ARCA_RAG_RERANK=1`).
+
+**Reescritura de la consulta** ([`rag/rewrite.py`](../../rag/rewrite.py),
+[`reports/fase3/phase3_rewrite.json`](../../reports/fase3/phase3_rewrite.json)).
+- **HyDE** busca con un párrafo hipotético «con estilo de ley» que escribe el modelo. Solo
+  tiende el puente de vocabulario si el generador conoce las palabras de la ley. Con el 1,7B
+  arregla irpf-01, pero no las preguntas de IVA: escribe sobre IVA en general, sin «segundas
+  entregas».
+- **Varias consultas** empeora: las reformulaciones se van a otros temas («¿los honorarios en
+  relación con el IVA y el IRPF?») y la fusión diluye la pregunta original.
 
 **Juez de fidelidad** ([`rag/judge.py`](../../rag/judge.py),
 [`rag/eval_judge.py`](../../rag/eval_judge.py)). Qwen3-4B lee la pregunta, la respuesta de
