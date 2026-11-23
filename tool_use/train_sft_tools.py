@@ -69,6 +69,8 @@ def train(args: argparse.Namespace) -> None:
     trainer.train()
     trainer.save_model(args.output)
     print(f"adapter saved to {args.output}")
+    if gpu:
+        print(f"PEAK_GPU_GB {torch.cuda.max_memory_reserved() / 2**30:.1f}")
 
 
 def main() -> None:
@@ -84,9 +86,11 @@ def main() -> None:
     parser.add_argument("--epochs", type=float, default=2.0)
     parser.add_argument("--max-steps", type=int, default=-1, help="for a quick smoke run")
     parser.add_argument("--learning-rate", type=float, default=1e-4)
-    parser.add_argument("--batch-size", type=int, default=4)
-    parser.add_argument("--grad-accum", type=int, default=4)
-    parser.add_argument("--max-length", type=int, default=4096)
+    parser.add_argument("--batch-size", type=int, default=2)
+    parser.add_argument("--grad-accum", type=int, default=8)
+    # The 10 tool definitions alone take ~4,800 tokens: examples run from 5,600 to 7,900, and
+    # with 4,096 the truncation cut every completion off (TRL then drops all of them).
+    parser.add_argument("--max-length", type=int, default=8192)
     parser.add_argument("--lora-rank", type=int, default=16, help="only without --init-adapter")
     train(parser.parse_args())
 
