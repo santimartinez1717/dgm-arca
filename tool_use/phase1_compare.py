@@ -87,6 +87,11 @@ def main() -> None:
     parser.add_argument(
         "--resume", action="store_true", help="keep the rows already in --out and skip them"
     )
+    parser.add_argument(
+        "--save-messages",
+        action="store_true",
+        help="keep each whole conversation in the rows (data for tool_use/build_sft_data.py)",
+    )
     parser.add_argument("--out", default="reports/fase2/phase2_vs_phase1.json")
     args = parser.parse_args()
 
@@ -140,6 +145,7 @@ def main() -> None:
                     "tool_calls": [c.model_dump() for c in response.tool_calls],
                     "turns": response.turns,
                     "answer": response.answer,
+                    **({"messages": loop.messages} if args.save_messages else {}),
                 }
             )
             mark = "✓" if result.is_correct else "✗"

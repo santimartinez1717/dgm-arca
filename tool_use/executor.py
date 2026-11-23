@@ -172,6 +172,9 @@ class ToolLoop:
     # response; the benchmark uses it to check that independent calls went out together.
     call_turns: list[int] = field(default_factory=list)
     raw_outputs: list[str] = field(default_factory=list)
+    # The whole conversation of the last run, ending with the model's answer: what the tool-use
+    # SFT (tool_use/build_sft_data.py) trains on.
+    messages: list[dict[str, Any]] = field(default_factory=list)
 
     def run(self, query: str, max_turns: int = 5) -> ToolsResponse:
         registry = self.registry if self.use_tools else ToolRegistry()
@@ -185,7 +188,7 @@ class ToolLoop:
         ]
         records: list[ToolCallRecord] = []
         failed: set[str] = set()  # calls that already failed in an earlier turn
-        self.call_turns, self.raw_outputs = [], []
+        self.call_turns, self.raw_outputs, self.messages = [], [], messages
         last_text = ""
 
         for turn in range(1, max_turns + 1):
@@ -194,6 +197,7 @@ class ToolLoop:
             parsed = parse_tool_calls(raw)
             last_text = parsed.text
             if not parsed.tool_calls:  # step 5: a plain answer ends the loop
+                messages.append({"role": "assistant", "content": parsed.text})
                 return ToolsResponse(
                     answer=parsed.text, tool_calls=records, turns=turn, model=self.model.name
                 )
