@@ -2224,3 +2224,43 @@ usuario no la había dado. Queríamos que la herramienta no obligue a inventarla
   No cambiamos el caso del banco, para no mover la portería; lo explicamos.
 - **La instrucción de idioma funciona cuando va pegada al punto donde el modelo empieza a
   responder,** no en el prompt de sistema. Es lo mismo que pasó con el encadenado.
+
+---
+
+### 2026-11-23 · Fase 2 · Banco v14: explicar el formato de llamada en el prompt no devuelve las llamadas al GRPO 2
+
+**Qué queríamos saber.**
+- Con la plantilla nativa de Qwen3, el adaptador GRPO 2 había perdido el formato de llamada
+  (v9: selección 27/40).
+- El prompt ReAct de la fase 4 explica el formato `<tool_call>` por escrito, igual que el
+  prompt de clase (`--prompt-style course`).
+- Queríamos saber si con ese prompt el GRPO 2 vuelve a llamar, y si entonces el cerebro `rlm`
+  de la fase 4 funcionaría sin reentrenar.
+
+**Qué hicimos.**
+- `bash scripts/fase2/fase2_bench_v14.sh` (c7f3d05), sobre los 40 casos.
+- Dos pasadas en paralelo en la MIG de 71 GB: GRPO 2 y modelo base, ambas con el prompt de
+  clase.
+- Informes: `reports/fase2/phase2_bench_{grpo2,base}_course_v14.json`.
+
+**Qué pasó.**
+
+| Modelo y prompt | Selección | Argumentos | Secuencia (10) | Llamadas falsas |
+|---|---|---|---|---|
+| Base, plantilla nativa (v13) | 40 | 33 | 5 | 0 |
+| Base, prompt de clase (v14) | 31 | 22 | 2 | 0 |
+| GRPO 2, plantilla nativa (v9) | 27 | 21 | 4 | 0 |
+| GRPO 2, prompt de clase (v14) | 15 | 11 | 0 | 0 |
+
+- **Con el prompt de clase, el GRPO 2 va a peor.** De sus 25 fallos de selección, en 24 no
+  escribe ningún `<tool_call>`: razona y calcula él mismo.
+- **El modelo base también pierde** 9 casos de selección y 11 de argumentos con el prompt de
+  clase. Qwen3 se post-entrenó para tool use con su plantilla nativa, que pone las
+  definiciones en su propio bloque.
+
+**Qué concluimos.**
+- No basta con el prompt: el GRPO 2 necesita volver a aprender a llamar. Por eso el SFT para
+  tool use (siguiente entrada).
+- **Para la fase 4:** el prompt ReAct de la plantilla del curso explica el formato como el
+  prompt de clase, y con él el modelo base ya pierde. Conviene medir el agente también con
+  la plantilla nativa.
