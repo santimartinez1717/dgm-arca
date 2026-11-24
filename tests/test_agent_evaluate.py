@@ -290,3 +290,30 @@ def test_a_substituted_brain_is_flagged():
     assert run["brain_substituted"] == 1 and run["rows"][0]["brain_substituted"]
     assert "cerebro sustituido" in lines[0]
     assert "no cargó y respondió `base`" in ev.markdown(results)
+
+
+def test_code_agent_runs_only_full_and_never_overwrites_the_json_results(monkeypatch, tmp_path):
+    """--agent code writes phase4_eval_code.json, and refuses the ablations of our loop."""
+    import sys
+
+    import agent.evaluate as ev
+
+    monkeypatch.setattr(sys, "argv", ["evaluate", "--agent", "code", "--configs", "no_auditor"])
+    with pytest.raises(SystemExit):
+        ev.main()
+
+    seen = {}
+
+    def fake_evaluate(tasks, make_agent, brains, configs, max_steps, checkpoint):
+        seen["checkpoint"] = checkpoint
+        raise SystemExit(0)
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "bench.jsonl").write_text("")
+    monkeypatch.setattr(ev, "evaluate", fake_evaluate)
+    monkeypatch.setitem(sys.modules, "agent.code_agent", type(sys)("agent.code_agent"))
+    sys.modules["agent.code_agent"].CodeAgentRunner = type("Stub", (), {"from_env": None})
+    monkeypatch.setattr(sys, "argv", ["evaluate", "--agent", "code", "--bench", "bench.jsonl"])
+    with pytest.raises(SystemExit):
+        ev.main()
+    assert seen["checkpoint"].name == "phase4_eval_code.partial.jsonl"
