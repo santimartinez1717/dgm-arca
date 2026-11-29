@@ -103,7 +103,7 @@ El 1,7B falla al **copiar** datos entre pasos y al encadenar cuatro o cinco tool
 porque eso lo hace el motor. A cambio, el 27B cuesta unas 5 veces más por tarea (2,4 frente a
 0,5 céntimos, cota superior) y ocupa media H200 frente a 1/7. Pensar no le añade nada (22 frente
 a 21, p = 1) y duplica el tiempo. **El ruido es grande, así que repetimos**: cuatro pasadas idénticas del 27B dan 21, 18, 21 y 22
-(82/96, 85 %, IC 77–91 %); tres del 1,7B con trazas, 19/69 (28 %, IC 18–39 %); tres del 1,7B base,
+(82/96, 85 %, IC 77–91 %); tres del 1,7B con trazas, 22/72 (31 %, IC 21–42 %); tres del 1,7B base,
 14/72 (19 %). Con una pasada, diferencias de 3 tareas no significan nada.
 
 **Entrenar para el formato equivocado empeora el agente.** El GRPO 2 de la fase 1 (47 % en
@@ -127,9 +127,9 @@ roles, la primera versión sacó 17/24 frente a 21 del agente único. **5 de los
 sintetizador**: volvía a llamar a tools, recibía un rechazo y se quedaba sin sus 3 pasos. Con 6
 pasos sube a **22/24**, con el mismo coste por tarea que el agente único (2,6 frente a 2,4 c€) y
 el doble de tokens. Igual al agente único (3 a 2 discordantes, p = 1): en este banco, de tareas
-de un solo hilo, repartir no mejora. Donde sí ayuda es con el **1,7B como ejecutor**: si el 27B
-planifica y sintetiza y el 1,7B ejecuta con 6 pasos, llega a 12/24, frente a 7/24 solo (7 a 2,
-p = 0,18). Pero la 2.ª pasada va 2/11: con las dos, 14/35 (IC 26–56 %), una mejora posible, no demostrada. Con 3 pasos por ejecutor se quedaba en 7. El planificador también divide de más: en el
+de un solo hilo, repartir no mejora. **Con el 1,7B como ejecutor tampoco**: con 6 pasos, una
+pasada dio 12/24 y la repetición 5/24; juntas, 17/48 (35 %, IC 23–50 %), lo mismo que el 1,7B solo
+(31 %). Sin repetir, habríamos dado por buena una mejora que era ruido. El planificador también divide de más: en el
 cribado, tres ejecutores repiten el mismo `screen_properties`. Y aquí vimos **el límite del
 auditor**: un ejecutor 1,7B afirmó que pasaban pisos que la herramienta había descartado. Las
 cifras existían en la observación, así que el auditor lo dejó pasar.
@@ -163,4 +163,4 @@ doble de tokens.
 
 **Conclusión.** La fiabilidad viene del diseño, no del tamaño del modelo: con cualquier cerebro,
 el motor y el auditor hacen que cada cifra aprobada salga de una herramienta. El tamaño decide
-cuántas tareas se terminan: el 27B, 21-22 de 24; el 1,7B entrenado, 7, y 12 si el 27B le planifica.
+cuántas tareas se terminan: el 27B, 21-22 de 24; el 1,7B entrenado, entre 6 y 9, también si el 27B le planifica.
