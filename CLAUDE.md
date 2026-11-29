@@ -9,8 +9,9 @@ inmobiliaria para alquilar en España (propuesta en `docs/propuesta.md`). Enunci
 - Commits, EXPERIMENTS.md y documentación en español. Código, comentarios y `print` en inglés,
   como el resto del repo.
 - Antes de commitear: `uv run ruff check` y `uv run ruff format`, y `uv run pytest -q`.
-- No hacer push sin que lo pidan. La terminal de Claude no tiene credenciales de GitHub
-  (`could not read Username`): el push lo hace el usuario desde su terminal de code-server.
+- No hacer push ni abrir PR sin que lo pidan. Desde el 29/11, `gh` tiene sesión iniciada en la
+  DGX (`gh auth status`), pero git no la usa por defecto (`could not read Username`). Para subir:
+  `git -c credential.helper='!gh auth git-credential' push origin <rama>`. Los PR, con `gh pr create`.
 - `docs/fase1_plan.md`, `docs/dgx.md` y el enunciado son del profesor: no editarlos.
 
 ## Dónde va cada cosa (`docs/estructura.md`)
