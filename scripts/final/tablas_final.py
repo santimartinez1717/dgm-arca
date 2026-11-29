@@ -335,8 +335,9 @@ def markdown(entries: list[dict]) -> str:
         "(1/7 la MIG del 1,7B, 1/2 la del servicio del 27B, que además atiende a otros equipos: "
         "cota superior). c€ = céntimos de euro.",
         "",
-        "VRAM: pico de `torch.cuda.max_memory_reserved()` del proceso del agente (cerebro, "
-        "embeddings del RAG y contexto) en las dos tareas de cribado, las de contexto más largo "
+        "VRAM: pico de `torch.cuda.max_memory_reserved()` del proceso del agente (pesos, LoRA y "
+        "caché de atención; los embeddings del RAG van en CPU, como al servir la API) en las dos "
+        "tareas de cribado, las de contexto más largo "
         "(`scripts/final/medir_vram.sh`, `reports/final/vram.json`). †: la MIG que el servicio "
         "del curso reserva para el 27B, no medida por nosotros. «—»: no medida.",
         "",
@@ -413,39 +414,107 @@ def markdown(entries: list[dict]) -> str:
     return "\n".join(out) + "\n"
 
 
+# Short labels for the plot, and where each one goes (offset in points) so none overlap.
+PLOT_LABELS = {
+    ("único", "Qwen3-1.7B base"): ("1,7B base", (6, 4)),
+    ("único", "Qwen3-1.7B thinking"): ("1,7B thinking", (6, -10)),
+    ("único", "1,7B GRPO 2 (fase 1)"): ("1,7B GRPO 2", (-8, -12)),
+    ("único", "1,7B GRPO 2 + SFT tools (fase 2)"): ("1,7B GRPO 2 + tools", (6, 2)),
+    ("único", "1,7B SFT con trazas del agente (#18)"): ("1,7B SFT trazas (#18)", (-20, 9)),
+    ("único", "Qwen3.8-27B"): ("27B", (-22, 0)),
+    ("único", "Qwen3.8-27B thinking"): ("27B thinking", (6, 3)),
+    ("único", "Qwen3.8-27B (2.ª pasada)"): ("27B, 2.ª pasada", (-78, -3)),
+    ("CodeAct", "Qwen3-1.7B base"): ("CodeAct 1,7B base", (-40, 7)),
+    ("CodeAct", "Qwen3-1.7B thinking"): ("CodeAct thinking", (6, 5)),
+    ("multi", "27B planifica · 27B ejecuta"): ("multi 27B", (6, -3)),
+    ("multi", "27B planifica · 27B ejecuta (sintetizador 6 pasos)"): (
+        "multi 27B, síntesis 6 pasos",
+        (-20, 8),
+    ),
+    ("multi", "27B planifica · 1,7B #18 ejecuta"): ("multi 27B + 1,7B", (6, -4)),
+    ("multi", "27B planifica · 1,7B #18 ejecuta (6 pasos)"): (
+        "multi 27B + 1,7B, 6 pasos",
+        (-60, 8),
+    ),
+}
+# Repeated passes of a system already plotted are not separate systems: off the frontier.
+NOT_ON_FRONTIER = {"Qwen3.8-27B (2.ª pasada)"}
+
+
+def pareto_front(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """The points no other point beats on both cost (lower) and success (higher)."""
+    front, best = [], -1.0
+    for cost, success in sorted(points, key=lambda p: (p[0], -p[1])):
+        if success > best:
+            front.append((cost, success))
+            best = success
+    return front
+
+
 def plot(entries: list[dict], path: Path) -> None:
     import matplotlib
+    import matplotlib.ticker
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    full = [e for e in entries if e["config"] == "full" and e["mean_tokens"]]
-    colors = {"único": "#2f6fb3", "CodeAct": "#b8860b", "multi": "#2e8b57"}
-    fig, ax = plt.subplots(figsize=(7.5, 4.5), dpi=150)
+    full = [e for e in entries if e["config"] == "full" and e["cost_eur"]]
+    # Categorical slots 1-3 of the reference palette (dataviz skill), one per architecture.
+    colors = {"único": "#257de0", "CodeAct": "#f47230", "multi": "#00b894"}
+    names = {"único": "agente único", "CodeAct": "CodeAct", "multi": "multiagente"}
+    fig, ax = plt.subplots(figsize=(7.5, 3.7), dpi=200)
+    front = pareto_front(
+        [
+            (100 * e["cost_eur"], 100 * e["success_rate"])
+            for e in full
+            if e["brain"] not in NOT_ON_FRONTIER
+        ]
+    )
+    xs, ys = zip(*front, strict=True)
+    ax.step(xs, ys, where="post", color="#9c9c9c", lw=1, ls="--", zorder=1)
+    ax.annotate(
+        "frontera de Pareto",
+        (xs[-1], ys[-1]),
+        textcoords="offset points",
+        xytext=(8, -14),
+        fontsize=6.5,
+        color="#6b6b6b",
+    )
+    seen = set()
     for e in full:
+        x, y = 100 * e["cost_eur"], 100 * e["success_rate"]
         low, high = wilson(e["correct"], e["n"])
-        y = 100 * e["success_rate"]
-        ax.errorbar(
-            e["mean_tokens"] / 1000,
+        ax.plot([x, x], [100 * low, 100 * high], color="#d0d0d0", lw=1.2, zorder=2)
+        ax.scatter(
+            x,
             y,
-            yerr=[[y - 100 * low], [100 * high - y]],
-            fmt="o",
+            s=26,
             color=colors[e["agent"]],
-            ecolor="#bbbbbb",
-            capsize=3,
+            edgecolor="white",
+            linewidth=1,
+            zorder=3,
+            label=None if e["agent"] in seen else names[e["agent"]],
         )
+        seen.add(e["agent"])
+        text, offset = PLOT_LABELS.get((e["agent"], e["brain"]), (e["brain"], (6, 4)))
         ax.annotate(
-            f"{e['brain']}" + ("" if e["agent"] == "único" else f" ({e['agent']})"),
-            (e["mean_tokens"] / 1000, y),
-            textcoords="offset points",
-            xytext=(6, 4),
-            fontsize=7,
+            text, (x, y), textcoords="offset points", xytext=offset, fontsize=6.5, color="#333333"
         )
-    ax.set_xlabel("Tokens medios por tarea (miles)")
-    ax.set_ylabel("Éxito en el banco (%), IC 95 %")
-    ax.set_title("Umbral · éxito frente a coste en 24 tareas", fontsize=10)
-    ax.grid(alpha=0.3)
+    ax.set_xscale("log")
+    ax.set_xticks([0.25, 0.5, 1, 2, 4])
+    ax.set_xticklabels(["0,25", "0,5", "1", "2", "4"])
+    ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    ax.set_xlim(0.18, 8)
+    ax.set_ylim(-4, 104)
+    ax.set_xlabel("Coste por tarea (céntimos de euro, escala logarítmica)", fontsize=8)
+    ax.set_ylabel("Éxito en las 24 tareas (%)", fontsize=8)
+    ax.tick_params(labelsize=7, colors="#555555")
+    ax.set_title(
+        "Éxito frente a coste · barras grises: IC de Wilson al 95 %", fontsize=8.5, loc="left"
+    )
+    ax.grid(alpha=0.25, lw=0.5)
     ax.spines[["top", "right"]].set_visible(False)
+    ax.legend(fontsize=7, frameon=False, loc="upper left")
     fig.tight_layout()
     fig.savefig(path)
 
