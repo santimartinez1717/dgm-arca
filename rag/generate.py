@@ -124,6 +124,11 @@ class RagConfig:
     # option 1: a question that mentions a date is answered with the BOE articles in force on
     # that date; a question without one goes through the normal index (ARCA_RAG_TEMPORAL=0: never)
     temporal: bool = True
+    # with a dated question, also date the non-law documents (AEAT manual, resolutions, PDFs)
+    date_static_docs: bool = True
+    # append the legal terms of the investor's words before retrieving (rag/glossary.py): MRR
+    # 0.399 -> 0.426 (51 questions), 0.396 -> 0.516 (8 unseen), 0.395 -> 0.550 (17 dated)
+    glossary: bool = True
     # Qwen3-Reranker over the first rerank_pool hits: MRR 0.428 -> 0.480 on the gold set, but
     # one pass per passage (~1 s per question on a GPU, ~25 s on CPU); off by default
     rerank: bool = False
@@ -188,10 +193,22 @@ class RagPipeline:
         self.temporal = None
         if c.temporal:
             from rag.download_corpus import AS_OF
-            from rag.temporal import DateFilteredRetriever, load_versions, version_chunks
+            from rag.temporal import (
+                DateFilteredRetriever,
+                document_validity,
+                load_versions,
+                version_chunks,
+            )
 
             versions = DenseRetriever(version_chunks(load_versions()), self.embedder, c.index_dir)
-            self.temporal = DateFilteredRetriever(chunks, dense, versions, AS_OF, c.weight_bm25)
+            self.temporal = DateFilteredRetriever(
+                chunks,
+                dense,
+                versions,
+                AS_OF,
+                c.weight_bm25,
+                static_validity=document_validity(documents) if c.date_static_docs else None,
+            )
         self.generator = None
         if generator:
             self.load_generator()
@@ -232,10 +249,15 @@ class RagPipeline:
             raise ValueError(f"retriever must be one of {sorted(self.retrievers)}")
         on = question_date(question) if self.temporal is not None else None
         depth = max(top_k, self.config.rerank_pool) if self.config.rerank else top_k
+        query = question
+        if self.config.glossary:
+            from rag.glossary import expand_query
+
+            query = expand_query(question)  # retrieval only; the generator sees the question
         if on:
-            hits = self.temporal.search(question, depth, mode=retriever, on=on)
+            hits = self.temporal.search(query, depth, mode=retriever, on=on)
         else:
-            hits = self.retrievers[retriever].search(question, top_k=depth)
+            hits = self.retrievers[retriever].search(query, top_k=depth)
         if self.config.rerank:
             from rag.rerank import rerank
 

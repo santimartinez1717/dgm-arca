@@ -263,3 +263,27 @@ def test_case_memory_keeps_only_clean_verified_traces(tmp_path):
     assert sorted(c["question"] for c in load_cases(tmp_path)) == ["q1", "q5"]
     prompt = build_case_prompt("nuevo", good)
     assert prompt.index("q1") < prompt.index("t1") < prompt.index("nuevo")
+
+
+def test_glossary_expands_retrieval_but_not_the_question():
+    from rag.generate import RagConfig, RagPipeline
+    from rag.glossary import expand_query
+
+    assert "segundas y ulteriores entregas" in expand_query("¿IVA de un piso usado?")
+    assert expand_query("¿Cuánta fianza?") == "¿Cuánta fianza?"
+
+    seen = []
+
+    class Spy:
+        def search(self, query, top_k):
+            seen.append(query)
+            return []
+
+    pipeline = RagPipeline(RagConfig(glossary=True))
+    pipeline.retrievers = {"bm25": Spy()}
+    pipeline.temporal = None
+    pipeline.retrieve_dated("¿Puedo cobrar al inquilino?", 2, "bm25")
+    assert "arrendatario" in seen[-1]
+    pipeline.config.glossary = False
+    pipeline.retrieve_dated("¿Puedo cobrar al inquilino?", 2, "bm25")
+    assert seen[-1] == "¿Puedo cobrar al inquilino?"

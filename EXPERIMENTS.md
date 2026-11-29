@@ -2611,3 +2611,145 @@ siguen fuera del top 10.
 - Para usarlo en una máquina ya montada: `uv run python -m rag.download_corpus --only boe --force`.
   La primera carga reindexa (unos 5 min en GPU). La DGX que sirve la API para la evaluación del
   24/11 se queda con el corpus probado.
+
+---
+
+### 2026-11-29 · Fase 3 · Recuperación y reranker repetidos con el corpus ampliado (58 documentos, 59 preguntas)
+
+**Qué queríamos saber.** Si las conclusiones de la fase 3 (troceado, λ, instrucción, reranker),
+medidas el 23/11 con 52 documentos y 51 preguntas, siguen valiendo con el corpus que amplió
+Bernardo (leyes autonómicas recortadas, Sociedades, subastas) y sus 8 preguntas nuevas.
+
+**Qué hicimos.**
+- Corpus de `main` regenerado con `rag.download_corpus --only boe --force`. Hizo falta: con el
+  código nuevo de números de artículo, la LIVA recortada cambia.
+- `rag.evaluate --out reports/fase3/phase3_eval_corpus58.json`: 9 min en la MIG de 71 GB. Las
+  gráficas `phase3_semantic_distances.png` y `phase3_lambda.png` se rehacen con este corpus.
+- `rag.eval_rerank --out reports/fase3/phase3_rerank_corpus58.json`: 7 min en GPU.
+
+**Qué pasó.** Acierto@5 / MRR con las 59 preguntas:
+
+| Troceado | Fragmentos | BM25 | Denso | Híbrido (λ CV) | MRR CV |
+|---|---|---|---|---|---|
+| Recursivo 800/100 | 4.745 | 23,7 % / 0,132 | 42,4 % / 0,264 | 45,8 % / 0,281 (0,2) | 0,272 ± 0,052 |
+| Semántico p70 | 5.816 | 32,2 % / 0,194 | 59,3 % / 0,390 | 55,9 % / 0,417 (0,4) | 0,399 ± 0,057 |
+| Semántico p80 | 4.390 | 32,2 % / 0,173 | 52,5 % / 0,385 | 50,8 % / 0,406 (0,1) | 0,390 ± 0,057 |
+| **Semántico p90 (`/rag`)** | **3.126** | 33,9 % / 0,182 | 57,6 % / 0,403 | 55,9 % / 0,409 (0,1) | 0,396 ± 0,053 |
+| Semántico p95 | 2.580 | 32,2 % / 0,206 | 54,2 % / 0,345 | 54,2 % / 0,355 (0,1) | 0,342 ± 0,050 |
+
+El R@5 del híbrido p90 es 0,542 y el MRR 0,409: los mismos que midió Bernardo el 24/11. Su tabla
+da R@5 y esta da acierto@5; no son comparables entre sí.
+
+Instrucción de la consulta (denso, p90): ninguna 0,419, por defecto 0,403, genérica en español
+0,412, de dominio 0,342 (en español y en inglés) y equivocada 0,395. Las de dominio vuelven a
+llenar los cinco primeros de fragmentos del BOE (218 frente a 182).
+
+Reranker sobre los 20 primeros del híbrido λ = 0,2 (el de `/rag`):
+
+| | Acierto@1 | Acierto@5 | Acierto@10 | MRR |
+|---|---|---|---|---|
+| Híbrido | 25,4 % | 57,6 % | 67,8 % | 0,399 |
+| + reranker, instrucción de dominio | 28,8 % | 62,7 % | 72,9 % | 0,443 |
+| + reranker, instrucción genérica | 30,5 % | 62,7 % | 72,9 % | 0,432 |
+
+La respuesta está entre los 20 candidatos en el 76,3 % de las preguntas (el 82,4 % con el
+corpus anterior).
+
+**Qué concluimos.**
+- **Todo se mantiene.** El semántico sigue ganando al recursivo con claridad, y p70 y p90
+  siguen empatados dentro del ruido. λ entre 0 y 0,2 y la caída de la instrucción de dominio
+  también se reproducen. No cambia la configuración de `/rag`.
+- **El reranker sigue mejorando**, pero menos: +5 puntos de acierto@5 y +0,03-0,04 de MRR,
+  frente a +8 y +0,05. Ahora la instrucción de dominio queda por delante de la genérica, al
+  revés que el 23/11, con 0,011 de diferencia. Las dos están empatadas; la conclusión del 23/11
+  de que «la genérica gana» era ruido.
+
+---
+
+### 2026-11-29 · Fase 3 · Glosario de las palabras del inversor a las de la ley
+
+**Qué queríamos saber.** Si se puede cerrar el hueco de vocabulario («piso usado» frente a
+«segundas y ulteriores entregas de edificaciones»). Ni HyDE ni el ajuste de embeddings lo
+cerraron: el modelo no conoce los términos de la ley.
+
+**Qué hicimos.**
+- `rag/glossary.py`: 22 equivalencias generales del ámbito (inquilino → arrendatario,
+  honorarios de la agencia → gastos de gestión inmobiliaria, piso vacío → inmuebles
+  desocupados…). Si la pregunta contiene la expresión corriente, se añaden a la consulta los
+  términos legales. Lo ven BM25 y el denso; el generador sigue viendo la pregunta original.
+- `uv run python -m rag.eval_glossary` (`reports/fase3/phase3_glossary.json`), en tres grupos:
+  - las 51 preguntas de la fase 3. **Optimista: el glosario se escribió conociendo sus fallos;**
+  - las 8 de Bernardo, que no miramos al escribirlo;
+  - las 17 con fecha, recuperadas por fecha.
+
+**Qué pasó.** Acierto@5 / MRR, híbrido λ = 0,2:
+
+| | Sin glosario | Con glosario |
+|---|---|---|
+| 51 de la fase 3 | 58,8 % / 0,399 | 64,7 % / 0,426 |
+| 8 nuevas | 50,0 % / 0,396 | 50,0 % / 0,516 |
+| 17 con fecha | 58,8 % / 0,395 | **76,5 % / 0,550** |
+
+- **En las 51:** el glosario se activa en 45, mejora el puesto de 13 y empeora el de 8.
+  - Arregla iva-02, «piso usado», que pasa de no estar entre los 10 primeros al puesto 3, e
+    irpf-01, aeat-04 e itp-02, que tampoco aparecían.
+  - No arregla iva-01 ni iva-03.
+  - aeat-01 y aeat-02 salen de los 10 primeros: las entradas genéricas («alquiler →
+    arrendamiento de vivienda», «deducir → gastos deducibles») empujan hacia la ley y alejan
+    del manual.
+- **En las 8 nuevas** mejoran 2 (ccaa-03, del puesto 6 al 1; ccaa-05, del 2 al 1) y empeora 1
+  (lec-02, del 2 al 8).
+
+**Qué concluimos.**
+- **Es la primera técnica que cierra un hueco de vocabulario** (iva-02), y lo hace sin coste:
+  no genera nada.
+- **Lo activamos por defecto en `/rag`** (`ARCA_RAG_GLOSSARY=0` lo apaga): mejora el MRR en los
+  tres grupos y no baja el acierto@5 en ninguno.
+- **Pero la prueba independiente es débil.** Son 8 preguntas de temas (ITP autonómico, LEC) que
+  el glosario no trata. Las 17 con fecha también las escribimos nosotros, con las mismas
+  expresiones que tiene el glosario. Las ganancias de las 51 y de las 17 son optimistas.
+  Validarlo de verdad pediría preguntas nuevas, escritas por alguien que no haya visto el
+  glosario.
+
+---
+
+### 2026-11-29 · Fase 3 · Fechar también el manual de la AEAT, las resoluciones y los PDF
+
+**Qué queríamos saber.** Con el derecho en una fecha (opción 1), solo las leyes tenían versión:
+el Manual de Renta 2025 o una zona tensionada declarada en 2025 llegaban igual a una pregunta
+sobre 2019. ¿Cambia algo fecharlos?
+
+**Qué hicimos.**
+- `rag.temporal.document_validity` da a cada documento que no es ley su vigencia:
+  - Manual de Renta 2025: desde el 1/1/2025;
+  - zonas tensionadas: desde la fecha de la resolución, tres años (art. 18.2.d Ley 12/2023);
+  - SERPAVI: hasta que lo sustituye la siguiente resolución;
+  - IRAV: desde diciembre de 2024;
+  - folleto del BdE: siempre.
+- `DateFilteredRetriever` los filtra igual que las versiones de los artículos, y
+  `ARCA_RAG_DATE_STATIC_DOCS=0` lo desactiva.
+- Las 17 preguntas con fecha, con pensamiento (1.536 tokens), con el filtro y sin él, con el
+  corpus ampliado y sin glosario: `scripts/fase3/puntos_3_y_4.sh`,
+  `reports/fase3/phase3_generation_temporal_fecha_think_docs_{fechados,sin_fechar}.json`.
+- Las 34 respuestas se juzgaron a mano.
+
+**Qué pasó.**
+
+| | Cambiadas (10): correctas | Incorrectas | Abstiene / cortada | Controles (7): correctas |
+|---|---|---|---|---|
+| Documentos siempre visibles | 6 | 2 | 1 / 1 | 3 |
+| Documentos fechados | 6 | 3 | 0 / 1 | 3 |
+
+- Con el filtro, el manual de 2025 ya no aparece en las preguntas de 2019 y 2024 (reducción
+  del IRPF, ITP). Esas preguntas ya se acertaban con el artículo vigente.
+- Las del ITP de 2020 y 2023, sin el caso práctico de la AEAT, dejan de cortarse, pero siguen
+  mal: en la de 2023 el modelo copia la regla para cuando no hay valor de referencia.
+- Respecto al 23/11 (5 correctas de 10), sube a 6: garantia-2017 ahora se acierta. Es una sola
+  pregunta y cambió también el corpus: ruido.
+
+**Qué concluimos.**
+- **Fechar los documentos que no son leyes no tiene efecto medible en estas 17 preguntas.** Lo
+  dejamos activado porque es correcto por principio: evita citar un manual o una zona que no
+  existían en la fecha. Pero no lo vendemos como mejora.
+- Los fallos que quedan con fecha son del generador leyendo mal la versión correcta (ITP,
+  imputación de 2027, honorarios de 2021), no de la recuperación.
