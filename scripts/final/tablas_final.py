@@ -99,6 +99,69 @@ SOURCES: list[tuple[str, str, str, str, Path, str]] = [
 ]
 CONFIGS = ["full", "no_auditor", "no_playbook", "flat_memory"]
 
+# Identical passes of the same system (config full), to measure the noise between runs.
+REPEATS: dict[str, list[tuple[Path, str]]] = {
+    "Qwen3-1.7B base": [
+        (F4 / "phase4_eval.json", "base"),
+        (PARTS / "eval_base_full_r2.json", "base"),
+        (PARTS / "eval_base_full_r3.json", "base"),
+    ],
+    "1,7B SFT con trazas del agente (#18)": [
+        (F4 / "circulo_despues.json", "rlm"),
+        (PARTS / "eval_rlm18_full_r2.json", "rlm"),
+        (PARTS / "eval_rlm18_full_r3.json", "rlm"),
+    ],
+    "Qwen3.8-27B": [
+        (PARTS / "eval_big_full.json", "big"),
+        (PARTS / "eval_big_full_r2.json", "big"),
+        (PARTS / "eval_big_full_r3.json", "big"),
+        (PARTS / "eval_big_full_r4.json", "big"),
+    ],
+    "Qwen3.8-27B thinking": [
+        (PARTS / "eval_big_thinking_full.json", "big_thinking"),
+        (PARTS / "eval_big_thinking_full_r2.json", "big_thinking"),
+    ],
+    "Multi · 27B (sintetizador 6 pasos)": [
+        (PARTS / "eval_multi_big_synth6.json", "big"),
+        (PARTS / "eval_multi_big_synth6_r2.json", "big"),
+    ],
+    "Multi · 27B planifica, 1,7B #18 ejecuta (6 pasos)": [
+        (PARTS / "eval_multi_rlm_steps6.json", "rlm"),
+        (PARTS / "eval_multi_rlm_steps6_r2.json", "rlm"),
+    ],
+}
+
+
+def repeats_section() -> list[str]:
+    """Each pass of each system, and all passes pooled with their Wilson interval."""
+    out = [
+        "",
+        "## Repeticiones (configuración completa)",
+        "",
+        "Pasadas idénticas del mismo sistema: la diferencia entre ellas es el ruido de medir "
+        "con 24 "
+        "tareas. Las pasadas sin terminar se indican con su N.",
+        "",
+        "| Sistema | Pasadas | Total | IC 95 % del total |",
+        "|---|---|---|---|",
+    ]
+    for label, runs in REPEATS.items():
+        passes = []
+        for path, brain in runs:
+            rows = load_rows(path, brain).get("full", [])
+            if rows:
+                passes.append((sum(bool(r["correct"]) for r in rows), len(rows)))
+        if not passes:
+            continue
+        k, n = sum(p[0] for p in passes), sum(p[1] for p in passes)
+        low, high = wilson(k, n)
+        cells = " · ".join(f"{a}/{b}" for a, b in passes)
+        out.append(
+            f"| {label} | {cells} | {k}/{n} ({100 * k / n:.0f} %) | "
+            f"{100 * low:.0f}–{100 * high:.0f} % |"
+        )
+    return out
+
 
 def load_rows(path: Path, brain: str) -> dict[str, list[dict]]:
     """Rows by configuration: from the finished JSON, else from the checkpoint."""
@@ -283,6 +346,7 @@ def markdown(entries: list[dict]) -> str:
             "{}/{}".format(*e["by_category"][c]) if c in e["by_category"] else "—" for c in cats
         ]
         out.append(f"| {e['agent']} · {e['brain']} | " + " | ".join(cells) + " |")
+    out += repeats_section()
     out += ["", "## McNemar exacto (mismas tareas, full)", ""]
     out += ["| A | B | N | Solo A | Solo B | p |", "|---|---|---|---|---|---|"]
     keyed = {(e["agent"], e["brain"]): e for e in full}
