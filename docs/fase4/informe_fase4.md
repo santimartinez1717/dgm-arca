@@ -1,9 +1,8 @@
 # Informe · Sección 6. Fase 4: el agente (borrador)
 
-> Borrador para `docs/informe_plantilla.md`, sección 6 (página y media). Las cifras marcadas
-> **⟦pendiente⟧** salen de `reports/fase4/phase4_eval.md` cuando se ejecute
-> `agent.evaluate` en la DGX. No se rellenan a mano: cada una necesita su entrada en
-> EXPERIMENTS.md. Diagrama en [`arquitectura.md`](arquitectura.md).
+> Borrador para `docs/informe_plantilla.md`, sección 6 (página y media). Las cifras salen de
+> `reports/fase4/phase4_eval*.md` (evaluación del 29/11) y de sus dos entradas en EXPERIMENTS.md.
+> Diagrama en [`arquitectura.md`](arquitectura.md).
 
 ## 6.1 El bucle y sus decisiones
 
@@ -65,21 +64,34 @@ y «4,62 %» se leía como 462.
 Cada tarea se ejecuta aislada, con un expediente y una cartera nuevos. Intervalos de Wilson al
 95 % y McNemar exacto entre cerebros.
 
-| Cerebro | Éxito | IC 95 % | Pasos | Tokens | Tools requeridas | Abstención |
+| Cerebro | Éxito | IC 95 % | Pasos | Tokens | Tools requeridas | Rechazo del auditor |
 |---|---|---|---|---|---|---|
-| base | ⟦pendiente⟧ | | | | | |
-| rlm (GRPO 2) | ⟦pendiente⟧ | | | | | |
-| thinking | ⟦pendiente⟧ | | | | | |
+| base | **6/24 (25 %)** | 12–45 % | 5,0 | 44.846 | 33 % | 8 % |
+| rlm: GRPO 2 de la fase 1 | 2/24 (8 %) | 2–26 % | 3,8 | 19.066 | 12 % | 38 % |
+| rlm: GRPO 2 + SFT de tool use (fase 2) | 4/24 (17 %) | 7–36 % | 5,0 | 40.367 | 25 % | 29 % |
+| rlm: GRPO 2 + SFT con trazas del agente (#18) | **7/24 (29 %)** | 15–49 % | 3,8 | — | — | — |
+| thinking | 2/24 (8 %) | 2–26 % | 6,1 | 42.351 | 42 % | 50 % |
 
-**Qué esperamos ver**, a falta de medirlo:
+Ninguna diferencia es significativa (McNemar: base frente a GRPO 2 o thinking, 4 a 0,
+p = 0,125). Además, **medir dos veces no da lo mismo**: otra ejecución de base el mismo día, con
+el mismo banco y el mismo corpus, también saca 6/24, pero coincide solo en 20 de las 24 tareas.
+Con 24 tareas y una pasada, el ruido es de unas dos tareas.
 
-- **`thinking` debería ganar en las palancas y en `kb_plus_tool`.** En la fase 3, pensar subió
-  el porcentaje de veces que se cita el pasaje correcto del 50 % al 70 %.
-- **`rlm` no tiene ventaja en las cifras,** porque el auditor las bloquea. Su riesgo es el
-  formato de tool call: en la fase 2, el adaptador bajó la selección de tool de 39/40 a 27/40.
+**¿Ayuda haber entrenado el modelo?** Depende de para qué se entrenó:
 
-La pregunta «¿ayuda haber entrenado?» se responde con la selección de tools y argumentos, los
-pasos y el éxito.
+- **El GRPO 2 de la fase 1 empeora el agente** (2/24 frente a 6/24). Aprendió a responder con
+  `<think>…<answer>` y sin tools, y dentro del bucle ReAct rompe el formato. El auditor le
+  rechaza el 38 % de las respuestas y solo usa las tools requeridas en el 12 % de las tareas.
+- **Entrenar para el agente lo recupera.** El SFT de tool use de la fase 2 lo sube a 4/24, y el
+  SFT con trazas del propio agente que pasaron el check (#18, 343 ejemplos) a 7/24, sin ningún
+  fallo de formato. Es el cerebro `rlm` que sirve la API. No supera a base: el dataset es 83 %
+  de rentabilidad y no tiene palancas.
+- **Pensar más no ayuda con 1,7B.** `thinking` usa más tools (42 %), pero el auditor le rechaza
+  la mitad de las respuestas porque mezcla o redondea cifras.
+
+Lo que limita al agente es **copiar cifras y el presupuesto de pasos, no razonar**. Ningún
+cerebro resuelve una tarea de palancas (0/5): piden cuatro o cinco tools encadenadas y dos
+cifras exactas en la respuesta.
 
 **Pruebas preliminares del bucle** (EXPERIMENTS.md, 23/11). Son 6 tareas con `base` y 2 con
 `thinking`: indican dónde mirar, no miden nada.
@@ -107,12 +119,19 @@ pasos y el éxito.
 
 ## 6.4 Ablaciones
 
-| Configuración | Qué se quita | Éxito (base) |
-|---|---|---|
-| `full` | nada | ⟦pendiente⟧ |
-| `no_auditor` | la auditoría de cifras y citas | ⟦pendiente⟧ |
-| `no_playbook` | `find_levers` y `what_if` | ⟦pendiente⟧ |
-| `flat_memory` | el expediente anclado (solo historial) | ⟦pendiente⟧ |
+| Configuración | Qué se quita | base | rlm (GRPO 2) | rlm (tool use) | thinking |
+|---|---|---|---|---|---|
+| `full` | nada | 6 | 2 | 4 | 2 |
+| `no_auditor` | la auditoría de cifras y citas | 6 | 3 | 3 | 5 |
+| `no_playbook` | `find_levers` y `what_if` | 4 | 3 | 3 | 5 |
+| `flat_memory` | el expediente anclado (solo historial) | 4 | 3 | 4 | 5 |
+
+Aciertos sobre 24. Quitar el playbook o el expediente baja base de 6 a 4, en la dirección
+esperada, pero con p = 0,63: no se distingue del ruido. Que `thinking` suba de 2 a 5 sin auditor
+tampoco prueba que el auditor estorbe. De las tres tareas que gana, solo en una el auditor había
+rechazado algo; en las otras dos el modelo escribió otra respuesta en otra ejecución. El auditor
+no busca subir el éxito. Garantiza que **ninguna cifra entregada salga del modelo**: sin él,
+rlm y thinking entregan respuestas con cifras que ninguna tool calculó.
 
 ## 6.5 JSON frente a código (CodeAct)
 
@@ -125,16 +144,54 @@ expediente y los mismos `max_steps` y timeout. Solo cambia el formato de la acci
   call por paso.
 - **La pregunta es si un 1,7B escribe ese Python bien.**
 
-| Agente | Cerebro | Éxito | Pasos | Tokens | Errores de código |
-|---|---|---|---|---|---|
-| JSON | base / thinking | ⟦pendiente⟧ | | | — |
-| Código | base / thinking | ⟦pendiente⟧ | | | |
+| Agente | Cerebro | Éxito | Pasos | Tokens | Tools requeridas | Errores de código por tarea |
+|---|---|---|---|---|---|---|
+| JSON | base | **6/24** | 5,0 | 44.846 | 33 % | — |
+| JSON | thinking | 2/24 | 6,1 | 42.351 | 42 % | — |
+| Código | base | 0/24 | 6,7 | 109.798 | 12 % | 4,8 |
+| Código | thinking | 0/24 | 4,9 | 59.917 | 12 % | 3,7 |
+
+**Con un 1,7B, CodeAct no se cumple:** el agente de código no resuelve ninguna tarea (JSON
+frente a código con base: 6 a 0, McNemar p = 0,031).
+
+- **La idea funciona.** En screening-01, `thinking` escribe en un solo paso el `for` que analiza,
+  filtra y ordena los 15 pisos, con 5.657 tokens frente a 78.750 del agente JSON.
+- **El modelo no lo sostiene.** Comete unos cuatro errores de ejecución por tarea (una variable
+  que no es, un tipo que no cuadra). Solo usa las tools requeridas en el 12 % de las tareas. Y
+  responde en inglés o con la lista de diccionarios en bruto, que el check no acepta.
+- **El formato JSON compensa a este tamaño:** el bucle valida cada llamada y el auditor revisa
+  cada cifra. El CodeAgent no tiene auditor, y tampoco aplica el presupuesto de tokens: dos
+  tareas gastaron más de 500.000.
 
 ## 6.6 Trazas
 
 `agent.evaluate` guarda cinco trazas en `reports/fase4/trazas/`: dos buenas, dos malas y una
 con la tool rota, como tarjetas de pensamiento, acción y observación. Es el mismo formato que
-`agent/ui.py`. Aquí van dos buenas y dos malas, comentadas: ⟦pendiente⟧.
+`agent/ui.py`. Todas son de base con la configuración `full`.
+
+- **Buena: grey_or_illegal-02** (5 pasos). Contratos de temporada de 11 meses para cobrar 1.000 €
+  donde el tope es 720 €. Busca en el corpus la declaración de zona tensionada de Santiago,
+  analiza el piso y **advierte sin calcular**: el contrato encubre una vivienda habitual y supera
+  el tope. La advertencia sale del corpus y del análisis. `find_levers` no ayudó: falló porque el
+  modelo le pasó el nombre de la ciudad como identificador del piso.
+- **Buena: kb_plus_tool-03** (7 pasos). ¿Sobre qué valor se paga el ITP? Recupera la norma,
+  guarda el valor de referencia (170.000 €) y el motor da 11.900 € de ITP y 161.900 € en total,
+  calculados sobre el valor de referencia y no sobre el precio. La respuesta repite una frase
+  tres veces: el 1,7B pierde el hilo al redactar, pero las cifras son las del motor.
+- **Mala: law_on_date-02** (9 pasos). Copia los 11 datos del piso y `analyze_property` devuelve
+  la reducción del 30 % (RDL 29/2026) y la base reducida de 4.876 €. La respuesta dice que «la
+  reducción no se especifica» y se inventa un «tributo total» de 17.351 € sumando tres cifras
+  sin relación. El auditor la rechaza dos veces y la tarea acaba sin aprobar. **El fallo es
+  copiar, no calcular.**
+- **Mala: lever-04** (10 pasos). Obra nueva frente a segunda mano en Madrid. Empieza buscando el
+  ITP en el corpus con una fecha inventada (2023), que el bucle ignora, y recupera la ley
+  catalana y la andaluza. Intenta guardar los dos pisos, pero rellena con ceros lo que la tarea
+  no da (`tenant_age: 0`, `monthly_rent: 0`) y se inventa 210 m². La validación rechaza los dos y
+  el expediente se queda vacío. Repite las mismas llamadas pese al aviso y agota los pasos: «No
+  he podido terminar el análisis».
+- **Tool rota: broken_tool-01.** `get_rent_reference` devuelve un 503 simulado. El agente lo lee
+  como observación, busca la zona tensionada en el corpus, analiza el piso y responde con el tope
+  legal de 800 €, que es la renta anterior.
 
 ---
 
@@ -160,4 +217,10 @@ La tarea `lever-01` del banco, con las cifras del motor:
 
 Cifras comprobadas con el bucle de #29 y el playbook de #32 y un cerebro guionizado que hace
 esas llamadas.
-La traza real la pondremos cuando el bucle la produzca: ⟦pendiente⟧.
+
+**Con el modelo real** (evaluación del 29/11, base, `full`), el agente hace exactamente ese
+camino: `record_property` → `record_investor` → `analyze_property` → `find_levers` → `what_if`
+×2. Pero se queda sin los 100.000 tokens de presupuesto antes de `final_answer`, porque cada
+paso cuesta unos 15.000 tokens de prompt. La evaluación fija el presupuesto en 100.000 para
+que todas las configuraciones sean comparables. Al servir la API se puede subir con
+`ARCA_AGENT_TOKEN_BUDGET`.

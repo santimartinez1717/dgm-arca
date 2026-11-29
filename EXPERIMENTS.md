@@ -3163,3 +3163,156 @@ Lo que falla ahora es el contenido:
   - una segunda vuelta con el modelo nuevo como recolector (iteración experta);
   - medir con más de una pasada por tarea: con 24 tareas y decodificación greedy, una tarea son
     4 puntos.
+
+---
+
+### 2026-11-29 · Fase 4 · Evaluación del banco: tres cerebros × cuatro configuraciones, y el adaptador de tool use
+
+**Qué queríamos saber.** El mínimo 2 de la fase 4: ¿ayuda haber entrenado el cerebro? Y qué
+aporta cada pieza del bucle: el auditor, el playbook de palancas y el expediente anclado. Además,
+si el adaptador de la fase 2 que aprendió a llamar a herramientas (`grpo2_tools_lora`, GRPO 2 +
+SFT de tool use) funciona mejor como cerebro `rlm` que el GRPO 2.
+
+**Qué hicimos.** Las 24 tareas de `agent/bench/tasks.jsonl` con `agent.evaluate`, en `fase4`
+(dc2d8e0): `max_steps=10`, greedy, `ARCA_AGENT_TOKEN_BUDGET=100000`, el corpus recortado del #13.
+
+- `--brains base rlm thinking --configs full no_auditor no_playbook flat_memory` con
+  `rlm` = `rlm/weights/grpo2_lora`: 288 ejecuciones. Es la etapa `json` de
+  `scripts/fase4/eval_agent.sh`.
+- `rlm` = `rlm/weights/grpo2_tools_lora` en las mismas cuatro configuraciones: 96 ejecuciones
+  (etapa `rlm_tools`, nueva). Va en su propio fichero porque sus filas también se llaman `rlm`.
+- Empezó en serie a las 16:38. A las 17:31, con 108 filas hechas, lo paré y lo relancé repartido
+  en cinco procesos a la vez en la MIG 3g.71gb (`scripts/fase4/eval_paralelo.sh`), uno por
+  configuración, más `rlm_tools` y el CodeAgent (entrada siguiente). Cada proceso escribe su
+  propio checkpoint y al final se unen. En conjunto fue unas 2,3 veces más rápido. Terminó a las
+  19:21.
+- Ninguna fila se cayó y en ninguna el cerebro pedido dejó de cargar (`brain_substituted` = 0).
+- Informes: `reports/fase4/phase4_eval.md` y `phase4_eval_rlm_tools.md`. Trazas en
+  `reports/fase4/trazas*/`. Tablas con `scripts/fase4/tablas_informe.py`, traído de
+  `kike/eval-dgx-resultados` y corregido (fallaba si una ejecución no tenía la categoría screening).
+
+**Qué pasó.** Configuración `full` (intervalos de Wilson al 95 %):
+
+| Cerebro | Éxito | IC 95 % | Pasos | Tokens | Tools requeridas | Rechazo del auditor |
+|---|---|---|---|---|---|---|
+| base | **6/24 (25 %)** | 12–45 % | 5,0 | 44.846 | 33 % | 8 % |
+| rlm: GRPO 2 (`grpo2_lora`) | 2/24 (8 %) | 2–26 % | 3,8 | 19.066 | 12 % | 38 % |
+| rlm: GRPO 2 + SFT de tool use (`grpo2_tools_lora`) | 4/24 (17 %) | 7–36 % | 5,0 | 40.367 | 25 % | 29 % |
+| rlm: GRPO 2 + SFT con trazas del agente (`agent_sft_lora`, #18, medido por Bernardo) | 7/24 (29 %) | 15–49 % | 3,8 | — | — | — |
+| thinking | 2/24 (8 %) | 2–26 % | 6,1 | 42.351 | 42 % | 50 % |
+
+Ablaciones (éxito sobre 24):
+
+| Configuración | Qué se quita | base | rlm (GRPO 2) | rlm (tool use) | thinking |
+|---|---|---|---|---|---|
+| `full` | nada | 6 | 2 | 4 | 2 |
+| `no_auditor` | la auditoría de cifras y citas | 6 | 3 | 3 | 5 |
+| `no_playbook` | `find_levers` y `what_if` | 4 | 3 | 3 | 5 |
+| `flat_memory` | el expediente anclado | 4 | 3 | 4 | 5 |
+
+Por categoría, en `full`, ningún cerebro acierta una tarea de `lever` (0/5), `large_holder`
+(salvo tool use, 1/2) ni `law_on_date`. Base gana en `broken_tool` (2/2).
+
+McNemar exacto, en las mismas 24 tareas: ninguna diferencia entre cerebros ni entre
+configuraciones es significativa. Base frente a GRPO 2 o thinking en `full`: 4 a 0, p = 0,125.
+Tool use frente a base: 2 a 4, p = 0,69. Tool use frente a GRPO 2: 3 a 1, p = 0,63. Base `full`
+frente a `no_playbook` o `flat_memory`: 3 a 1, p = 0,63.
+
+**El ruido de medida es de unas dos tareas.** Bernardo midió `full`/`base` esta tarde con el
+mismo banco y el mismo corpus (`reports/fase4/circulo_base.json`). Sale igual, 6/24, pero las
+dos ejecuciones solo coinciden en 20 de 24 tareas, aunque la decodificación sea greedy (el lote,
+el orden de los kernels y el estado de la GPU cambian los empates). Con `rlm` coinciden en 23/24.
+
+Diagnóstico de los fallos con `tablas_informe.py`, en `full` (una tarea puede tener varios):
+
+| Cerebro | Fallos | Faltan datos en el expediente | Cifra calculada y no copiada | Auditor | Sin respuesta (pasos, tokens o repetición) | Otro |
+|---|---|---|---|---|---|---|
+| base | 18 | 2 | 5 | 2 | 6 | 7 |
+| rlm (GRPO 2) | 22 | 0 | 5 | 6 | 1 | 12 |
+| thinking | 22 | 0 | 4 | 9 | 5 | 10 |
+
+Ejemplos concretos:
+
+- **lever-01, base: el camino ideal, sin respuesta.** Hace `record_property` → `record_investor`
+  → `analyze_property` → `find_levers` → `what_if` ×2 y se queda sin los 100.000 tokens antes de
+  `final_answer`. Cada paso cuesta unos 15.000 tokens de prompt.
+- **law_on_date-02, base: tiene las cifras y no las copia.** `analyze_property` devuelve la
+  reducción del 30 % y la base reducida de 4.876 €. La respuesta dice que «la reducción no se
+  especifica» y suma tres cifras sin relación en un «tributo total» de 17.351 €. El auditor lo
+  rechaza dos veces y la tarea se cierra sin aprobar.
+- **thinking sin auditor (2 → 5) no prueba que el auditor estorbe.** De las tres tareas que gana,
+  solo en impossible-02 el auditor había rechazado algo (un Euríbor «actual» del 3,24 %). En
+  inconsistent-01 e impossible-01 no hubo rechazo: el modelo escribió otra respuesta en otra
+  ejecución, que es el ruido de arriba.
+
+**Qué concluimos.**
+
+- **Entrenar el cerebro para la fase 1 no ayuda al agente; entrenarlo para el agente, un poco.**
+  El GRPO 2 (2/24) rinde por debajo del modelo sin adaptador (6/24) porque responde con el
+  formato de la fase 1 y rompe el del bucle: 38 % de respuestas rechazadas y 12 % de tareas con
+  las tools requeridas. El SFT de tool use de la fase 2 lo sube a 4/24 y el SFT con trazas del
+  agente (#18) a 7/24. Ninguno supera a base de forma significativa.
+- **Razonar más no ayuda con 1,7B.** thinking usa más tools (42 %) pero el auditor le rechaza la
+  mitad de las respuestas, por cifras que mezcla o redondea.
+- **Las ablaciones no se distinguen del ruido.** Quitar el playbook o el expediente baja base de
+  6 a 4, en la dirección esperada, pero p = 0,63. Con 24 tareas y una pasada no se puede afirmar.
+  Para eso harían falta varias pasadas por tarea o un banco más grande.
+- **Decisión:** el cerebro `rlm` de `/agent` pasa a `agent_sft_lora` (d9c5c7b), que es el único
+  entrenado que iguala a base y no rompe el formato. `/reasoning` sigue con el GRPO 2.
+- **Lo que limita al agente es copiar cifras y el presupuesto de pasos, no razonar.** Las palancas
+  (0/5 en todos) piden cuatro o cinco tools encadenadas y una respuesta con dos cifras exactas, y
+  a 1,7B se le va el presupuesto o copia mal una cifra.
+
+---
+
+### 2026-11-29 · Fase 4 · JSON frente a código: el CodeAgent de smolagents con las mismas tools (#16)
+
+**Qué queríamos saber.** El mínimo 4 pide comparar nuestro agente JSON con un agente de código.
+El artículo de CodeAct dice que escribir Python como acción ahorra pasos y mejora el éxito cuando
+hay que encadenar herramientas. ¿Se cumple con Qwen3-1.7B en nuestro dominio?
+
+**Qué hicimos.** `agent.evaluate --agent code --brains base thinking --configs full`
+(`agent/code_agent.py`, Kike, #26): el `CodeAgent` de smolagents con las mismas tools a través
+del mismo registro, el mismo modelo compartido, el mismo expediente, `max_steps=10` y el mismo
+timeout por tool. Solo cambia el formato de la acción. Las 48 ejecuciones corrieron en paralelo
+con la entrada anterior, repartidas en hasta tres procesos. Dos tareas de base (kb_plus_tool-03 y
+grey_or_illegal-01) se cayeron por falta de memoria cuando había siete procesos en la GPU, y las
+repetí solas a las 19:27. Las siete tareas de thinking que se ejecutaron dos veces por el reparto
+dan el mismo resultado y los mismos pasos. `reports/fase4/phase4_eval_code.md`, trazas en
+`reports/fase4/trazas_code/`.
+
+**Qué pasó.**
+
+| Agente | Cerebro | Éxito | Pasos | Tokens | Tools requeridas | Errores de código por tarea | Sin respuesta |
+|---|---|---|---|---|---|---|---|
+| JSON | base | **6/24** | 5,0 | 44.846 | 33 % | — | 6 |
+| JSON | thinking | 2/24 | 6,1 | 42.351 | 42 % | — | 5 |
+| Código | base | 0/24 | 6,7 | 109.798 | 12 % | 4,8 | 11 |
+| Código | thinking | 0/24 | 4,9 | 59.917 | 12 % | 3,7 | 6 |
+
+McNemar: JSON frente a código con base, 6 a 0, **p = 0,031**. Con thinking, 2 a 0, p = 0,5.
+
+Qué falla en el código:
+
+- **Errores de ejecución.** Con base, 46 `InterpreterError` y 30 `TypeError` en 24 tareas. El
+  modelo usa una variable que no es: en lever-01 guarda `find_levers` en `levers` y en el paso
+  siguiente recorre `analysis['applicable']`.
+- **No llama a las tools que la tarea pide** (12 % frente a 33 % del JSON): escribe la cuenta en
+  Python o responde sin calcular.
+- **Respuestas en inglés o en bruto.** 9 de 24 con base y 11 de 24 con thinking en inglés. En
+  screening-01, thinking escribe en **un solo paso** el `for` sobre los 15 pisos que analiza,
+  filtra y ordena, con 5.657 tokens frente a 78.750 del agente JSON. Es justo lo que promete
+  CodeAct, pero devuelve la lista de diccionarios tal cual, sin redactar, y el check no la acepta.
+- **El presupuesto de tokens no se aplica al CodeAgent.** kb_plus_tool-03 gastó 525.000 tokens y
+  grey_or_illegal-01, 775.000, frente al tope de 100.000 del agente JSON.
+
+**Qué concluimos.**
+
+- **Con un 1,7B, CodeAct no se cumple en nuestro dominio: el agente de código no resuelve
+  ninguna tarea.** La idea funciona, como muestra el `for` de screening-01, pero el modelo no
+  escribe Python fiable durante varios pasos ni redacta la respuesta final.
+- **El formato JSON de una tool por paso es la elección correcta para este tamaño de modelo:** el
+  bucle valida cada llamada, la devuelve como observación si falla y el auditor revisa las
+  cifras. El CodeAgent no tiene auditor, y sin él no hay forma de saber de dónde sale un número.
+- Pendiente fuera de la evaluación: aplicar `ARCA_AGENT_TOKEN_BUDGET` también en
+  `agent/code_agent.py`, para que la comparación de coste sea justa.
