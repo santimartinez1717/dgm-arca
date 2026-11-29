@@ -88,8 +88,9 @@ expediente anclado (solo historial).
 | Único · Qwen3.8-27B thinking | no | 22/24 | 74–98 % | 40.718 | 105 | 5,09 |
 | CodeAct · Qwen3-1.7B base | no | 0/24 | 0–14 % | 109.798 | 196 | 2,72 |
 | Multi · el 27B planifica y ejecuta | no | 17/24 | 51–85 % | 70.154 | 84 | 4,07 |
-| Multi · ídem, sintetizador con 6 pasos | no | ⟦S6⟧ | ⟦S6_IC⟧ | ⟦S6_TOK⟧ | ⟦S6_S⟧ | ⟦S6_C⟧ |
+| Multi · ídem, sintetizador con 6 pasos | no | **22/24** | 74–98 % | 71.757 | 53 | 2,58 |
 | Multi · el 27B planifica, el 1,7B ejecuta | SFT (ejecutor) | 7/24 | 15–49 % | 71.125 | 83 | 5,21 |
+| Multi · ídem, 6 pasos por ejecutor | SFT (ejecutor) | 12/24 | 31–69 % | 93.627 | 87 | 5,43 |
 
 *Configuración completa. c€: céntimos de euro por tarea (sección 3). Tabla completa, por
 categoría y con McNemar, en `reports/final/resultados.md`.*
@@ -120,13 +121,17 @@ motor.
 pasos releyendo datos). Con el 1,7B base, quitar el playbook o el expediente baja de 6 a 4. Todo
 dentro del ruido.
 
-**Multiagente: más coste y no más éxito.** Con el 27B en todos los roles, 17/24 frente a 21 del
-agente único (p = 0,29), con el doble de tokens. **5 de los 7 fallos son del sintetizador**, que
-vuelve a llamar a tools, recibe un rechazo y se queda sin sus 3 pasos; con 6 pasos,
-⟦S6_TXT⟧. El planificador también divide tareas que no hacía falta dividir: en el cribado, tres
-ejecutores repiten el mismo `screen_properties`. Con el 1,7B como ejecutor, 7/24, igual que solo.
-Y aquí vimos el límite del auditor: un ejecutor afirmó que pasaban pisos que la herramienta había
-descartado. Las cifras existían en la observación, así que el auditor lo dejó pasar.
+**Multiagente: el cuello de botella era el presupuesto, no el reparto.** Con el 27B en todos los
+roles, la primera versión sacó 17/24 frente a 21 del agente único. **5 de los 7 fallos eran del
+sintetizador**: volvía a llamar a tools, recibía un rechazo y se quedaba sin sus 3 pasos. Con 6
+pasos sube a **22/24**, con el mismo coste por tarea que el agente único (2,6 frente a 2,4 c€) y
+el doble de tokens. Igual al agente único (3 a 2 discordantes, p = 1): en este banco, de tareas
+de un solo hilo, repartir no mejora. Donde sí ayuda es con el **1,7B como ejecutor**: si el 27B
+planifica y sintetiza y el 1,7B ejecuta con 6 pasos, llega a 12/24, frente a 7/24 solo (7 a 2,
+p = 0,18). Con 3 pasos por ejecutor se quedaba en 7. El planificador también divide de más: en el
+cribado, tres ejecutores repiten el mismo `screen_properties`. Y aquí vimos **el límite del
+auditor**: un ejecutor 1,7B afirmó que pasaban pisos que la herramienta había descartado. Las
+cifras existían en la observación, así que el auditor lo dejó pasar.
 
 **CodeAct no se sostiene a 1,7B:** 0/24, con unos cuatro errores de Python por tarea y más del
 doble de tokens.
@@ -146,11 +151,15 @@ doble de tokens.
 
 **Limitaciones.**
 
-- **El banco es pequeño.** Con 24 tareas, el ruido entre dos ejecuciones iguales es de ~2
-  tareas, y las ablaciones no son significativas.
+- **El banco es pequeño.** Con 24 tareas, dos pasadas idénticas del 27B dan 21 y 18: ninguna
+  ablación es significativa. Hacen falta más tareas, y varias pasadas por sistema.
 - **El motor tiene huecos.** Cubre la normativa estatal y unas pocas CCAA. `irpf_rental` sigue
   siendo el punto débil del 1,7B (2/50).
 - **Las palancas dependen del playbook.** Hay que curarlas a mano.
 - **El auditor no comprueba la lógica.** Verifica que cada cifra exista, no que esté bien
   usada: una cifra copiada en el sitio equivocado lo pasa (lo vimos con el ejecutor 1,7B del
   multiagente).
+
+**Conclusión.** La fiabilidad viene del diseño, no del tamaño del modelo: con cualquier cerebro,
+el motor y el auditor hacen que cada cifra aprobada salga de una herramienta. El tamaño decide
+cuántas tareas se terminan: el 27B, 21-22 de 24; el 1,7B entrenado, 7, y 12 si el 27B le planifica.

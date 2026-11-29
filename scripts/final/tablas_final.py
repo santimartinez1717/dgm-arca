@@ -298,6 +298,12 @@ def markdown(entries: list[dict]) -> str:
             ("único", "1,7B SFT con trazas del agente (#18)"),
         ),
     ]
+    pairs.append(
+        (
+            ("multi", "27B planifica · 1,7B #18 ejecuta (6 pasos)"),
+            ("único", "1,7B SFT con trazas del agente (#18)"),
+        )
+    )
     for a, b in pairs:
         if a in keyed and b in keyed:
             out.append(paired(keyed[a], keyed[b]))

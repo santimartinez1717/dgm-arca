@@ -3413,3 +3413,37 @@ el auditor verifica la síntesis contra todo el expediente. Se lanzó con
 - El presupuesto del sintetizador era el cuello de botella. Relanzamos con 6 pasos
   (`UMBRAL_SYNTH_STEPS=6`), y con 6 pasos por ejecutor para el 1,7B (`UMBRAL_EXECUTOR_STEPS=6`):
   resultados en la entrada siguiente.
+
+---
+
+### 2026-11-29 · Proyecto final · Multiagente: más pasos para el sintetizador y para el ejecutor 1,7B
+
+**Qué queríamos saber.** Si los fallos del multiagente de la entrada anterior eran del
+presupuesto de pasos, como decían las trazas, y no de la idea de repartir.
+
+**Qué hicimos.** `UMBRAL_SYNTH_STEPS=6 bash scripts/final/eval_multi.sh big` (sintetizador con 6
+pasos en vez de 3) y `bash scripts/final/eval_multi.sh rlm 6` (6 pasos por ejecutor 1,7B en vez de
+`10 // n`, normalmente 3). El resto, igual. Unos 20 y 45 min, en paralelo.
+
+**Qué pasó.**
+
+| Sistema | Éxito | IC 95 % | Tokens | s/tarea | c€/tarea |
+|---|---|---|---|---|---|
+| Multi 27B, sintetizador con 3 pasos | 17/24 | 51–85 % | 70.154 | 84 | 4,07 |
+| **Multi 27B, sintetizador con 6 pasos** | **22/24** | 74–98 % | 71.757 | 53 | 2,58 |
+| 27B, agente único | 21/24 | 69–96 % | 36.094 | 49 | 2,37 |
+| Multi: el 27B planifica, el 1,7B ejecuta con 3 pasos | 7/24 | 15–49 % | 71.125 | 83 | 5,21 |
+| **Multi: el 27B planifica, el 1,7B ejecuta con 6 pasos** | **12/24** | 31–69 % | 93.627 | 87 | 5,43 |
+| 1,7B #18, agente único | 7/24 | 15–49 % | 34.151 | 34 | 0,46 |
+
+- Con 6 pasos, el sintetizador recupera las 5 tareas que perdía: law_on_date 0/2 → 2/2,
+  kb_plus_tool 1/3 → 3/3. Frente al agente único: 3 a 2 discordantes (p = 1).
+- Con el ejecutor 1,7B y 6 pasos: palancas 1/5 → 3/5. Frente al 1,7B solo: 7 a 2 (p = 0,18).
+
+**Qué concluimos.**
+- El diagnóstico era correcto: el cuello de botella era el presupuesto del sintetizador. Se deja
+  `UMBRAL_SYNTH_STEPS` configurable; para la API conviene 6.
+- Con el 27B, repartir no mejora al agente único en este banco: tareas de un solo hilo.
+- Con el 1,7B, que el 27B planifique es la mejor configuración con un modelo pequeño ejecutando
+  (12/24), aunque cuesta más que el 27B solo, porque el 27B interviene igualmente. Tendría sentido
+  si los ejecutores fueran locales y el 27B solo planificara: trabajo futuro.

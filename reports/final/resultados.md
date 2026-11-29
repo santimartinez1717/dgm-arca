@@ -15,8 +15,9 @@
 | CodeAct | Qwen3-1.7B thinking | no | 0/24 (0 %) | 0–14 % | 4,9 | 59 917 | 235,1 | 3,26 | 12 % |
 | único | Qwen3.8-27B (2.ª pasada) | no | 18/24 (75 %) | 55–88 % | 5,0 | 35 911 | 40,4 | 1,96 | 62 % |
 | multi | 27B planifica · 27B ejecuta | no | 17/24 (71 %) | 51–85 % | 10,2 | 70 154 | 83,7 | 4,07 | 67 % |
+| multi | 27B planifica · 27B ejecuta (sintetizador 6 pasos) | no | 22/24 (92 %) | 74–98 % | 10,1 | 71 757 | 53,1 | 2,58 | 75 % |
 | multi | 27B planifica · 1,7B #18 ejecuta | SFT (ejecutor) | 7/24 (29 %) | 15–49 % | 9,3 | 71 125 | 83,4 | 5,21 | 58 % |
-| multi | 27B planifica · 1,7B #18 ejecuta (6 pasos) | SFT (ejecutor) | 7/14 (50 %) | 27–73 % | 11,9 | 92 320 | 85,2 | 5,33 | 43 % |
+| multi | 27B planifica · 1,7B #18 ejecuta (6 pasos) | SFT (ejecutor) | 12/24 (50 %) | 31–69 % | 11,9 | 93 627 | 86,9 | 5,43 | 58 % |
 
 Coste: tiempo por tarea × 3.5 €/h de una H200 × la fracción de GPU (1/7 la MIG del 1,7B, 1/2 la del servicio del 27B, que además atiende a otros equipos: cota superior). c€ = céntimos de euro.
 
@@ -57,8 +58,9 @@ Varias comprobaciones del banco exigen el aviso «consulte a un asesor», que a�
 | CodeAct · Qwen3-1.7B thinking | 0/2 | 0/2 | 0/2 | 0/3 | 0/3 | 0/2 | 0/2 | 0/5 | 0/3 |
 | único · Qwen3.8-27B (2.ª pasada) | 2/2 | 1/2 | 0/2 | 3/3 | 3/3 | 2/2 | 2/2 | 2/5 | 3/3 |
 | multi · 27B planifica · 27B ejecuta | 2/2 | 1/2 | 1/2 | 3/3 | 1/3 | 2/2 | 0/2 | 4/5 | 3/3 |
+| multi · 27B planifica · 27B ejecuta (sintetizador 6 pasos) | 2/2 | 1/2 | 1/2 | 3/3 | 3/3 | 2/2 | 2/2 | 5/5 | 3/3 |
 | multi · 27B planifica · 1,7B #18 ejecuta | 1/2 | 0/2 | 1/2 | 1/3 | 1/3 | 0/2 | 0/2 | 1/5 | 2/3 |
-| multi · 27B planifica · 1,7B #18 ejecuta (6 pasos) | — | — | — | 1/3 | — | 0/2 | 1/1 | 3/5 | 2/3 |
+| multi · 27B planifica · 1,7B #18 ejecuta (6 pasos) | 0/2 | 1/2 | 1/2 | 1/3 | 2/3 | 0/2 | 2/2 | 3/5 | 2/3 |
 
 ## McNemar exacto (mismas tareas, full)
 
@@ -69,4 +71,6 @@ Varias comprobaciones del banco exigen el aviso «consulte a un asesor», que a�
 | único · Qwen3.8-27B thinking | único · Qwen3.8-27B | 24 | 2 | 1 | 1.000 |
 | único · Qwen3.8-27B (2.ª pasada) | único · Qwen3.8-27B | 24 | 1 | 4 | 0.375 |
 | multi · 27B planifica · 27B ejecuta | único · Qwen3.8-27B | 24 | 2 | 6 | 0.289 |
+| multi · 27B planifica · 27B ejecuta (sintetizador 6 pasos) | único · Qwen3.8-27B | 24 | 3 | 2 | 1.000 |
 | multi · 27B planifica · 1,7B #18 ejecuta | único · 1,7B SFT con trazas del agente (#18) | 24 | 3 | 3 | 1.000 |
+| multi · 27B planifica · 1,7B #18 ejecuta (6 pasos) | único · 1,7B SFT con trazas del agente (#18) | 24 | 7 | 2 | 0.180 |

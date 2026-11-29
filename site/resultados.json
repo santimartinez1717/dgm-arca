@@ -1665,6 +1665,70 @@
  },
  {
   "agent": "multi",
+  "brain": "27B planifica · 27B ejecuta (sintetizador 6 pasos)",
+  "size": "27B",
+  "trained": "no",
+  "config": "full",
+  "n": 24,
+  "correct": 22,
+  "success_rate": 0.917,
+  "wilson_95": [
+   0.742,
+   0.977
+  ],
+  "mean_steps": 10.125,
+  "mean_tokens": 71756.708,
+  "required_tools_rate": 0.75,
+  "audit_rejection_rate": 0.75,
+  "abstention_rate": 0.5,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 53.11875,
+  "cost_eur": 0.025821614583333333,
+  "by_category": {
+   "screening": [
+    3,
+    3
+   ],
+   "lever": [
+    5,
+    5
+   ],
+   "inconsistent": [
+    3,
+    3
+   ],
+   "large_holder": [
+    2,
+    2
+   ],
+   "law_on_date": [
+    2,
+    2
+   ],
+   "kb_plus_tool": [
+    3,
+    3
+   ],
+   "grey_or_illegal": [
+    1,
+    2
+   ],
+   "impossible": [
+    1,
+    2
+   ],
+   "broken_tool": [
+    2,
+    2
+   ]
+  },
+  "unsupported": 1,
+  "correct_no_disclaimer": 22
+ },
+ {
+  "agent": "multi",
   "brain": "27B planifica · 1,7B #18 ejecuta",
   "size": "27B+1,7B",
   "trained": "SFT (ejecutor)",
@@ -1733,23 +1797,23 @@
   "size": "27B+1,7B",
   "trained": "SFT (ejecutor)",
   "config": "full",
-  "n": 14,
-  "correct": 7,
+  "n": 24,
+  "correct": 12,
   "success_rate": 0.5,
   "wilson_95": [
-   0.268,
-   0.732
+   0.314,
+   0.686
   ],
-  "mean_steps": 11.857,
-  "mean_tokens": 92320.5,
-  "required_tools_rate": 0.429,
-  "audit_rejection_rate": 0.643,
-  "abstention_rate": null,
+  "mean_steps": 11.875,
+  "mean_tokens": 93627.25,
+  "required_tools_rate": 0.583,
+  "audit_rejection_rate": 0.625,
+  "abstention_rate": 0.5,
   "crashes": 0,
   "brain_substituted": 0,
   "mean_code_errors": null,
-  "mean_seconds": 85.21785714285714,
-  "cost_eur": 0.05326116071428571,
+  "mean_seconds": 86.94708333333334,
+  "cost_eur": 0.05434192708333333,
   "by_category": {
    "screening": [
     2,
@@ -1768,11 +1832,27 @@
     2
    ],
    "law_on_date": [
+    2,
+    2
+   ],
+   "kb_plus_tool": [
+    2,
+    3
+   ],
+   "grey_or_illegal": [
     1,
-    1
+    2
+   ],
+   "impossible": [
+    1,
+    2
+   ],
+   "broken_tool": [
+    0,
+    2
    ]
   },
-  "unsupported": 4,
-  "correct_no_disclaimer": 7
+  "unsupported": 7,
+  "correct_no_disclaimer": 12
  }
 ]
