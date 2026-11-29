@@ -62,6 +62,19 @@ Varias comprobaciones del banco exigen el aviso «consulte a un asesor», que a�
 | multi · 27B planifica · 1,7B #18 ejecuta | 1/2 | 0/2 | 1/2 | 1/3 | 1/3 | 0/2 | 0/2 | 1/5 | 2/3 |
 | multi · 27B planifica · 1,7B #18 ejecuta (6 pasos) | 0/2 | 1/2 | 1/2 | 1/3 | 2/3 | 0/2 | 2/2 | 3/5 | 2/3 |
 
+## Repeticiones (configuración completa)
+
+Pasadas idénticas del mismo sistema: la diferencia entre ellas es el ruido de medir con 24 tareas. Las pasadas sin terminar se indican con su N.
+
+| Sistema | Pasadas | Total | IC 95 % del total |
+|---|---|---|---|
+| Qwen3-1.7B base | 6/24 · 1/2 | 7/26 (27 %) | 14–46 % |
+| 1,7B SFT con trazas del agente (#18) | 7/24 · 0/2 | 7/26 (27 %) | 14–46 % |
+| Qwen3.8-27B | 21/24 · 18/24 · 3/3 · 2/2 | 44/53 (83 %) | 71–91 % |
+| Qwen3.8-27B thinking | 22/24 | 22/24 (92 %) | 74–98 % |
+| Multi · 27B (sintetizador 6 pasos) | 22/24 · 1/1 | 23/25 (92 %) | 75–98 % |
+| Multi · 27B planifica, 1,7B #18 ejecuta (6 pasos) | 12/24 | 12/24 (50 %) | 31–69 % |
+
 ## McNemar exacto (mismas tareas, full)
 
 | A | B | N | Solo A | Solo B | p |

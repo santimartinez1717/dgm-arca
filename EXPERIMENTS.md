@@ -3045,6 +3045,8 @@ los documentos que no son leyes (243 fragmentos frente a 252). Solo cambia la re
 `t-honorarios-hoy`, que sigue siendo una abstención en las dos variantes: los juicios a mano no
 cambian. Las de antes quedan como `…_umbral8215.json`.
 
+---
+
 ### 2026-11-29 · Fase 4 · Cerrar el círculo: SFT del RLM con las trazas del agente (issue #18)
 
 **Qué queríamos saber.** Si entrenar el cerebro `rlm` (Qwen3-1.7B + GRPO 2) con trazas del agente
