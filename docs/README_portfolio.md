@@ -57,15 +57,18 @@ una.
 | 3 → 4 | El mismo `/rag` con el corpus ampliado para las palancas (+34 % de fragmentos) | R@5 0,529 → 0,510 · MRR 0,421 → 0,395 en las 51 preguntas: más textos parecidos diluyen el ranking |
 | 3 | Generación con citas (cita el pasaje relevante cuando se recuperó) | base 50 % · **base con pensamiento 70 %** · modelo de la fase 1 46,7 %; 6/6 abstenciones correctas |
 | 3 | Ley vigente en una fecha, preguntas cuya respuesta cambió (10) | acierto@5: solo la ley de hoy 0 % → **versiones vigentes en la fecha 60 %** |
-| 4 | Banco de 24 tareas, tres cerebros y cuatro configuraciones | ⟦pendiente⟧ (`reports/fase4/phase4_eval.md`) |
-| 4 | Agente JSON frente a `CodeAgent` | ⟦pendiente⟧ |
+| 4 | Banco de 24 tareas que encadenan herramientas (configuración completa) | base **6/24** · GRPO 2 de la fase 1 2/24 · + SFT de tool use 4/24 · + SFT con trazas del agente **7/24** · thinking 2/24 (ninguna diferencia significativa) |
+| 4 | Agente JSON frente a `CodeAgent` de smolagents, mismas tools y modelo | JSON 6/24 · código **0/24** (McNemar p = 0,031): el 1,7B no sostiene el Python varios pasos |
 
-**Dos hallazgos que guían el diseño:**
+**Tres hallazgos que guían el diseño:**
 
 - **En las cifras, las herramientas ganan al entrenamiento.** El modelo base con herramientas
   (20/60) empata con el SFT de la fase 1 en esos 60 problemas, y el GRPO 2 sin herramientas
   saca 24/60, sin diferencia significativa (p = 0,54).
 - **El modelo entrenado para hacer cuentas lee y cita peor** que el base con pensamiento.
+- **Dentro del agente, el modelo de la fase 1 estorba y hay que entrenarlo para el agente.**
+  El GRPO 2 responde con su formato y rompe el del bucle (2/24). Con un SFT sobre las trazas del
+  propio agente que funcionaron sube a 7/24, al nivel del modelo base.
 
 ## Levantarlo
 

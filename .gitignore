@@ -42,3 +42,7 @@ reports/**/*.csv
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Checkpoints of agent.evaluate and the parts of eval_paralelo.sh: the final JSON has every row
+reports/**/*.partial.jsonl
+reports/fase4/partes/
