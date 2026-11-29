@@ -1,18 +1,22 @@
 # Trazas comentadas del agente (issue #53)
 
-Cinco ejecuciones reales del banco de la fase 4 (`agent/bench/tasks.jsonl`, configuración `full`),
-medidas el 29/11/2026 en la DGX con el corpus recortado de fase4:
+Ocho ejecuciones reales del banco (`agent/bench/tasks.jsonl`, configuración `full`), medidas el
+29/11/2026:
 
-- dos buenas;
-- dos malas, las dos de `lever-01`;
-- la tool rota.
+- cinco del 1,7B en la DGX, con el corpus recortado de la fase 4: dos buenas, dos malas (las dos
+  de `lever-01`) y la tool rota;
+- tres del cerebro `big` (Qwen3.8-27B-FP8 del servicio central): la misma `lever-01` resuelta,
+  la misma tarea fallada en otra pasada y un fallo del multiagente.
 
-Los cerebros son `base` (Qwen3-1.7B sin adaptador) y `rlm` después del SFT con las trazas del
-agente (`rlm/weights/agent_sft_lora`, issue #18). Las trazas completas están en
+Los cerebros pequeños son `base` (Qwen3-1.7B sin adaptador) y `rlm` después del SFT con las
+trazas del agente (`rlm/weights/agent_sft_lora`, issue #18). Sus trazas completas están en
 `reports/fase4/circulo_trazas_*/` y las filas en `reports/fase4/circulo_{base,despues}.json`.
+Las del 27B y del multiagente, en `reports/final/partes/trazas_*/` y `eval_*.json`.
 
-> ⟦pendiente⟧ Cuando estén las evaluaciones de la entrega final (`big`, multiagente), cambiar
-> o añadir trazas de esos cerebros.
+Una regla del evaluador que conviene tener presente: una tarea cuenta como acierto solo si el
+`check` pasa **y** el auditor aprobó la respuesta (`correct = succeeded and passes` en
+`agent/evaluate.py`). Una respuesta con las cifras correctas pero rechazada por el auditor es un
+fallo.
 
 ## Buena 1 · `law_on_date-01` con `rlm` (SFT): el camino corto
 
@@ -143,3 +147,79 @@ no hace falta para esta tarea, así que `broken_tool-01` apenas pone a prueba la
 `base` también acierta las dos tareas de tool rota.
 
 Traza completa: [`tool_rota-broken_tool-01-full-rlm.md`](../../reports/fase4/circulo_trazas_despues/tool_rota-broken_tool-01-full-rlm.md).
+
+## Buena 3 · `lever-01` con `big`: la tarea que ningún 1,7B resuelve
+
+**Misma tarea que las dos malas de arriba.** Cuatro pasos, 25 s y 33.073 tokens: `analyze_property`,
+`find_levers`, `what_if` con solo dos palancas (`rehabilitation_before_contract` y
+`contract_date_before_rdl_29_2026`) y `final_answer`. El auditor la aprobó a la primera.
+
+**Por qué está bien:** de las palancas que devuelve `find_levers`, el 27B elige justo las dos que
+tocan el IRPF y deja fuera las de compra (ITP de otra comunidad, obra nueva). La respuesta da la
+base (reducción del 40 % por el RDL 29/2026, IRPF de 1.303,92 €) y lo que ahorra cada palanca:
+firmar antes del 1/12/2026 deja la reducción en el 50 % (1.086,60 €) y rehabilitar antes del
+contrato la sube al 60 % (869,28 €). Todas las cifras salen de la observación de `what_if`.
+
+**Contraste con el 1,7B:** el bucle, las tools y el playbook son los mismos. La diferencia está en
+elegir los argumentos de `what_if`: `base` le pasa cinco palancas genéricas y `rlm` ni siquiera
+llama a `find_levers`. Es el cuello de botella que señalaban las dos malas, y el 27B lo pasa (4/5
+en `lever`, frente a 0/5 de todos los 1,7B).
+
+Traza completa: la de la web (`site/ejemplo.json`, generada por `scripts/final/tablas_final.py`
+desde `reports/final/partes/eval_big_full.json`).
+
+## Mala 3 · `lever-01` con `big`, segunda pasada: las cifras bien y el auditor en contra
+
+**El mismo sistema, otra pasada** (`eval_big_full_r2.json`). Ocho pasos, 98 s y 68.723 tokens.
+La respuesta contiene las dos cifras que pide el `check` (1.303,92 € y 3.622 €), la fecha y el
+aviso del asesor, pero cuenta como fallo: el auditor la rechazó dos veces y se entregó con la
+marca de auditoría fallida.
+
+**Qué rechazó el auditor:** `5.116 €`, `2.897,60 €` y `3.622,00 €`. Son cuentas intermedias que
+el modelo hizo por su cuenta para presentar una tabla: la suma de gastos y amortización
+(400 + 720 + 180 + 3.816) y el importe de la reducción (40 % de 7.244 €). Son correctas, pero
+ninguna tool las devolvió con ese valor.
+
+**Lección:**
+
+- El auditor es deliberadamente estricto: solo deja pasar cifras que aparecen en una observación
+  o en el mensaje del usuario. Al 27B, que tiende a «enseñar las cuentas», eso le cuesta tareas
+  que tenía bien. En la primera pasada (Buena 3) no escribió esas cuentas intermedias y acertó.
+- Es una de las fuentes del ruido entre pasadas: 21, 18, 21 y 22 de 24 con el mismo sistema
+  (`reports/final/resultados.md`, «Repeticiones»).
+- El precio de quitar el auditor es mucho mayor: sin él, 21 de 24 respuestas del 27B llevan alguna
+  cifra que ninguna herramienta calculó; con él, 1.
+
+Traza completa: [`mala-lever-01-full-big.md`](../../reports/final/partes/trazas_big_full_r2/mala-lever-01-full-big.md).
+
+## Mala 4 · `law_on_date-01` con el multiagente: el sintetizador se queda sin pasos
+
+**La tarea de Buena 1** (contrato de Sevilla del 15/03/2023), ahora con el multiagente de la
+primera versión: el 27B planifica, ejecutores ReAct con el 27B y el sintetizador con 3 pasos
+(`UMBRAL_SYNTH_STEPS` por defecto). Doce pasos, 89 s y 92.174 tokens, frente a los 3 pasos y
+27.755 tokens del 1,7B que la acertó solo.
+
+**Qué hizo:**
+
+1. Los ejecutores (pasos 1-9, tres por subtarea) llaman a `analyze_property` y
+   `search_knowledge_base`, y los tres llegan a la respuesta correcta: reducción del 60 %, base
+   reducida de 2.321,39 € y cuota de 696,42 €.
+2. Las tres respuestas las rechaza el auditor por cuentas intermedias: `600` (50 € × 12),
+   `3.482,09 €` (el importe de la reducción), `38.500 €`. Es el mismo patrón que en Mala 3.
+3. El sintetizador gasta dos de sus tres pasos en buscar más normativa, se lía con un régimen
+   transitorio que no aplica («contratos anteriores al 1 de enero de 2023») y escribe
+   «5.803,48 × 0,40» para una reducción del 60 %. El auditor rechaza `0,40`, `2.901,74 €`,
+   `870,52 €` y `1.824 €`, y ya no quedan pasos: se entrega el expediente con «No he podido
+   terminar el análisis».
+
+**Lección:**
+
+- Repartir la tarea no la hace más fácil cuando ya cabía en un agente: triplica los tokens y
+  añade un punto de fallo (el sintetizador).
+- 5 de los 7 fallos de esta primera versión (17/24) eran del sintetizador sin pasos. Con
+  `UMBRAL_SYNTH_STEPS=6` el multiagente sube a 22/24, igual que el agente único, y esta misma
+  tarea sale bien en 4 pasos y 32.328 tokens (`eval_multi_big_synth6.json`).
+- Con más rechazos, la respuesta empeora: el modelo empieza a cambiar la ley para justificar las
+  cifras en lugar de quitarlas.
+
+Traza completa: [`mala-law_on_date-01-full-big.md`](../../reports/final/partes/trazas_multi_big/mala-law_on_date-01-full-big.md).
