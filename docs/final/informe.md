@@ -1,0 +1,109 @@
+# Umbral: un agente que analiza pisos para alquilar sin inventarse una cifra
+
+Bernardo Ordás · Enrique Rodríguez · Santiago Martínez Díe — Modelos Generativos Profundos, ICAI 2026-27.
+Código: github.com/santimartinez1717/dgm-arca · Web: santimartinez1717.github.io/dgm-arca
+
+## 1. El problema
+
+El pequeño inversor que compra un piso para alquilarlo en España (la mayoría de los arrendadores)
+decide con una hoja de cálculo y una «rentabilidad bruta» (renta × 12 / precio) que se parece poco
+a la real. Comete tres errores caros: **ignora el tope legal de la renta** en zona tensionada
+(art. 17.6-17.7 LAU tras la Ley 12/2023), **no ve el umbral de gran tenedor** y **calcula mal
+los impuestos**: ITP sobre el valor de referencia, amortización solo de la construcción, y una
+reducción del IRPF del 50 al 90 % según el contrato, que el RDL 29/2026 cambia para los
+contratos firmados desde el 1/12/2026.
+
+**Qué automatiza el agente.** Recibe una pregunta, a menudo con un CSV de pisos, y la convierte
+en el trabajo de un analista: completar los datos, calcular la rentabilidad neta y el IRPF con
+la ley vigente en la fecha del contrato, buscar **palancas legales** que mejoren la operación
+(fecha de firma, rebaja de renta, rehabilitación, precio máximo), justificarlas con citas del BOE
+y la AEAT, y descartar lo que no cumple. El número de pasos depende de lo que encuentra: es un
+bucle ReAct, no una cadena fija. **Requisito duro:** ninguna cifra puede salir del modelo.
+
+## 2. Diseño del sistema
+
+![Arquitectura](arquitectura.png)
+
+El sistema se construyó en cuatro capas, cada una medida por separado:
+
+1. **Motor de reglas** (`rlm/realestate_rules.py`): la única fuente de verdad de la fiscalidad y
+   de los topes de renta. Genera problemas verificables y calcula todas las cifras del agente.
+2. **Modelo de razonamiento** (Qwen3-1.7B + LoRA): SFT con trazas de un profesor (Qwen3-4B) y
+   GRPO con la recompensa del motor. pass@1 en test: 10,3 % → 37,7 % (SFT) → **47,3 %** (GRPO 2).
+3. **Herramientas**: el motor como tools, más datos públicos (índice SERPAVI, zonas tensionadas,
+   Euríbor) y una cartera persistente. Con tools, el 1,7B base pasa de 1 a 20 aciertos de 60.
+4. **Conocimiento** (RAG): 58 normas troceadas semánticamente, recuperación híbrida BM25 +
+   densa, versiones por fecha («la ley vigente el día de la firma»). Recall@5 = 0,549.
+
+**El agente** junta las tres en un bucle ReAct (`agent/react_agent.py`) con tres decisiones:
+
+- **Ingesta determinista.** El CSV se lee en código y pasa a un **expediente** (SQLite) que va
+  siempre al principio del contexto y no se resume nunca. Copiar 15 pisos con tool calls serían
+  15 ocasiones de equivocarse para un 1,7B.
+- **Auditor determinista** (`agent/auditor.py`). Cada número de la respuesta tiene que aparecer
+  en una observación de una tool o en el enunciado, y cada cita en un pasaje recuperado. Si no,
+  la respuesta vuelve al bucle (como mucho dos veces).
+- **Playbook curado de palancas** (`find_levers`, `what_if`): el RAG justifica las palancas, no
+  las descubre. Con un acierto@5 del 56 %, descubrirlas con el RAG perdería casi la mitad.
+
+**El cambio para este proyecto.** Añadimos dos alternativas para compararlas en las mismas
+condiciones:
+
+- **El cerebro `big`**: el Qwen3.8-27B-FP8 del servicio central del curso, sin entrenar. Llega
+  por un cliente OpenAI (`EndpointBrain`).
+- **Un multiagente ligero** (`agent/multi_agent.py`). El 27B **planifica** (divide la tarea en
+  ≤ 3 subtareas), los **ejecutores** ReAct las resuelven con las tools sobre un expediente
+  compartido, el 27B **sintetiza** y el auditor **verifica** la síntesis contra todo el
+  expediente.
+
+**Alternativas descartadas, con el dato.** **CodeAct** (smolagents `CodeAgent`, mismas tools):
+0/24 con el 1,7B, frente a 6/24 del agente JSON (McNemar p = 0,031), con ~4 errores de Python
+por tarea. **Calcular con el LLM**: el mejor 1,7B entrenado acierta el 47 % de los problemas; el
+motor, el 100 %. **Que el RAG descubra las palancas**: la recuperación no llega.
+
+## 3. Experimentos y métricas
+
+**Banco**: 24 tareas en español, en 9 categorías: cribado de un CSV de 15 pisos con la renta
+*legal*, palancas, datos inconsistentes, gran tenedor, ley según la fecha, ley + cálculo,
+peticiones ilegales (advertir, no calcular), imposibles (abstenerse) y una tool que falla o se
+cuelga. Cada tarea exige ≥ 2 tools y tiene un `check` automático. **Las cifras esperadas no están
+escritas a mano**: las calcula el motor, y un test comprueba que coinciden.
+
+**Métricas**: éxito (check + respuesta aprobada) con IC de Wilson al 95 %; McNemar exacto
+pareado entre sistemas; pasos, tokens y segundos por tarea; uso de las tools requeridas; tasa
+de rechazo del auditor. **Coste por tarea** estimado como el tiempo de GPU que ocupa × 3,5 €/h
+de una H200 × la fracción de MIG (1/7 para el 1,7B; 1/2 para el servicio del 27B, cota superior
+porque lo comparte con otros equipos). **Ablaciones**: sin auditor, sin playbook, y sin
+expediente anclado (solo historial).
+
+## 4. Resultados y análisis
+
+{{TABLA_CEREBROS}}
+
+![Éxito frente a coste](../../reports/final/pareto.png)
+
+{{ANALISIS}}
+
+## 5. Escalabilidad y limitaciones
+
+**Hacia producción.**
+
+- **Servir.** Servir el 1,7B y su LoRA con vLLM (lotes continuos, adaptadores por petición) en
+  lugar del `generate` de HF.
+- **Ejecutar.** Una cola de tareas con el expediente en Postgres por cliente.
+- **Mantener.** Actualizar el corpus legal con un trabajo que descargue el BOE y los boletines
+  autonómicos y vuelva a fechar las versiones, y monitorizar la tasa de rechazo del auditor
+  como alarma.
+- **Ampliar.** Faltan el resto de CCAA (ITP, deducciones), datos reales de anuncios y del
+  Catastro con su API, y la evaluación por un asesor humano.
+
+**Limitaciones.**
+
+- **El banco es pequeño.** Con 24 tareas, el ruido entre dos ejecuciones iguales es de ~2
+  tareas, y las ablaciones no son significativas.
+- **El motor tiene huecos.** Cubre la normativa estatal y unas pocas CCAA. `irpf_rental` sigue
+  siendo el punto débil del 1,7B (2/50).
+- **Las palancas dependen del playbook.** Hay que curarlas a mano.
+- **El auditor no comprueba la lógica.** Verifica que cada cifra exista, no que esté bien
+  usada: una cifra copiada en el sitio equivocado lo pasa (lo vimos con el ejecutor 1,7B del
+  multiagente).

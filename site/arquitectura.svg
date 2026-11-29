@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="560" fill="#f8fafc"/>
+
+  <!-- user -->
+  <rect fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" x="20" y="235" width="130" height="70" rx="10"/>
+  <text fill="#0f172a" font-weight="600" x="85" y="263" text-anchor="middle">Inversor</text>
+  <text fill="#475569" font-size="11.5" x="85" y="282" text-anchor="middle">pregunta + CSV</text>
+  <path stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#a)" d="M150,270 H188"/>
+
+  <!-- ingest -->
+  <rect fill="#fff7e6" stroke="#b8860b" stroke-width="1.5" x="190" y="235" width="130" height="70" rx="10"/>
+  <text fill="#0f172a" font-weight="600" x="255" y="263" text-anchor="middle">Ingesta</text>
+  <text fill="#475569" font-size="11.5" x="255" y="282" text-anchor="middle">determinista</text>
+  <path stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#a)" d="M320,270 H348"/>
+
+  <!-- agent frame -->
+  <rect x="350" y="40" width="370" height="470" rx="14" fill="none" stroke="#94a3b8" stroke-dasharray="6 4"/>
+  <text fill="#0f172a" font-weight="700" font-size="14" x="365" y="64">Agente (agent/)</text>
+
+  <rect fill="#fff7e6" stroke="#b8860b" stroke-width="1.5" x="370" y="80" width="330" height="56" rx="10"/>
+  <text fill="#0f172a" font-weight="600" x="535" y="103" text-anchor="middle">Expediente anclado (SQLite)</text>
+  <text fill="#475569" font-size="11.5" x="535" y="122" text-anchor="middle">pisos · perfil · cada cifra calculada · citas</text>
+
+  <rect fill="#ecf7f0" stroke="#2e8b57" stroke-width="1.5" x="370" y="156" width="330" height="56" rx="10"/>
+  <text fill="#0f172a" font-weight="600" x="535" y="179" text-anchor="middle">Planificador (27B) · opcional</text>
+  <text fill="#475569" font-size="11.5" x="535" y="198" text-anchor="middle">divide la tarea en ≤ 3 subtareas</text>
+
+  <rect fill="#eef4fb" stroke="#2f6fb3" stroke-width="1.5" x="370" y="232" width="330" height="84" rx="10"/>
+  <text fill="#0f172a" font-weight="600" x="535" y="257" text-anchor="middle">Bucle ReAct</text>
+  <text fill="#475569" font-size="11.5" x="535" y="277" text-anchor="middle">pensamiento → tool call → observación</text>
+  <text fill="#475569" font-size="11.5" x="535" y="296" text-anchor="middle">pasos · timeout · bucles · tokens · confirmación</text>
+
+  <rect fill="#ecf7f0" stroke="#2e8b57" stroke-width="1.5" x="370" y="336" width="330" height="56" rx="10"/>
+  <text fill="#0f172a" font-weight="600" x="535" y="359" text-anchor="middle">Sintetizador (27B) · opcional</text>
+  <text fill="#475569" font-size="11.5" x="535" y="378" text-anchor="middle">respuesta con las cifras del expediente</text>
+
+  <rect fill="#fff7e6" stroke="#b8860b" stroke-width="1.5" x="370" y="412" width="330" height="76" rx="10"/>
+  <text fill="#0f172a" font-weight="600" x="535" y="436" text-anchor="middle">Auditor determinista</text>
+  <text fill="#475569" font-size="11.5" x="535" y="455" text-anchor="middle">cada cifra sale de una tool · cada cita, del RAG</text>
+  <text fill="#475569" font-size="11.5" x="535" y="473" text-anchor="middle">si no: vuelve al bucle (≤ 2)</text>
+
+  <path stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#a)" d="M535,136 V154"/>
+  <path stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#a)" d="M535,212 V230"/>
+  <path stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#a)" d="M535,316 V334"/>
+  <path stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#a)" d="M535,392 V410"/>
+  <path stroke="#475569" stroke-width="1.2" fill="none" stroke-dasharray="4 3" marker-end="url(#a)" d="M372,450 C330,450 330,274 368,274"/>
+
+  <path stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#a)" d="M700,478 H725 V522 H738"/>
+  <rect fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" x="740" y="500" width="200" height="44" rx="10"/>
+  <text fill="#0f172a" font-weight="600" x="840" y="527" text-anchor="middle">Respuesta + traza + citas</text>
+
+  <!-- brains -->
+  <rect fill="#eef4fb" stroke="#2f6fb3" stroke-width="1.5" x="760" y="40" width="180" height="150" rx="12"/>
+  <text fill="#0f172a" font-weight="700" font-size="14" x="850" y="64" text-anchor="middle">Cerebro</text>
+  <text fill="#475569" font-size="11.5" x="850" y="88" text-anchor="middle">Qwen3-1.7B base / thinking</text>
+  <text fill="#475569" font-size="11.5" x="850" y="108" text-anchor="middle">1,7B + LoRA (SFT + GRPO,</text>
+  <text fill="#475569" font-size="11.5" x="850" y="124" text-anchor="middle">fase 1; SFT con trazas)</text>
+  <text fill="#475569" font-size="11.5" x="850" y="148" text-anchor="middle">Qwen3.8-27B-FP8</text>
+  <text fill="#475569" font-size="11.5" x="850" y="164" text-anchor="middle">(servicio central, sin entrenar)</text>
+  <path stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#a)" d="M758,200 C730,240 720,262 702,268"/>
+
+  <!-- tools -->
+  <rect fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" x="760" y="220" width="180" height="250" rx="12"/>
+  <text fill="#0f172a" font-weight="700" font-size="14" x="850" y="244" text-anchor="middle">Herramientas</text>
+  <text fill="#0f172a" font-weight="600" x="775" y="272">Motor de reglas</text>
+  <text fill="#475569" font-size="11.5" x="775" y="289">analyze · screen · max_offer</text>
+  <text fill="#0f172a" font-weight="600" x="775" y="317">Palancas</text>
+  <text fill="#475569" font-size="11.5" x="775" y="334">find_levers · what_if</text>
+  <text fill="#0f172a" font-weight="600" x="775" y="362">Datos públicos</text>
+  <text fill="#475569" font-size="11.5" x="775" y="379">SERPAVI · zonas · Euríbor</text>
+  <text fill="#0f172a" font-weight="600" x="775" y="407">RAG legal fechado</text>
+  <text fill="#475569" font-size="11.5" x="775" y="424">BOE · AEAT · 58 normas</text>
+  <text fill="#475569" font-size="11.5" x="775" y="441">híbrido BM25 + denso</text>
+  <path stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#a)" d="M702,290 C720,300 735,320 758,330"/>
+</svg>

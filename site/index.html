@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umbral · un agente que analiza pisos para alquilar sin inventarse una cifra</title>
+<meta name="description" content="Proyecto final de Modelos Generativos Profundos (ICAI): agente ReAct de inversión inmobiliaria con motor de reglas, RAG legal fechado y auditor de cifras.">
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569; --line: #e2e8f0;
+    --blue: #2f6fb3; --green: #2e8b57; --gold: #b8860b; --red: #b4413c;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         color: var(--ink); background: var(--bg); }
+  a { color: var(--blue); }
+  header { background: #0f172a; color: #f8fafc; padding: 72px 24px 56px; }
+  header .wrap { max-width: 980px; margin: 0 auto; }
+  header h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.15; margin: 0 0 16px; letter-spacing: -0.02em; }
+  header p.lead { font-size: 19px; color: #cbd5e1; max-width: 760px; margin: 0 0 28px; }
+  .pill { display: inline-block; font-size: 13px; padding: 3px 10px; border: 1px solid #334155;
+          border-radius: 999px; color: #cbd5e1; margin: 0 6px 6px 0; }
+  .cta a { display: inline-block; margin: 8px 10px 0 0; padding: 10px 18px; border-radius: 8px;
+           background: #f8fafc; color: #0f172a; text-decoration: none; font-weight: 600; }
+  .cta a.ghost { background: transparent; color: #f8fafc; border: 1px solid #475569; }
+  nav { position: sticky; top: 0; background: rgba(248,250,252,.92); backdrop-filter: blur(6px);
+        border-bottom: 1px solid var(--line); z-index: 5; }
+  nav .wrap { max-width: 980px; margin: 0 auto; padding: 10px 24px; display: flex; gap: 20px; flex-wrap: wrap; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; }
+  nav a:hover { color: var(--ink); }
+  section { max-width: 980px; margin: 0 auto; padding: 56px 24px 8px; }
+  h2 { font-size: 28px; letter-spacing: -0.01em; margin: 0 0 8px; }
+  h2 + p.sub { color: var(--muted); margin-top: 0; max-width: 760px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .num { font-size: 13px; font-weight: 700; color: var(--red); letter-spacing: .04em; text-transform: uppercase; }
+  figure { margin: 20px 0 0; }
+  figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .decisions li { margin-bottom: 8px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 20px 0; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .kpi b { display: block; font-size: 30px; letter-spacing: -0.02em; }
+  .kpi span { color: var(--muted); font-size: 14px; }
+  .task { background: #eef4fb; border-left: 4px solid var(--blue); padding: 14px 18px; border-radius: 8px; margin: 18px 0; }
+  .steps { display: grid; gap: 12px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .step .tag { font: 600 12px var(--mono); color: var(--blue); }
+  .step pre, .answer { font: 13px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word;
+             background: #f1f5f9; border-radius: 8px; padding: 10px 12px; margin: 8px 0 0; max-height: 220px; overflow: auto; }
+  .answer { background: #ecf7f0; max-height: none; font-family: inherit; font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--card);
+          border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:nth-child(-n+2), td:nth-child(-n+2) { text-align: left; }
+  #ablations td:nth-child(2), #ablations th:nth-child(2) { text-align: right; }
+  th { background: #f1f5f9; font-weight: 600; color: var(--muted); }
+  tr.hl td { background: #fff7e6; }
+  .tablewrap { overflow-x: auto; margin-top: 16px; }
+  .note { color: var(--muted); font-size: 13px; }
+  footer { max-width: 980px; margin: 56px auto 0; padding: 28px 24px 48px; color: var(--muted);
+           border-top: 1px solid var(--line); font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="pill">Modelos Generativos Profundos · ICAI 2026-27</span>
+    <span class="pill">Agente textual · ReAct · RAG · fine-tuning</span>
+    <h1>Umbral: un analista de inversión en vivienda que no se inventa una cifra</h1>
+    <p class="lead">Analiza pisos para alquilar en España con la ley vigente el día de la firma:
+      rentabilidad neta real, tope legal de la renta, IRPF y las palancas legales que mejoran la
+      operación. Cada cifra sale de un motor de reglas y un auditor rechaza las que no.</p>
+    <div class="cta">
+      <a href="https://github.com/santimartinez1717/dgm-arca">Código en GitHub</a>
+      <a class="ghost" href="https://github.com/santimartinez1717/dgm-arca/blob/main/docs/final/informe.md">Informe técnico</a>
+    </div>
+  </div>
+</header>
+<nav><div class="wrap">
+  <a href="#problema">Problema</a><a href="#arquitectura">Arquitectura</a>
+  <a href="#ejemplo">Ejemplo</a><a href="#resultados">Resultados</a><a href="#limites">Límites</a>
+</div></nav>
+
+<section id="problema">
+  <h2>El problema</h2>
+  <p class="sub">El pequeño inversor que compra para alquilar decide con una hoja de cálculo y
+    una «rentabilidad bruta» que se parece poco a la real. Tres errores caros se repiten:</p>
+  <div class="grid3">
+    <div class="card"><div class="num">Error 1</div><h3>Ignorar el tope legal de la renta</h3>
+      <p>En zona tensionada la renta del nuevo contrato está limitada (art. 17.6-17.7 LAU). Un 6 % calculado con la renta de mercado puede ser un 4 % legal.</p></div>
+    <div class="card"><div class="num">Error 2</div><h3>No ver el umbral de gran tenedor</h3>
+      <p>Comprar el quinto piso en una zona cuya declaración rebaja el umbral cambia las reglas para todos los contratos nuevos.</p></div>
+    <div class="card"><div class="num">Error 3</div><h3>Calcular mal los impuestos</h3>
+      <p>ITP sobre el valor de referencia, amortización solo de la construcción, y una reducción del IRPF que el RDL 29/2026 cambia según la fecha del contrato.</p></div>
+  </div>
+  <p>No basta una calculadora: el trabajo real es <b>filtrar muchos pisos</b>, completar lo que
+    falta, aplicar la norma de la fecha correcta, buscar palancas y explicar cada descarte. El
+    número de pasos depende de lo que se encuentra. Eso es un agente.</p>
+</section>
+
+<section id="arquitectura">
+  <h2>Arquitectura</h2>
+  <p class="sub">El modelo decide qué mirar; el motor pone los números; el auditor no deja pasar
+    ninguno inventado.</p>
+  <figure><img src="arquitectura.svg" alt="Diagrama: ingesta, expediente, planificador opcional, bucle ReAct, sintetizador opcional y auditor; cerebros y herramientas a la derecha">
+    <figcaption>Un bucle ReAct con dos etapas deterministas (ingesta y auditor). El multiagente añade un planificador y un sintetizador con el 27B.</figcaption></figure>
+  <div class="grid3">
+    <div class="card"><h3>1 · Motor de reglas</h3><p>Única fuente de verdad de la fiscalidad y los topes. Genera problemas verificables y calcula todas las cifras.</p></div>
+    <div class="card"><h3>2 · Modelo entrenado</h3><p>Qwen3-1.7B + LoRA con SFT (profesor Qwen3-4B) y GRPO con la recompensa del motor: de 10 % a 47 % en test.</p></div>
+    <div class="card"><h3>3 · Herramientas</h3><p>El motor como tools, SERPAVI, zonas tensionadas, Euríbor y una cartera. Con tools el 1,7B pasa de 1 a 20 aciertos de 60.</p></div>
+    <div class="card"><h3>4 · RAG legal fechado</h3><p>58 normas del BOE y la AEAT, troceado semántico, BM25 + denso, y la versión vigente en la fecha del contrato.</p></div>
+    <div class="card"><h3>5 · Agente</h3><p>Expediente anclado al contexto, playbook de palancas con <code>what_if</code>, guardarraíles y auditor de cifras y citas.</p></div>
+    <div class="card"><h3>6 · Alternativas medidas</h3><p>Cerebros de 1,7B (base, thinking, entrenados) frente al Qwen3.8-27B sin entrenar; agente único, CodeAct y multiagente.</p></div>
+  </div>
+</section>
+
+<section id="ejemplo">
+  <h2>Un ejemplo real</h2>
+  <p class="sub">Traza sin editar del banco de evaluación (<code>lever-01</code>), con el cerebro Qwen3.8-27B.</p>
+  <div id="example"><p class="note">Cargando la traza…</p></div>
+</section>
+
+<section id="resultados">
+  <h2>Resultados</h2>
+  <p class="sub">Banco de 24 tareas en 9 categorías (cribado de 15 pisos, palancas, datos
+    inconsistentes, gran tenedor, ley según la fecha, peticiones ilegales, imposibles, tool rota).
+    Las cifras esperadas las calcula el motor y el <i>check</i> es automático.</p>
+  <div class="kpis" id="kpis"></div>
+  <figure><img src="pareto.png" alt="Gráfico de éxito frente a tokens por tarea para cada cerebro y agente">
+    <figcaption>Éxito frente a tokens por tarea. Barras: IC de Wilson al 95 %.</figcaption></figure>
+  <div class="tablewrap"><table id="results"></table></div>
+  <p class="note">Coste: segundos por tarea × 3,5 €/h de una H200 × la fracción de MIG (1/7 para el 1,7B; 1/2 para el servicio del 27B, cota superior porque lo comparten varios equipos). c€ = céntimos de euro.</p>
+  <h3>Ablaciones (aciertos)</h3>
+  <div class="tablewrap"><table id="ablations"></table></div>
+  <h3>Lo que aprendimos</h3>
+  <ul class="decisions" id="findings">
+    <li><b>Entrenar para el formato correcto importa más que entrenar.</b> El GRPO de la fase 1 empeora al agente (2/24): aprendió a responder sin tools. Un SFT con trazas del propio agente lo recupera (7/24).</li>
+    <li><b>CodeAct no funciona a 1,7B:</b> 0/24 frente a 6/24 del agente JSON (McNemar p = 0,031), con unos cuatro errores de Python por tarea.</li>
+    <li><b>El auditor no busca subir el éxito:</b> garantiza que ninguna cifra entregada salga del modelo.</li>
+  </ul>
+</section>
+
+<section id="limites">
+  <h2>Escalabilidad y límites</h2>
+  <div class="grid3">
+    <div class="card"><h3>Hacia producción</h3><p>vLLM con adaptadores por petición, cola de tareas, expediente en Postgres, actualización automática del corpus del BOE y alarma sobre la tasa de rechazo del auditor.</p></div>
+    <div class="card"><h3>Límites</h3><p>24 tareas: el ruido entre dos ejecuciones es de ~2. El motor cubre la norma estatal y pocas CCAA. Las palancas dependen de un playbook curado.</p></div>
+    <div class="card"><h3>Lo que el auditor no ve</h3><p>Comprueba que cada cifra exista en una observación, no que esté bien usada: una cifra real copiada en el sitio equivocado lo pasa.</p></div>
+  </div>
+</section>
+
+<footer>
+  Bernardo Ordás · Enrique Rodríguez · Santiago Martínez Díe — Modelos Generativos Profundos, ICAI, Universidad Pontificia Comillas, 2026-27.<br>
+  Umbral no es asesoramiento fiscal ni legal.
+</footer>
+
+<script>
+const fmt = (x, d = 1) => x == null ? "—" : x.toLocaleString("es-ES", {minimumFractionDigits: d, maximumFractionDigits: d});
+const pct = x => x == null ? "—" : Math.round(100 * x) + " %";
+const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+
+fetch("resultados.json").then(r => r.json()).then(rows => {
+  const full = rows.filter(r => r.config === "full");
+  const best = full.reduce((a, b) => (b.success_rate > a.success_rate ? b : a));
+  const small = full.filter(r => r.size === "1,7B" && r.agent === "único")
+                    .reduce((a, b) => (b.success_rate > a.success_rate ? b : a));
+  document.getElementById("kpis").innerHTML = [
+    [pct(best.success_rate), `mejor sistema: ${best.brain}${best.agent === "único" ? "" : " (" + best.agent + ")"}`],
+    [pct(small.success_rate), `mejor 1,7B: ${small.brain}`],
+    ["0", "cifras entregadas sin salir de una herramienta (con auditor)"],
+  ].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${esc(s)}</span></div>`).join("");
+  const head = "<tr><th>Agente</th><th>Cerebro</th><th>Éxito</th><th>N</th><th>IC 95 %</th><th>Pasos</th><th>Tokens</th><th>s/tarea</th><th>c€/tarea</th></tr>";
+  document.getElementById("results").innerHTML = head + full.map(r => {
+    const [lo, hi] = wilson(r.correct, r.n);
+    return `<tr class="${r === best ? "hl" : ""}"><td>${esc(r.agent)}</td><td>${esc(r.brain)}</td><td>${pct(r.success_rate)}</td><td>${r.correct}/${r.n}</td>` +
+      `<td>${Math.round(100 * lo)}–${Math.round(100 * hi)} %</td><td>${fmt(r.mean_steps)}</td><td>${fmt(r.mean_tokens, 0)}</td>` +
+      `<td>${fmt(r.mean_seconds)}</td><td>${fmt(r.cost_eur == null ? null : 100 * r.cost_eur, 2)}</td></tr>`;
+  }).join("");
+  const configs = ["full", "no_auditor", "no_playbook", "flat_memory"];
+  const by = {};
+  rows.filter(r => r.agent === "único").forEach(r => { (by[r.brain] ??= {})[r.config] = r; });
+  document.getElementById("ablations").innerHTML =
+    "<tr><th>Cerebro</th>" + configs.map(c => `<th>${c}</th>`).join("") + "</tr>" +
+    Object.entries(by).filter(([, c]) => Object.keys(c).length > 1).map(([b, c]) =>
+      `<tr><td>${esc(b)}</td>` + configs.map(k => `<td>${c[k] ? c[k].correct + "/" + c[k].n : "—"}</td>`).join("") + "</tr>").join("");
+});
+
+function wilson(k, n, z = 1.96) {
+  if (!n) return [0, 0];
+  const p = k / n, d = 1 + z * z / n, c = p + z * z / (2 * n), m = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n));
+  return [(c - m) / d, (c + m) / d];
+}
+
+fetch("ejemplo.json").then(r => r.json()).then(e => {
+  const steps = e.steps.map((s, i) => {
+    const a = s.action ? `${s.action.name}(${JSON.stringify(s.action.arguments ?? {})})` : "(sin acción)";
+    return `<div class="step"><div class="tag">Paso ${i + 1} · ${esc(a).slice(0, 160)}</div>` +
+      (s.thought ? `<p>${esc(s.thought)}</p>` : "") + `<pre>${esc(s.observation)}</pre></div>`;
+  }).join("");
+  document.getElementById("example").innerHTML =
+    `<div class="task"><b>Tarea.</b> ${esc(e.task)}</div><div class="steps">${steps}</div>` +
+    `<h3>Respuesta (aprobada por el auditor)</h3><div class="answer">${esc(e.final_answer)}</div>` +
+    `<p class="note">${e.n_steps} pasos · ${e.tokens_used.toLocaleString("es-ES")} tokens · ${fmt(e.seconds)} s · check ${e.correct ? "superado" : "no superado"}</p>`;
+});
+</script>
+</body>
+</html>
