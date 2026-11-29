@@ -137,3 +137,47 @@ def test_date_filtered_retriever_reads_the_date(tmp_path):
     assert retriever.last_date == "2017-07-01"
     ids = [h.chunk.id for h in retriever.search("plazo de un contrato", 5, "hybrid")]
     assert "lau-a9-v1-00" in ids and retriever.last_date == "2026-11-23"
+
+
+def test_document_validity_dates_the_non_law_documents():
+    from rag.ingest import Document
+    from rag.temporal import document_validity
+
+    docs = [
+        Document("a", "aeat/irpf2025-c04-x.md", "# Gastos\n..."),
+        Document("z", "boe_diario/zonas-tensionadas-2025-07.md",
+                 "# Resolución de 28 de julio de 2025, de la Secretaría…\n..."),
+        Document("s1", "boe_diario/serpavi-2024.md", "# Resolución de 14 de marzo de 2024…\n"),
+        Document("s2", "boe_diario/serpavi-2026.md", "# Resolución de 16 de abril de 2026…\n"),
+        Document("b", "pdf/bde-guia.pdf", "Préstamos hipotecarios"),
+        Document("l", "boe/lau.md", "# Ley 29/1994"),
+    ]  # fmt: skip
+    v = document_validity(docs)
+    assert v["aeat/irpf2025-c04-x.md"] == [("2025-01-01", FAR_FUTURE)]
+    assert v["boe_diario/zonas-tensionadas-2025-07.md"] == [("2025-07-28", "2028-07-28")]
+    assert v["boe_diario/serpavi-2024.md"] == [("2024-03-14", "2026-04-16")]
+    assert v["boe_diario/serpavi-2026.md"] == [("2026-04-16", FAR_FUTURE)]
+    assert v["pdf/bde-guia.pdf"][0][0] == "0001-01-01"
+    assert "boe/lau.md" not in v  # laws are dated by their article versions
+
+
+def test_date_filtered_retriever_hides_documents_not_yet_published(tmp_path):
+    from rag.chunking import Chunk
+    from rag.retriever import DenseRetriever
+    from rag.temporal import DateFilteredRetriever
+    from tests.test_rag_retrieval import FakeEmbedder
+
+    versions = version_chunks(article_versions(XML, "lau", "Ley 29/1994"))
+    static = [Chunk("g-0000", "g", "aeat/irpf2025-x.md", "La fianza y la renta.", 0)]
+    embedder = FakeEmbedder()
+    retriever = DateFilteredRetriever(
+        static,
+        DenseRetriever(static, embedder, tmp_path),
+        DenseRetriever(versions, embedder, tmp_path),
+        today="2026-11-23",
+        weight_bm25=0.2,
+        static_validity={"aeat/irpf2025-x.md": [("2025-01-01", FAR_FUTURE)]},
+    )
+    old = [h.chunk.id for h in retriever.search("fianza", 5, "dense", on="2017-07-01")]
+    new = [h.chunk.id for h in retriever.search("fianza", 5, "dense", on="2025-07-01")]
+    assert "g-0000" not in old and "g-0000" in new

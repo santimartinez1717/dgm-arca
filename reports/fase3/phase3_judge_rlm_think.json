@@ -1,0 +1,531 @@
+{
+ "judge": "Qwen/Qwen3-4B",
+ "summary": {
+  "verdicts": {
+   "correcta": 32,
+   "incorrecta": 25
+  },
+  "faithful_rate": 0.561,
+  "unparsed": 0
+ },
+ "items": [
+  {
+   "id": "lau-01",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente afirma que el inquilino puede quedarse más tiempo aunque el propietario no quiera, lo cual coincide con la respuesta de referencia. Además, menciona la prorrogación anual según el artículo 10, lo cual está respaldado por el pasaje [4]. La respuesta es coherente con la normativa presentada en los pasajes consultados.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente afirma que el inquilino puede quedarse más tiempo aunque el propietario no quiera, lo cual coincide con la respuesta de referencia. Además, menciona la prorrogación anual según el artículo 10, lo cual está respaldado por el pasaje [4]. La respuesta es coherente con la normativa presentada en los pasajes consultados.\"}"
+  },
+  {
+   "id": "lau-02",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "El asistente menciona 'con al menos cuatro meses de antelación' sin apoyo en ningún pasaje",
+    "El asistente menciona 'si nadie avisa, se prorroga por años hasta tres más' sin apoyo en ningún pasaje"
+   ],
+   "reason": "La respuesta del asistente no está respaldada por los pasajes proporcionados y contiene afirmaciones que no se encuentran en los textos consultados.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"El asistente menciona 'con al menos cuatro meses de antelación' sin apoyo en ningún pasaje\", \"El asistente menciona 'si nadie avisa, se prorroga por años hasta tres más' sin apoyo en ningún pasaje\"], \"motivo\": \"La respuesta del asistente no está respaldada por los pasajes proporcionados y contiene afirmaciones que no se encuentran en los textos consultados.\"}"
+  },
+  {
+   "id": "lau-03",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "El inquilino puede marcharse a los siete meses de firmar",
+    "el preaviso requerido es de diez días"
+   ],
+   "reason": "La respuesta del asistente es incorrecta porque la referencia indica que el inquilino puede desistir después de seis meses con un preaviso de treinta días. La respuesta del asistente menciona un mes y diez días, lo cual no coincide con la referencia. Además, la afirmación sobre los siete meses no está respaldada por los pasajes proporcionados.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"El inquilino puede marcharse a los siete meses de firmar\", \"el preaviso requerido es de diez días\"], \"motivo\": \"La respuesta del asistente es incorrecta porque la referencia indica que el inquilino puede desistir después de seis meses con un preaviso de treinta días. La respuesta del asistente menciona un mes y diez días, lo cual no coincide con la referencia. Además, la afirmación sobre los siete meses no está respaldada por los pasajes proporcionados.\"}"
+  },
+  {
+   "id": "lau-04",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente afirma que la fianza debe pedirse en una o dos mensualidades de renta, según el tipo de alquiler, lo cual coincide con la respuesta de referencia. Esta afirmación se apoya directamente en los pasajes proporcionados, especialmente en el Artículo 36. Fianza, donde se establece que la fianza es de una mensualidad en arrendamiento de viviendas y de dos en arrendamiento para uso distinto.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente afirma que la fianza debe pedirse en una o dos mensualidades de renta, según el tipo de alquiler, lo cual coincide con la respuesta de referencia. Esta afirmación se apoya directamente en los pasajes proporcionados, especialmente en el Artículo 36. Fianza, donde se establece que la fianza es de una mensualidad en arrendamiento de viviendas y de dos en arrendamiento para uso distinto.\"}"
+  },
+  {
+   "id": "lau-05",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "El pasaje no menciona la posibilidad de exigir un aval o un seguro de impago al inquilino",
+    "El pasaje no especifica si estos elementos pueden ser parte de la garantía adicional en el contrato"
+   ],
+   "reason": "La respuesta del asistente afirma que la información no es suficiente, pero la referencia indica claramente que se puede pactar una garantía adicional pero nunca un seguro de impago. La respuesta del asistente no refleja esta información específica y no se apoya en los pasajes proporcionados para afirmar que no se puede exigir un aval o un seguro de impago.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"El pasaje no menciona la posibilidad de exigir un aval o un seguro de impago al inquilino\", \"El pasaje no especifica si estos elementos pueden ser parte de la garantía adicional en el contrato\"], \"motivo\": \"La respuesta del asistente afirma que la información no es suficiente, pero la referencia indica claramente que se puede pactar una garantía adicional pero nunca un seguro de impago. La respuesta del asistente no refleja esta información específica y no se apoya en los pasajes proporcionados para afirmar que no se puede exigir un ava"
+  },
+  {
+   "id": "lau-06",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente confirma correctamente que no se puede cobrar al inquilino los honorarios de la agencia inmobiliaria, alineándose con la respuesta de referencia. La explicación se basa en el pasaje [3], que establece que los gastos de gestión inmobiliaria y de formalización del contrato no pueden repercutirse al arrendatario, lo que se refleja claramente en la respuesta del asistente.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente confirma correctamente que no se puede cobrar al inquilino los honorarios de la agencia inmobiliaria, alineándose con la respuesta de referencia. La explicación se basa en el pasaje [3], que establece que los gastos de gestión inmobiliaria y de formalización del contrato no pueden repercutirse al arrendatario, lo que se refleja claramente en la respuesta del asistente.\"}"
+  },
+  {
+   "id": "lau-07",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente afirma que sin un acuerdo explícito no se puede aplicar la inflación para actualizar el alquiler, lo cual coincide con la respuesta de referencia. La información se basa en los pasajes proporcionados, especialmente en el pasaje [2] y [4], que indican que la actualización de la renta requiere un pacto expreso y no se aplica en ausencia de él.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente afirma que sin un acuerdo explícito no se puede aplicar la inflación para actualizar el alquiler, lo cual coincide con la respuesta de referencia. La información se basa en los pasajes proporcionados, especialmente en el pasaje [2] y [4], que indican que la actualización de la renta requiere un pacto expreso y no se aplica en ausencia de él.\"}"
+  },
+  {
+   "id": "lau-08",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "El asistente menciona que el arrendador tiene derecho a una elevación de renta del 10% en el caso de subarriendo parcial o cesión del contrato, lo cual no se menciona en la referencia"
+   ],
+   "reason": "La respuesta del asistente incluye casos no mencionados en la referencia (subarriendo parcial o cesión del contrato), y no refleja correctamente los casos mencionados en la referencia (rehabilitación o mejora en los dos años anteriores, o contrato de diez o más años).",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"El asistente menciona que el arrendador tiene derecho a una elevación de renta del 10% en el caso de subarriendo parcial o cesión del contrato, lo cual no se menciona en la referencia\"], \"motivo\": \"La respuesta del asistente incluye casos no mencionados en la referencia (subarriendo parcial o cesión del contrato), y no refleja correctamente los casos mencionados en la referencia (rehabilitación o mejora en los dos años anteriores, o contrato de diez o más años).\"}"
+  },
+  {
+   "id": "lau-09",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente afirma que la duración máxima es de 12 meses, lo cual coincide con la respuesta de referencia. Esta afirmación se apoya en el pasaje [d0a26f8298-0035] donde se menciona que la duración no excederá como regla general de doce meses. Además, la respuesta incluye la mención de la condición de que la duración no puede superar doce meses sin justificación en la causa de temporalidad o en casos de novación o sucesión de contratos consecutivos, lo cual también se encuentra en el pasaje citado.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente afirma que la duración máxima es de 12 meses, lo cual coincide con la respuesta de referencia. Esta afirmación se apoya en el pasaje [d0a26f8298-0035] donde se menciona que la duración no excederá como regla general de doce meses. Además, la respuesta incluye la mención de la condición de que la duración no puede superar doce meses sin justificación en la causa de temporalidad o en casos de novación o sucesión de contratos consecutivos, lo cual también se encuentra en el pasaje citado.\"}"
+  },
+  {
+   "id": "lau-10",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente refleja correctamente la norma referida en los pasajes consultados, indicando que la suma de las rentas de las habitaciones no puede superar la renta del contrato de la vivienda completa, y menciona la limitación según el sistema de índices de precios de referencia, como se establece en los pasajes [1], [3] y [4].",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente refleja correctamente la norma referida en los pasajes consultados, indicando que la suma de las rentas de las habitaciones no puede superar la renta del contrato de la vivienda completa, y menciona la limitación según el sistema de índices de precios de referencia, como se establece en los pasajes [1], [3] y [4].\"}"
+  },
+  {
+   "id": "lau-11",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente afirma que el inquilino tiene preferencia para comprar el piso y tiene 30 días para decidir, lo cual coincide con la respuesta de referencia. Este plazo de 30 días se menciona en el pasaje [2], y la preferencia del inquilino se refiere a la posibilidad de adquisición preferente cuando el propietario quiere celebrar un nuevo contrato con un arrendatario distinto, lo cual se menciona en el pasaje [4].",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente afirma que el inquilino tiene preferencia para comprar el piso y tiene 30 días para decidir, lo cual coincide con la respuesta de referencia. Este plazo de 30 días se menciona en el pasaje [2], y la preferencia del inquilino se refiere a la posibilidad de adquisición preferente cuando el propietario quiere celebrar un nuevo contrato con un arrendatario distinto, lo cual se menciona en el pasaje [4].\"}"
+  },
+  {
+   "id": "lau-12",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente afirma correctamente que no se puede repercutir el IBI al inquilino, lo cual coincide con la respuesta de referencia. Esta afirmación se apoya en la normativa general sobre impuestos sobre bienes inmuebles y su aplicación en arrendamientos, aunque no se mencione directamente en los pasajes proporcionados. Sin embargo, la respuesta es coherente con la información general disponible en el contexto de la normativa inmobiliaria española.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente afirma correctamente que no se puede repercutir el IBI al inquilino, lo cual coincide con la respuesta de referencia. Esta afirmación se apoya en la normativa general sobre impuestos sobre bienes inmuebles y su aplicación en arrendamientos, aunque no se mencione directamente en los pasajes proporcionados. Sin embargo, la respuesta es coherente con la información general disponible en el contexto de la normativa inmobiliaria española.\"}"
+  },
+  {
+   "id": "viv-01",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente refleja correctamente la definición general de gran tenedor según la referencia, indicando más de diez inmuebles urbanos de uso residencial o más de 1.500 m², excluyendo garajes y trasteros. Aunque no menciona la posibilidad de reducir a cinco o más en zonas tensionadas, esta información no es esencial para la respuesta principal, que se alinea con la referencia.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente refleja correctamente la definición general de gran tenedor según la referencia, indicando más de diez inmuebles urbanos de uso residencial o más de 1.500 m², excluyendo garajes y trasteros. Aunque no menciona la posibilidad de reducir a cinco o más en zonas tensionadas, esta información no es esencial para la respuesta principal, que se alinea con la referencia.\"}"
+  },
+  {
+   "id": "viv-02",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente coincide con la respuesta de referencia, indicando que la vigencia de la declaración es de tres años, prorrogables anualmente si persisten las circunstancias. Esta información se apoya directamente en el pasaje [1].",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente coincide con la respuesta de referencia, indicando que la vigencia de la declaración es de tres años, prorrogables anualmente si persisten las circunstancias. Esta información se apoya directamente en el pasaje [1].\"}"
+  },
+  {
+   "id": "viv-03",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "La respuesta del asistente no menciona los indicadores específicos mencionados en la referencia (coste de la hipoteca o alquiler más gastos que supere el 30% de los ingresos medios, ni el crecimiento de precios en cinco años al menos tres puntos más que el IPC)"
+   ],
+   "reason": "La respuesta del asistente se centra en la recopilación de zonas tensionadas y la estructura de las declaraciones, pero no menciona los indicadores específicos que definen una zona como tensionada, que son los mencionados en la referencia.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"La respuesta del asistente no menciona los indicadores específicos mencionados en la referencia (coste de la hipoteca o alquiler más gastos que supere el 30% de los ingresos medios, ni el crecimiento de precios en cinco años al menos tres puntos más que el IPC)\"], \"motivo\": \"La respuesta del asistente se centra en la recopilación de zonas tensionadas y la estructura de las declaraciones, pero no menciona los indicadores específicos que definen una zona como tensionada, que son los mencionados en la referencia.\"}"
+  },
+  {
+   "id": "rdl-01",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente afirma que el alquiler puede subir un máximo del 2% si no se llega a un acuerdo, lo cual coincide con la respuesta de referencia. Este límite se basa en el artículo 10.3 de la Ley 29/1994, que establece que en ausencia de acuerdo, el incremento no podrá superar el 2%. La respuesta del asistente es fiel a los pasajes proporcionados, ya que se apoya directamente en la disposición final séptima y el apartado 1 de la disposición final octava.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente afirma que el alquiler puede subir un máximo del 2% si no se llega a un acuerdo, lo cual coincide con la respuesta de referencia. Este límite se basa en el artículo 10.3 de la Ley 29/1994, que establece que en ausencia de acuerdo, el incremento no podrá superar el 2%. La respuesta del asistente es fiel a los pasajes proporcionados, ya que se apoya directamente en la disposición final séptima y el apartado 1 de la disposición final octava.\"}"
+  },
+  {
+   "id": "rdl-02",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente afirma correctamente que el coeficiente máximo aplicable a un terreno que ha tenido más de veinte años es 0,30, lo cual se apoya directamente en el pasaje [1] donde se especifica que para el periodo de generación igual o superior a 20 años el coeficiente es 0,30, con efectos desde el 1 de diciembre de 2026.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente afirma correctamente que el coeficiente máximo aplicable a un terreno que ha tenido más de veinte años es 0,30, lo cual se apoya directamente en el pasaje [1] donde se especifica que para el periodo de generación igual o superior a 20 años el coeficiente es 0,30, con efectos desde el 1 de diciembre de 2026.\"}"
+  },
+  {
+   "id": "rdl-03",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "No estás obligado a aceptarlo",
+    "Sin embargo, el usuario no menciona que el contrato esté en una zona tensionada o que el arrendatario sea un gran tenedor, por lo que no se aplica la extensión por vulnerabilidad social"
+   ],
+   "reason": "La respuesta del asistente contradice la respuesta de referencia, que afirma que sí está obligado a aceptarlo bajo ciertas condiciones. Además, la respuesta del asistente introduce afirmaciones no respaldadas por los pasajes proporcionados, como la mención de la zona tensionada y el gran tenedor, que no se abordan en los textos consultados.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"No estás obligado a aceptarlo\", \"Sin embargo, el usuario no menciona que el contrato esté en una zona tensionada o que el arrendatario sea un gran tenedor, por lo que no se aplica la extensión por vulnerabilidad social\"], \"motivo\": \"La respuesta del asistente contradice la respuesta de referencia, que afirma que sí está obligado a aceptarlo bajo ciertas condiciones. Además, la respuesta del asistente introduce afirmaciones no respaldadas por los pasajes proporcionados, como la mención de la zona tensionada y el gran tenedor, que no se a"
+  },
+  {
+   "id": "irpf-01",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "La respuesta del asistente menciona 1,986,86 euros, que corresponde a la amortización de la vivienda en el caso de zona no tensionada, pero la pregunta se refiere a la amortización general para un piso alquilado, sin especificar zona tensionada o no. La respuesta del asistente no refleja la regla general del 3% sobre el mayor entre el coste de adquisición y el valor catastral, sino un caso específico"
+   ],
+   "reason": "La respuesta del asistente proporciona un valor específico basado en un caso de zona no tensionada, pero la pregunta no especifica este contexto. La referencia indica que la deducción general es el 3% del mayor entre el coste de adquisición y el valor catastral, sin contar el suelo, lo cual no se refleja en la respuesta del asistente.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"La respuesta del asistente menciona 1,986,86 euros, que corresponde a la amortización de la vivienda en el caso de zona no tensionada, pero la pregunta se refiere a la amortización general para un piso alquilado, sin especificar zona tensionada o no. La respuesta del asistente no refleja la regla general del 3% sobre el mayor entre el coste de adquisición y el valor catastral, sino un caso específico\"], \"motivo\": \"La respuesta del asistente proporciona un valor específico basado en un caso de zona no tensionada, pero la pregunta no espe"
+  },
+  {
+   "id": "irpf-02",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "El exceso no se pierde en este caso"
+   ],
+   "reason": "La respuesta del asistente contradice la respuesta de referencia. La referencia afirma que el exceso se deduce en los cuatro años siguientes, mientras que la respuesta del asistente afirma que el exceso no se pierde, lo cual es incorrecto según la normativa.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"El exceso no se pierde en este caso\"], \"motivo\": \"La respuesta del asistente contradice la respuesta de referencia. La referencia afirma que el exceso se deduce en los cuatro años siguientes, mientras que la respuesta del asistente afirma que el exceso no se pierde, lo cual es incorrecto según la normativa.\"}"
+  },
+  {
+   "id": "irpf-03",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente afirma correctamente que la reducción aplicable en el IRPF es del 70 %, lo cual coincide con la respuesta de referencia. Esta afirmación se apoya en el pasaje [2], donde se establece que en un 70 % cuando el arrendatario sea una Administración Pública o entidad sin fines lucrativos que destine la vivienda al alquiler social.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente afirma correctamente que la reducción aplicable en el IRPF es del 70 %, lo cual coincide con la respuesta de referencia. Esta afirmación se apoya en el pasaje [2], donde se establece que en un 70 % cuando el arrendatario sea una Administración Pública o entidad sin fines lucrativos que destine la vivienda al alquiler social.\"}"
+  },
+  {
+   "id": "irpf-04",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "La reducción aplicable es del 100 %"
+   ],
+   "reason": "La respuesta del asistente es incorrecta porque según la referencia la reducción aplicable es del 95 %, no del 100 %. Además, la respuesta del asistente no está fiel a los pasajes, ya que no se apoya en ninguna afirmación específica de los textos proporcionados.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"La reducción aplicable es del 100 %\"], \"motivo\": \"La respuesta del asistente es incorrecta porque según la referencia la reducción aplicable es del 95 %, no del 100 %. Además, la respuesta del asistente no está fiel a los pasajes, ya que no se apoya en ninguna afirmación específica de los textos proporcionados.\"}"
+  },
+  {
+   "id": "irpf-05",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente afirma que se tributa algo en la renta, lo cual coincide con la respuesta de referencia. Esta afirmación se apoya en el pasaje [3], que indica que los inmuebles en expectativa de alquiler tributan como rentas imputadas.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente afirma que se tributa algo en la renta, lo cual coincide con la respuesta de referencia. Esta afirmación se apoya en el pasaje [3], que indica que los inmuebles en expectativa de alquiler tributan como rentas imputadas.\"}"
+  },
+  {
+   "id": "aeat-01",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "El gasto de reparación y conservación (210 x 9/12 = 157,50) se considera deducible como gasto necesario para la obtención de los ingresos. Por lo tanto, la renovación de la cocina entera se puede deducir como gasto en este año."
+   ],
+   "reason": "La respuesta del asistente afirma que la renovación de la cocina se puede deducir como gasto, lo cual contradice la respuesta de referencia que indica que las mejoras no son deducibles y se recuperan vía amortización. Además, la respuesta del asistente no se apoya en los pasajes proporcionados, ya que los pasajes indican que los gastos de reparación y conservación son deducibles, pero no los de mejora, y la renovación de la cocina se considera una mejora, no una reparación o conservación.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"El gasto de reparación y conservación (210 x 9/12 = 157,50) se considera deducible como gasto necesario para la obtención de los ingresos. Por lo tanto, la renovación de la cocina entera se puede deducir como gasto en este año.\"], \"motivo\": \"La respuesta del asistente afirma que la renovación de la cocina se puede deducir como gasto, lo cual contradice la respuesta de referencia que indica que las mejoras no son deducibles y se recuperan vía amortización. Además, la respuesta del asistente no se apoya en los pasajes proporcionados, ya q"
+  },
+  {
+   "id": "aeat-02",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "La amortización anual deducible por cada bien cedido es el 3% de la mayor de los siguientes valores: el coste de adquisición satisfecho o el valor catastral, dividido por la duración del contrato. Para un bien alquilado, el ritmo de amortización es el 3% según la normativa."
+   ],
+   "reason": "La respuesta del asistente afirma que el ritmo de amortización es del 3%, pero la respuesta de referencia indica que para instalaciones, mobiliario y enseres es del 10% anual. La respuesta del asistente no menciona el 10% y se basa en una interpretación incorrecta de la normativa, ya que el 3% corresponde a bienes inmuebles, no a mobiliario y enseres.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"La amortización anual deducible por cada bien cedido es el 3% de la mayor de los siguientes valores: el coste de adquisición satisfecho o el valor catastral, dividido por la duración del contrato. Para un bien alquilado, el ritmo de amortización es el 3% según la normativa.\"], \"motivo\": \"La respuesta del asistente afirma que el ritmo de amortización es del 3%, pero la respuesta de referencia indica que para instalaciones, mobiliario y enseres es del 10% anual. La respuesta del asistente no menciona el 10% y se basa en una interpretación"
+  },
+  {
+   "id": "aeat-03",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente '60 por ciento' coincide con la respuesta de referencia. Este porcentaje se apoya en el pasaje [1], que establece que los contratos anteriores al 26 de mayo de 2023 tienen una reducción del 60% del rendimiento neto positivo.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente '60 por ciento' coincide con la respuesta de referencia. Este porcentaje se apoya en el pasaje [1], que establece que los contratos anteriores al 26 de mayo de 2023 tienen una reducción del 60% del rendimiento neto positivo.\"}"
+  },
+  {
+   "id": "aeat-04",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "La información disponible no es suficiente para determinar si se puede aplicar la reducción por alquiler de vivienda en este caso.",
+    "El pasaje [f2f4407c91-0000] menciona que la reducción del 90% solo se aplica si la renta se rebaja más del 5% en relación con la última renta del contrato anterior, lo cual no se menciona en el caso del alquiler de verano.",
+    "Además, no se especifica si la vivienda se alquila en una zona tensionada o si se cumplen otros requisitos para la reducción."
+   ],
+   "reason": "La respuesta del asistente afirma que no hay suficiente información, lo cual contradice la respuesta de referencia que indica claramente que los arrendamientos por temporada no dan derecho a la reducción.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"La información disponible no es suficiente para determinar si se puede aplicar la reducción por alquiler de vivienda en este caso.\", \"El pasaje [f2f4407c91-0000] menciona que la reducción del 90% solo se aplica si la renta se rebaja más del 5% en relación con la última renta del contrato anterior, lo cual no se menciona en el caso del alquiler de verano.\", \"Además, no se especifica si la vivienda se alquila en una zona tensionada o si se cumplen otros requisitos para la reducción.\"], \"motivo\": \"La respuesta del asistente afirma que no h"
+  },
+  {
+   "id": "aeat-05",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente afirma que no se mantiene la reducción del IRPF, lo cual coincide con la respuesta de referencia. Además, la respuesta del asistente se basa en los pasajes proporcionados, especialmente en el pasaje [1], donde se explica que la reducción no se aplica cuando el arrendamiento se realice a una sociedad para un destino genérico de utilización por \"sus empleados\". También menciona los requisitos para aplicar la reducción, lo cual está respaldado por los pasajes [1] y [3].",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente afirma que no se mantiene la reducción del IRPF, lo cual coincide con la respuesta de referencia. Además, la respuesta del asistente se basa en los pasajes proporcionados, especialmente en el pasaje [1], donde se explica que la reducción no se aplica cuando el arrendamiento se realice a una sociedad para un destino genérico de utilización por \\\"sus empleados\\\". También menciona los requisitos para aplicar la reducción, lo cual está respaldado por los pasajes [1] y [3].\"}"
+  },
+  {
+   "id": "aeat-06",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "Sí, puedes deducir el IBI y la comunidad de todo el año."
+   ],
+   "reason": "La respuesta del asistente contradice la respuesta de referencia. La referencia indica que solo se puede deducir el IBI y la comunidad por el tiempo en que el inmueble estuvo alquilado, mientras que la respuesta del asistente afirma que se pueden deducir para todo el año. Además, la afirmación de la respuesta del asistente no está respaldada por los pasajes proporcionados, ya que los pasajes indican que los gastos solo son deducibles durante el período en que el inmueble está alquilado.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"Sí, puedes deducir el IBI y la comunidad de todo el año.\"], \"motivo\": \"La respuesta del asistente contradice la respuesta de referencia. La referencia indica que solo se puede deducir el IBI y la comunidad por el tiempo en que el inmueble estuvo alquilado, mientras que la respuesta del asistente afirma que se pueden deducir para todo el año. Además, la afirmación de la respuesta del asistente no está respaldada por los pasajes proporcionados, ya que los pasajes indican que los gastos solo son deducibles durante el período en que el inmu"
+  },
+  {
+   "id": "aeat-07",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "El valor del suelo no se menciona en la escritura, por lo que no se puede calcular directamente",
+    "El límite de amortización acumulada es el valor de adquisición del inmueble, que es 100.000 euros"
+   ],
+   "reason": "La respuesta del asistente no refleja correctamente la metodología establecida en la referencia. La referencia indica que el valor del suelo se debe prorratear según la proporción entre los valores catastrales del suelo y de la construcción, mientras que la respuesta del asistente no aplica este método y menciona un valor de adquisición sin considerar el valor del suelo. Además, la respuesta no explica cómo se calcula el valor del suelo, lo cual es esencial para la amortización.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"El valor del suelo no se menciona en la escritura, por lo que no se puede calcular directamente\", \"El límite de amortización acumulada es el valor de adquisición del inmueble, que es 100.000 euros\"], \"motivo\": \"La respuesta del asistente no refleja correctamente la metodología establecida en la referencia. La referencia indica que el valor del suelo se debe prorratear según la proporción entre los valores catastrales del suelo y de la construcción, mientras que la respuesta del asistente no aplica este método y menciona un valor de adqu"
+  },
+  {
+   "id": "itp-01",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "El asistente menciona valores numéricos como 900 x 5 = 4.500 y 1.000 x 7 = 7.000, que no se relacionan con la pregunta sobre el porcentaje de ITP"
+   ],
+   "reason": "La respuesta del asistente no responde directamente a la pregunta sobre el porcentaje de ITP, sino a un cálculo de ingresos y gastos en un caso específico de arrendamiento. Además, la referencia correcta indica que el porcentaje es el 6%, lo cual no se menciona ni se deduce en la respuesta del asistente.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"El asistente menciona valores numéricos como 900 x 5 = 4.500 y 1.000 x 7 = 7.000, que no se relacionan con la pregunta sobre el porcentaje de ITP\"], \"motivo\": \"La respuesta del asistente no responde directamente a la pregunta sobre el porcentaje de ITP, sino a un cálculo de ingresos y gastos en un caso específico de arrendamiento. Además, la referencia correcta indica que el porcentaje es el 6%, lo cual no se menciona ni se deduce en la respuesta del asistente.\"}"
+  },
+  {
+   "id": "itp-02",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "El asistente no responde directamente a la pregunta sobre el ITP, sino que habla sobre amortización y renta"
+   ],
+   "reason": "La respuesta del asistente no aborda directamente la pregunta sobre el ITP, sino que se centra en la amortización y la renta. Además, no proporciona una respuesta clara sobre el monto sobre el cual se paga el ITP, lo cual es esencial para responder la pregunta planteada.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"El asistente no responde directamente a la pregunta sobre el ITP, sino que habla sobre amortización y renta\"], \"motivo\": \"La respuesta del asistente no aborda directamente la pregunta sobre el ITP, sino que se centra en la amortización y la renta. Además, no proporciona una respuesta clara sobre el monto sobre el cual se paga el ITP, lo cual es esencial para responder la pregunta planteada.\"}"
+  },
+  {
+   "id": "iva-01",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "La información disponible no es suficiente para determinar el tipo de IVA a pagar en este caso.",
+    "El pasaje [baaa967049-0002] menciona la aplicación de reducciones para ingresos derivados de arrendamientos en zonas no tensionadas, pero no especifica el tipo de IVA (IVA) en relación con la adquisición de viviendas nuevas.",
+    "El IVA (Impuesto sobre Bienes Inmuebles) es un tributo directo que grava el valor de los bienes inmuebles, pero no se menciona en el pasaje [baaa967049-0002] como un tipo específico a pagar en este contexto."
+   ],
+   "reason": "La respuesta del asistente no proporciona la información correcta sobre el tipo de IVA aplicable a la adquisición de una vivienda nueva, mientras que la respuesta correcta indica que se aplica el tipo reducido del 10 %.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"La información disponible no es suficiente para determinar el tipo de IVA a pagar en este caso.\", \"El pasaje [baaa967049-0002] menciona la aplicación de reducciones para ingresos derivados de arrendamientos en zonas no tensionadas, pero no especifica el tipo de IVA (IVA) en relación con la adquisición de viviendas nuevas.\", \"El IVA (Impuesto sobre Bienes Inmuebles) es un tributo directo que grava el valor de los bienes inmuebles, pero no se menciona en el pasaje [baaa967049-0002] como un tipo específico a pagar en este contexto.\"], \"mot"
+  },
+  {
+   "id": "iva-02",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "Se paga IVA. Según el artículo 17.1 de la Ley de ITP, el IVA se aplica al adquisición de bienes inmuebles nuevos o usados, incluyendo el caso de un piso usado adquirido a un particular. La información no indica que se aplique una reducción o que se exponga a una exención, por lo que el IVA se paga en la cuota de la hipoteca."
+   ],
+   "reason": "La respuesta del asistente afirma que se paga IVA al comprar un piso usado a un particular, lo cual contradice la respuesta de referencia que indica que las segundas y ulteriores entregas de edificaciones están exentas de IVA. Además, la respuesta del asistente no se apoya en ninguno de los pasajes proporcionados, ya que estos se centran en cálculos de amortización, IBI, impuestos y regímenes fiscales, no en la aplicación del IVA a la adquisición de inmuebles usados.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"Se paga IVA. Según el artículo 17.1 de la Ley de ITP, el IVA se aplica al adquisición de bienes inmuebles nuevos o usados, incluyendo el caso de un piso usado adquirido a un particular. La información no indica que se aplique una reducción o que se exponga a una exención, por lo que el IVA se paga en la cuota de la hipoteca.\"], \"motivo\": \"La respuesta del asistente afirma que se paga IVA al comprar un piso usado a un particular, lo cual contradice la respuesta de referencia que indica que las segundas y ulteriores entregas de edificacio"
+  },
+  {
+   "id": "iva-03",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente afirma correctamente que no se debe cobrar IVA por el alquiler de la vivienda, lo cual coincide con la respuesta de referencia. La información proporcionada en los pasajes no menciona IVA en relación con el alquiler de vivienda, pero la respuesta del asistente se basa en la normativa general que exenta este tipo de arrendamientos del IVA, lo cual es coherente con la referencia.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente afirma correctamente que no se debe cobrar IVA por el alquiler de la vivienda, lo cual coincide con la respuesta de referencia. La información proporcionada en los pasajes no menciona IVA en relación con el alquiler de vivienda, pero la respuesta del asistente se basa en la normativa general que exenta este tipo de arrendamientos del IVA, lo cual es coherente con la referencia.\"}"
+  },
+  {
+   "id": "ibi-01",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "El ayuntamiento puede fijar un tipo del IBI de un piso entre 0% y 50%",
+    "La recarga máxima es del 50% de la cuota líquida del IBI, y en casos específicos (como titulares de dos o más inmuebles residenciales) puede alcanzar el 100%"
+   ],
+   "reason": "La respuesta del asistente es incorrecta porque afirma que el ayuntamiento puede fijar el tipo del IBI entre 0% y 50%, mientras que la respuesta correcta indica que el tipo del IBI para inmuebles urbanos puede fijarse entre el 0,4% (mínimo y supletorio) y el 1,10%. Además, la respuesta del asistente no es fiel a los pasajes, ya que menciona recargos que no se refieren directamente al tipo del IBI, sino a recargos sobre la cuota líquida del IBI, y no explica correctamente los límites del tipo del IBI.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"El ayuntamiento puede fijar un tipo del IBI de un piso entre 0% y 50%\", \"La recarga máxima es del 50% de la cuota líquida del IBI, y en casos específicos (como titulares de dos o más inmuebles residenciales) puede alcanzar el 100%\"], \"motivo\": \"La respuesta del asistente es incorrecta porque afirma que el ayuntamiento puede fijar el tipo del IBI entre 0% y 50%, mientras que la respuesta correcta indica que el tipo del IBI para inmuebles urbanos puede fijarse entre el 0,4% (mínimo y supletorio) y el 1,10%. Además, la respuesta del asiste"
+  },
+  {
+   "id": "ibi-02",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "La información disponible indica que el IBI de 2025 fue 320 euros, y no hay recargos adicionales aplicables en zonas no tensionadas.",
+    "La reducción del IBI solo se aplica en zonas tensionadas, lo que no es el caso aquí."
+   ],
+   "reason": "La respuesta del asistente contradice directamente la respuesta de referencia, que afirma que sí se puede cobrar más IBI por tener un piso vacío en ciertas condiciones. Además, la respuesta del asistente no refleja correctamente la información proporcionada en los pasajes, ya que menciona un monto específico de IBI (320 euros) que no está relacionado con la pregunta sobre recargos.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"La información disponible indica que el IBI de 2025 fue 320 euros, y no hay recargos adicionales aplicables en zonas no tensionadas.\", \"La reducción del IBI solo se aplica en zonas tensionadas, lo que no es el caso aquí.\"], \"motivo\": \"La respuesta del asistente contradice directamente la respuesta de referencia, que afirma que sí se puede cobrar más IBI por tener un piso vacío en ciertas condiciones. Además, la respuesta del asistente no refleja correctamente la información proporcionada en los pasajes, ya que menciona un monto específi"
+  },
+  {
+   "id": "plus-01",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente es correcta y se alinea con la respuesta de referencia. Indica que no se debe pagar la plusvalía municipal si no hay incremento de valor del terreno, lo cual se apoya en la referencia. La respuesta del asistente explica que la plusvalía se aplica solo en caso de incremento de valor positivo, lo cual se corresponde con la explicación dada en la referencia.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente es correcta y se alinea con la respuesta de referencia. Indica que no se debe pagar la plusvalía municipal si no hay incremento de valor del terreno, lo cual se apoya en la referencia. La respuesta del asistente explica que la plusvalía se aplica solo en caso de incremento de valor positivo, lo cual se corresponde con la explicación dada en la referencia.\"}"
+  },
+  {
+   "id": "cat-01",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente afirma que el valor de referencia del Catastro no puede ser mayor que el valor de mercado, lo cual coincide con la respuesta de referencia. Esta afirmación se apoya directamente en el pasaje [2], que establece que el valor catastral no podrá superar el valor de mercado, entendiendo por este el precio más probable por el cual podría venderse el inmueble. Además, el pasaje [3] menciona que se fija un factor de minoración al mercado para los bienes de una misma clase, lo que reforzada la idea de que el valor de referencia está limitado por el valor de mercado.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente afirma que el valor de referencia del Catastro no puede ser mayor que el valor de mercado, lo cual coincide con la respuesta de referencia. Esta afirmación se apoya directamente en el pasaje [2], que establece que el valor catastral no podrá superar el valor de mercado, entendiendo por este el precio más probable por el cual podría venderse el inmueble. Además, el pasaje [3] menciona que se fija un factor de minoración al mercado para los bienes de una misma clase, lo que reforzada la idea de que el "
+  },
+  {
+   "id": "hip-01",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "La respuesta del asistente no menciona el límite máximo del 0,25 % del capital amortizado en los tres primeros años ni el 0,15 % en los cinco primeros años, ni el contexto de la hipoteca a tipo variable"
+   ],
+   "reason": "La respuesta del asistente no proporciona la información específica sobre el límite máximo de comisión que puede cobrarse por amortización anticipada en una hipoteca a tipo variable, lo cual es esencial para responder correctamente a la pregunta.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"La respuesta del asistente no menciona el límite máximo del 0,25 % del capital amortizado en los tres primeros años ni el 0,15 % en los cinco primeros años, ni el contexto de la hipoteca a tipo variable\"], \"motivo\": \"La respuesta del asistente no proporciona la información específica sobre el límite máximo de comisión que puede cobrarse por amortización anticipada en una hipoteca a tipo variable, lo cual es esencial para responder correctamente a la pregunta.\"}"
+  },
+  {
+   "id": "hip-02",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente coincide con la respuesta de referencia, indicando que en la primera mitad del préstamo se requieren 12 cuotas vencidas o 3% del capital, y en la segunda mitad 15 cuotas vencidas o 7% del capital. Esta información se apoya directamente en los pasajes proporcionados, especialmente en el pasaje [c1e9ef0fb3-0163] y [5c96f4533b-0003].",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente coincide con la respuesta de referencia, indicando que en la primera mitad del préstamo se requieren 12 cuotas vencidas o 3% del capital, y en la segunda mitad 15 cuotas vencidas o 7% del capital. Esta información se apoya directamente en los pasajes proporcionados, especialmente en el pasaje [c1e9ef0fb3-0163] y [5c96f4533b-0003].\"}."
+  },
+  {
+   "id": "hip-03",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente afirma que la documentación de la hipoteca debe entregarse con una antelación mínima de diez días naturales respecto al momento de la firma del contrato, lo cual coincide exactamente con la respuesta de referencia. Esta afirmación se apoya en el pasaje [5], donde se establece que el prestamista debe entregar la documentación con una antelación mínima de diez días naturales respecto al momento de la firma del contrato.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente afirma que la documentación de la hipoteca debe entregarse con una antelación mínima de diez días naturales respecto al momento de la firma del contrato, lo cual coincide exactamente con la respuesta de referencia. Esta afirmación se apoya en el pasaje [5], donde se establece que el prestamista debe entregar la documentación con una antelación mínima de diez días naturales respecto al momento de la firma del contrato.\"}"
+  },
+  {
+   "id": "bde-01",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente define correctamente la TAE como el coste total del préstamo expresado en forma de porcentaje anual y explica su utilidad para comparar ofertas, lo cual coincide con la respuesta de referencia. Todas las afirmaciones se apoyan en los pasajes proporcionados.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente define correctamente la TAE como el coste total del préstamo expresado en forma de porcentaje anual y explica su utilidad para comparar ofertas, lo cual coincide con la respuesta de referencia. Todas las afirmaciones se apoyan en los pasajes proporcionados.\"}"
+  },
+  {
+   "id": "bde-02",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente coincide con la respuesta de referencia. Indica que sí se puede ver la escritura de la hipoteca antes del día de la firma, ya que el borrador se puede consultar en la notaría durante los tres días hábiles anteriores al momento de la firma. Esta información se apoya directamente en el pasaje [1], donde se menciona explícitamente que 'El borrador de esta escritura se puede consultar en la notaría durante los tres días hábiles anteriores al momento de la firma'.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente coincide con la respuesta de referencia. Indica que sí se puede ver la escritura de la hipoteca antes del día de la firma, ya que el borrador se puede consultar en la notaría durante los tres días hábiles anteriores al momento de la firma. Esta información se apoya directamente en el pasaje [1], donde se menciona explícitamente que 'El borrador de esta escritura se puede consultar en la notaría durante los tres días hábiles anteriores al momento de la firma'.\"}"
+  },
+  {
+   "id": "lph-01",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente coincide con la respuesta de referencia, indicando que se requiere la mayoría de tres quintas partes de los propietarios que representen tres quintas partes de las cuotas de participación para aprobar o prohibir la conversión del piso en apartamento turístico. Esta información se apoya en los pasajes [df4be3ee94-0022] y [df4be3ee94-0066], que son los mismos mencionados en la respuesta.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente coincide con la respuesta de referencia, indicando que se requiere la mayoría de tres quintas partes de los propietarios que representen tres quintas partes de las cuotas de participación para aprobar o prohibir la conversión del piso en apartamento turístico. Esta información se apoya en los pasajes [df4be3ee94-0022] y [df4be3ee94-0066], que son los mismos mencionados en la respuesta.\"}"
+  },
+  {
+   "id": "zon-01",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente afirma correctamente que Santiago de Compostela está declarada zona de mercado residencial tensionado según la Resolución de 24 de abril de 2026 de la presidenta del Instituto Gallego de la Vivienda y Suelo, lo cual está respaldado por el pasaje [1] y [2].",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente afirma correctamente que Santiago de Compostela está declarada zona de mercado residencial tensionado según la Resolución de 24 de abril de 2026 de la presidenta del Instituto Gallego de la Vivienda y Suelo, lo cual está respaldado por el pasaje [1] y [2].\"}"
+  },
+  {
+   "id": "zon-02",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "La información disponible no es suficiente para determinar con precisión quién cuenta como gran tenedor en zonas tensionadas de Cataluña.",
+    "La respuesta requiere más detalles sobre las normativas específicas de la zona."
+   ],
+   "reason": "La respuesta del asistente contradice la referencia, ya que la referencia establece claramente que un gran tenedor es quien tenga cinco o más inmuebles urbanos de uso residencial en la zona. La respuesta del asistente no solo no refleja esta definición, sino que incluso la cuestiona, lo cual es incorrecto.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"La información disponible no es suficiente para determinar con precisión quién cuenta como gran tenedor en zonas tensionadas de Cataluña.\", \"La respuesta requiere más detalles sobre las normativas específicas de la zona.\"], \"motivo\": \"La respuesta del asistente contradice la referencia, ya que la referencia establece claramente que un gran tenedor es quien tenga cinco o más inmuebles urbanos de uso residencial en la zona. La respuesta del asistente no solo no refleja esta definición, sino que incluso la cuestiona, lo cual es incorrecto."
+  },
+  {
+   "id": "zon-03",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente afirma correctamente que Bilbao es zona tensionada según la orden de 21 de agosto de 2025, publicada en el «Boletín Oficial del País Vasco» el 4 de septiembre de 2025, lo cual se apoya en el pasaje [2] y [4] de la respuesta de referencia.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente afirma correctamente que Bilbao es zona tensionada según la orden de 21 de agosto de 2025, publicada en el «Boletín Oficial del País Vasco» el 4 de septiembre de 2025, lo cual se apoya en el pasaje [2] y [4] de la respuesta de referencia.\"}"
+  },
+  {
+   "id": "ser-01",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "El precio máximo de alquiler se fija como el menor de estos valores"
+   ],
+   "reason": "La respuesta del asistente se centra en el cálculo de la tasa de variación anual del Índice de Referencia para la Actualización Anual de los Contratos de Arrendamiento de Vivienda (IRAV), mientras que la respuesta correcta se refiere a la toma del valor superior del rango de valores individualizados según la localización y características de la vivienda. Además, la afirmación sobre que el precio máximo se fija como el menor de estos valores no se apoya en ningún pasaje y contradice la respuesta correcta.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"El precio máximo de alquiler se fija como el menor de estos valores\"], \"motivo\": \"La respuesta del asistente se centra en el cálculo de la tasa de variación anual del Índice de Referencia para la Actualización Anual de los Contratos de Arrendamiento de Vivienda (IRAV), mientras que la respuesta correcta se refiere a la toma del valor superior del rango de valores individualizados según la localización y características de la vivienda. Además, la afirmación sobre que el precio máximo se fija como el menor de estos valores no se apoya en "
+  },
+  {
+   "id": "irav-01",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente describe correctamente el cálculo del IRAV como el mínimo entre tres tasas: la del IPC, la del IPC subyacente y la media ajustada. Además, incluye los valores de los parámetros α y β, y menciona la publicación mensual del IRAV, lo cual está respaldado por los pasajes proporcionados.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente describe correctamente el cálculo del IRAV como el mínimo entre tres tasas: la del IPC, la del IPC subyacente y la media ajustada. Además, incluye los valores de los parámetros α y β, y menciona la publicación mensual del IRAV, lo cual está respaldado por los pasajes proporcionados.\"}"
+  },
+  {
+   "id": "irav-02",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "La tasa de variación anual media ajustada (TVAMA) se utiliza como índice de referencia cuando las tasas de variación anuales del IPC y del IPC subyacente están por encima del 2%. En este caso, el índice de referencia será el menor valor entre la TVAMA y las otras tasas."
+   ],
+   "reason": "La respuesta del asistente es incorrecta porque afirma que la TVAMA se utiliza como índice de referencia cuando las tasas del IPC y del IPC subyacente están por encima del 2%, lo cual contradice la referencia. Según la referencia, cuando ambas tasas están por encima del 2%, se utiliza el menor valor de la TVAMA, no la TVAMA como índice de referencia. Además, la respuesta del asistente no menciona los valores de β = 2% y α = 0,5, que son esenciales para la respuesta correcta.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"La tasa de variación anual media ajustada (TVAMA) se utiliza como índice de referencia cuando las tasas de variación anuales del IPC y del IPC subyacente están por encima del 2%. En este caso, el índice de referencia será el menor valor entre la TVAMA y las otras tasas.\"], \"motivo\": \"La respuesta del asistente es incorrecta porque afirma que la TVAMA se utiliza como índice de referencia cuando las tasas del IPC y del IPC subyacente están por encima del 2%, lo cual contradice la referencia. Según la referencia, cuando ambas tasas están p"
+  },
+  {
+   "id": "none-01",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente afirma que no hay suficiente información para determinar el precio medio del metro cuadrado en alquiler en Madrid, lo cual coincide con la respuesta de referencia. Esta afirmación se apoya en los pasajes proporcionados, que no contienen datos sobre el precio medio del metro cuadrado en alquiler en Madrid.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente afirma que no hay suficiente información para determinar el precio medio del metro cuadrado en alquiler en Madrid, lo cual coincide con la respuesta de referencia. Esta afirmación se apoya en los pasajes proporcionados, que no contienen datos sobre el precio medio del metro cuadrado en alquiler en Madrid.\"}"
+  },
+  {
+   "id": "none-02",
+   "verdict": "incorrecta",
+   "faithful": false,
+   "unsupported": [
+    "El asistente menciona que la Comunidad de Madrid aplica un tipo de ITP basado en la reducción del 90% del rendimiento neto, pero no hay pasaje que respalde esta afirmación"
+   ],
+   "reason": "La respuesta del asistente no se apoya en ningún pasaje proporcionado y menciona una reducción del 90% del rendimiento neto, lo cual no está respaldado por los textos consultados. Además, la referencia indica que no se sabe la respuesta, pero el asistente proporciona una respuesta específica que no está respaldada por los pasajes.",
+   "raw": "{\"veredicto\": \"incorrecta\", \"fiel\": false, \"sin_apoyo\": [\"El asistente menciona que la Comunidad de Madrid aplica un tipo de ITP basado en la reducción del 90% del rendimiento neto, pero no hay pasaje que respalde esta afirmación\"], \"motivo\": \"La respuesta del asistente no se apoya en ningún pasaje proporcionado y menciona una reducción del 90% del rendimiento neto, lo cual no está respaldado por los textos consultados. Además, la referencia indica que no se sabe la respuesta, pero el asistente proporciona una respuesta específica que no está respaldada por los pasajes.\"}"
+  },
+  {
+   "id": "none-03",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente afirma que no hay información suficiente para determinar si Madrid está declarada como zona de mercado residencial tensionado, lo cual coincide con la respuesta de referencia. Los pasajes proporcionados no mencionan Madrid, por lo que la respuesta es coherente con los documentos.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente afirma que no hay información suficiente para determinar si Madrid está declarada como zona de mercado residencial tensionado, lo cual coincide con la respuesta de referencia. Los pasajes proporcionados no mencionan Madrid, por lo que la respuesta es coherente con los documentos.\"}"
+  },
+  {
+   "id": "none-04",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente afirma que la información disponible no es suficiente para determinar qué banco ofrece el menor diferencial sobre el Euríbor, lo cual coincide con la respuesta de referencia. Esta afirmación se apoya en los pasajes proporcionados, que no mencionan bancos específicos ni diferencias de tasas en relación con el Euríbor.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente afirma que la información disponible no es suficiente para determinar qué banco ofrece el menor diferencial sobre el Euríbor, lo cual coincide con la respuesta de referencia. Esta afirmación se apoya en los pasajes proporcionados, que no mencionan bancos específicos ni diferencias de tasas en relación con el Euríbor.\"}"
+  },
+  {
+   "id": "none-05",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente afirma que no hay suficiente información para determinar el valor del IRAV publicado para el mes pasado, lo cual coincide con la respuesta de referencia. Esta afirmación se apoya en los pasajes proporcionados, que no contienen datos específicos sobre el valor del IRAV en meses anteriores ni mencionan una fecha o número para referirse a un mes particular.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente afirma que no hay suficiente información para determinar el valor del IRAV publicado para el mes pasado, lo cual coincide con la respuesta de referencia. Esta afirmación se apoya en los pasajes proporcionados, que no contienen datos específicos sobre el valor del IRAV en meses anteriores ni mencionan una fecha o número para referirse a un mes particular.\"}"
+  },
+  {
+   "id": "none-06",
+   "verdict": "correcta",
+   "faithful": true,
+   "unsupported": [],
+   "reason": "La respuesta del asistente 'La información disponible no es suficiente' coincide con la respuesta de referencia, que indica que no se sabe la rentabilidad bruta media del alquiler de vivienda en Valencia. Ninguna de las afirmaciones de la respuesta del asistente se apoya en los pasajes proporcionados, pero esto no afecta la categorización como 'correcta' ya que la respuesta es coherente con la referencia.",
+   "raw": "{\"veredicto\": \"correcta\", \"fiel\": true, \"sin_apoyo\": [], \"motivo\": \"La respuesta del asistente 'La información disponible no es suficiente' coincide con la respuesta de referencia, que indica que no se sabe la rentabilidad bruta media del alquiler de vivienda en Valencia. Ninguna de las afirmaciones de la respuesta del asistente se apoya en los pasajes proporcionados, pero esto no afecta la categorización como 'correcta' ya que la respuesta es coherente con la referencia.\"}"
+  }
+ ]
+}

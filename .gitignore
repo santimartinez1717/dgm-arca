@@ -20,6 +20,7 @@ reports/fase2/sft_tools/
 rag/corpus/*
 !rag/corpus/.gitkeep
 rag/index/
+rag/weights/
 outputs/
 runs/
 wandb/
