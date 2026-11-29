@@ -3481,3 +3481,56 @@ había: tres pasadas quedaron a medias y se cuentan con su N.
 - El 12/24 del multiagente con el 1,7B fue optimista: la 2.ª pasada va 2/11. Hay que tratarlo como
   «entre el 26 y el 56 %», no como 50 %.
 - Thinking y multiagente con el 27B: iguales al 27B solo dentro del ruido.
+
+---
+
+### 2026-11-29 · Proyecto final · VRAM de los cerebros locales, coste por tarea resuelta y frontera de Pareto (#53)
+
+**Qué queríamos saber.** Cuánta memoria de GPU ocupa de verdad el agente con cada cerebro de
+1,7B (las filas de `agent.evaluate` no la guardan, y `nvidia-smi` enseña la H200 entera) y si el
+coste cambia la lectura de «escalar gana a entrenar».
+
+**Qué hicimos.** `scripts/final/medir_vram.sh`: para cada cerebro, un proceso nuevo con
+`agent.evaluate --limit 2` (las dos primeras tareas son `screening-01` y `screening-02`, las de
+contexto más largo) y `torch.cuda.max_memory_reserved()` al final. Embeddings del RAG en CPU,
+como se sirve la API (`ARCA_RAG_EMBEDDING_DEVICE=cpu` en `.env`). Antes hubo que reconstruir el
+índice denso: el corpus de `main` (3.126 fragmentos) no estaba en la caché. En CPU iba a tardar
+casi una hora; en la GPU, 135 s (`logs/final_indice_gpu.log`). Después, `tablas_final.py` con la
+columna de VRAM y el gráfico con el coste en el eje x. Unos 5 minutos de GPU en total.
+
+**Qué pasó.** Pico por proceso (`reports/final/vram.json`):
+
+| Cerebro | Reservada | Asignada | Éxito en las 2 tareas |
+|---|---|---|---|
+| Qwen3-1.7B base | 5,96 GB | 5,51 GB | 1/2 |
+| Qwen3-1.7B thinking | 5,95 GB | 5,50 GB | 1/2 |
+| 1,7B GRPO 2 (fase 1) | 6,72 GB | 6,09 GB | 1/2 |
+| 1,7B SFT con trazas (#18) | 6,12 GB | 5,60 GB | 0/2 |
+
+Coste por tarea **resuelta** (c€/tarea ÷ tasa de éxito, de `reports/final/resultados.md`):
+
+| Sistema | c€/tarea | Éxito | c€ por tarea resuelta |
+|---|---|---|---|
+| 1,7B base | 0,26 | 25 % | 1,0 |
+| 1,7B SFT con trazas (#18) | 0,46 | 29 % | 1,6 |
+| Qwen3.8-27B | 2,37 | 88 % | 2,7 |
+| Multi 27B (síntesis con 6 pasos) | 2,58 | 92 % | 2,8 |
+| Qwen3.8-27B thinking | 5,09 | 92 % | 5,6 |
+
+La frontera de Pareto (sin la 2.ª pasada del 27B, que es el mismo sistema) pasa por 1,7B base,
+1,7B #18, 27B y multi 27B con síntesis de 6 pasos (`reports/final/pareto.png`).
+
+**Qué concluimos.**
+- El agente con el 1,7B usa 6-6,7 GB, un tercio de nuestra MIG de 18 GB (la más pequeña de la
+  H200): el coste de 1/7 de GPU que usamos ya es el mínimo. El 27B necesita la MIG de 71 GB del
+  servicio. No la medimos nosotros: es la que reserva el servicio del curso.
+- El GRPO 2 ocupa 0,6-0,8 GB más que los demás. No es el LoRA (r16 en todos): sus respuestas sin
+  tools son más largas.
+- Por tarea resuelta, el 27B cuesta solo 1,7 veces lo que el 1,7B #18, no 5. Además, la cifra del
+  27B es una cota superior, porque el servicio lo comparte con otros equipos. El 1,7B base es el
+  más barato por acierto, pero deja sin resolver tres de cada cuatro tareas.
+- Las diferencias dentro de la frontera (27B frente a multi, 21 frente a 22) están dentro del
+  ruido medido en las repeticiones. Lo único firme es el salto del 1,7B al 27B.
+- Regenerar `resultados.md` fuera de la sesión de Santi borra cuatro filas de «Repeticiones»,
+  porque salen de `.partial.jsonl` que no están en git. Por eso aquí solo se sustituyó la tabla
+  de cerebros.
