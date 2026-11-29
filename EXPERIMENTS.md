@@ -2264,3 +2264,122 @@ usuario no la había dado. Queríamos que la herramienta no obligue a inventarla
 - **Para la fase 4:** el prompt ReAct de la plantilla del curso explica el formato como el
   prompt de clase, y con él el modelo base ya pierde. Conviene medir el agente también con
   la plantilla nativa.
+
+---
+
+### 2026-11-23 · Fase 2 · SFT para tool use: el GRPO 2 aprende a llamar, y cuándo hacerlo
+
+**Qué queríamos saber.**
+- En los 120 problemas del test, el modelo base con herramientas (51) y el GRPO 2 sin ellas
+  (54) aciertan problemas distintos: uno de los dos acierta 77.
+- Pero el GRPO 2 ha perdido el formato de llamada (v9: 27/40), y explicárselo en el prompt
+  no lo arregla (v14).
+- Es el reto "SFT para tool use" del enunciado: ¿se puede enseñar al GRPO 2 a llamar a las
+  herramientas donde ayudan y a razonar donde razona mejor, sin que olvide la fase 1?
+
+**Qué hicimos.**
+- **Datos** (`scripts/fase2/sft_tools_data.sh`), sobre 600 problemas de **train** de la
+  fase 1, 100 por familia y nunca del test:
+  - las conversaciones completas del modelo base con las herramientas
+    (`phase1_compare --save-messages`), tal como las sirve `/tools`;
+  - las trazas del GRPO 2 sin herramientas (`rlm.evaluate`).
+- **Selección** (`tool_use/build_sft_data.py`). Para cada problema, una sola solución
+  comprobada por el verificador:
+  - la conversación con herramientas si el base acertó;
+  - si no, el razonamiento del GRPO 2 si acertó él, puesto en el mismo prompt con las
+    herramientas a la vista;
+  - si no, nada.
+- **Ejemplos:** cada conversación se parte en un ejemplo por turno del asistente, así que la
+  pérdida nunca cae sobre un resultado de herramienta. Salen 656 ejemplos de 355 problemas.
+
+| Familia (de 99) | Con herramientas | Razonamiento GRPO 2 | Ninguno |
+|---|---|---|---|
+| acquisition_cost | 79 | 18 | 2 |
+| cash_on_cash | 23 | 8 | 68 |
+| irpf_rental | 40 | 1 | 58 |
+| legal_rent | 11 | 50 | 38 |
+| max_price | 6 | 43 | 50 |
+| net_yield | 35 | 41 | 23 |
+
+- **Entrenamiento** (`tool_use/train_sft_tools.py`). Seguimos entrenando el propio
+  `grpo2_lora` (LoRA r16), no uno nuevo, para que la API siga sirviendo un solo adaptador
+  sobre el modelo compartido:
+  - 2 épocas, lr 1e-4, lote efectivo 16 (2 × 8), `max_length` 8.192;
+  - las 10 definiciones ocupan ~4.800 tokens y, con 4.096, TRL descartaba todos los ejemplos;
+  - 82 pasos en 33 min, con 10,7 GB de pico en la MIG de 71 GB;
+  - resultado: `rlm/weights/grpo2_tools_lora`.
+- **Tres evaluaciones en paralelo** (`scripts/fase2/sft_tools_train_eval.sh`), 66 min.
+
+**Qué pasó.**
+
+*1. Los 120 problemas del test con herramientas* (`reports/fase2/phase2_vs_phase1_grpo2_tools.json`).
+Son los mismos de la sección 5 de `docs/fase2/fase2.md`.
+
+| Familia (20) | Base + herramientas | GRPO 2 | Alguno de los dos | **GRPO 2 + SFT, con herramientas** | Usa herramientas |
+|---|---|---|---|---|---|
+| acquisition_cost | 17 | 18 | 19 | **20** | 20 |
+| cash_on_cash | 2 | 3 | 5 | **9** | 8 |
+| irpf_rental | 12 | 1 | 13 | **11** | 13 |
+| legal_rent | 4 | 10 | 12 | 6 | 0 |
+| max_price | 6 | 8 | 11 | 7 | 0 |
+| net_yield | 10 | 14 | 17 | **18** | 3 |
+| **Total** | 51 | 54 | 77 | **71** | 44 |
+
+- **Gana a sus dos "padres".** Frente al GRPO 2, acierta 26 problemas que él falla y falla 9
+  que él acierta (McNemar exacto, p = 0,006). Frente al base con herramientas, 30 contra 10
+  (p = 0,002). Se queda a 6 del techo de 77.
+- **Ha aprendido cuándo llamar.** Usa herramientas en todos los de coste de compra y en 13
+  de 20 de IRPF, que es donde la regla vive en el código. En la renta legal y el precio
+  máximo no llama nunca: razona, como en sus datos.
+- **Supera al techo en cash_on_cash** (9 frente a 5): combina el razonamiento con la cuota
+  de `rental_returns`.
+- **Pierde en la renta legal y el precio máximo** frente al GRPO 2 solo (6 y 7 frente a 10 y
+  8).
+
+*2. El banco de herramientas* (40 casos, plantilla nativa;
+`reports/fase2/phase2_bench_grpo2_tools_v15.json`).
+
+| Modelo | Selección | Argumentos | Secuencia (10) | Llamadas falsas (8) |
+|---|---|---|---|---|
+| Base (v13, el que sirve `/tools`) | 40 | 33 | 5 | 0 |
+| GRPO 2 (v9) | 27 | 21 | 4 | 0 |
+| GRPO 2 + SFT (v15) | 31 | 28 | 3 | 1 |
+
+- **Recupera el formato a medias.** De sus 9 fallos de selección:
+  - en 6 razona en vez de llamar (`yield-02`, `irpf-01`, `chain-02`…): son preguntas de
+    usuario, no problemas de la fase 1, y el SFT solo vio problemas;
+  - en 2 elige otra herramienta;
+  - en 1 la llamada sale mal formada.
+- **Hace una llamada falsa** (`none-04`): llama a `get_portfolio` y `save_to_portfolio` en
+  una pregunta que no las necesita.
+
+*3. El test de la fase 1 sin herramientas* (300 problemas, 2.048 tokens;
+`reports/fase1/eval_grpo2_tools_2048.json`).
+
+| | pass@1 | Formato válido | Truncadas |
+|---|---|---|---|
+| GRPO 2 | 47,3 % | 94 % | 6 % |
+| GRPO 2 + SFT | 50,3 % | **63 %** | 14 % |
+
+- **El razonamiento no se pierde.** 41 problemas mejoran y 32 empeoran: no es una diferencia
+  significativa (p = 0,35). El precio máximo sube de 22 a 35 de 50.
+- **El formato sí se pierde.** Las trazas del SFT llevan el razonamiento como texto visible,
+  sin `<think>`, porque el bucle de herramientas genera con el pensamiento de Qwen3 apagado.
+  Con el prompt de la fase 1, el modelo deja a menudo de cerrar con `<think>…</think><answer>`.
+
+**Qué concluimos.**
+- **Para resolver problemas del dominio con herramientas, `grpo2_tools_lora` es el mejor
+  modelo que tenemos:** 71 de 120, frente a 54 del mejor de la fase 1 y 51 del base con
+  herramientas. Ha aprendido a llamar donde la regla está en el código y a razonar donde no.
+  Es la respuesta de la fase 2 a "¿sirve haber entrenado el modelo?".
+- **No sustituye a nadie en la API:**
+  - `/tools` sigue con el modelo base, que gana en el banco de preguntas de usuario (40 frente
+    a 31) y no hace llamadas falsas;
+  - `/reasoning` sigue con `grpo2_lora`, porque la rúbrica pide pensamiento y respuesta
+    separados, y el SFT baja el formato válido del 94 % al 63 %.
+- **Para la fase 4 es el candidato natural al cerebro `rlm`:** el agente resuelve tareas del
+  dominio, no preguntas de usuario. Se prueba con `ARCA_AGENT_RLM_ADAPTER=rlm/weights/grpo2_tools_lora`.
+- **Siguientes pasos, si hay tiempo:**
+  - añadir al SFT preguntas tipo banco, con sus llamadas correctas, para no perder selección
+    ni hacer llamadas falsas;
+  - conservar las etiquetas `<think>`, para no romper el formato de la fase 1.
