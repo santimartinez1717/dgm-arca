@@ -78,7 +78,7 @@ flowchart LR
 
     subgraph TOOLS["Herramientas"]
         T1["analyze_property · screen_properties<br/>motor rlm/realestate_rules.py"]
-        T2["find_levers · what_if<br/>playbook agent/playbook/levers.yaml"]
+        T2["find_levers · what_if<br/>catálogo agent/playbook/levers.yaml"]
         T3["get_rent_reference · lookup_property<br/>get_market_rates · cartera<br/>(fase 2, tool_use/)"]
         T4["search_knowledge_base<br/>RAG semántico, ley vigente en la fecha<br/>(fase 3, rag/)"]
     end
@@ -95,8 +95,8 @@ flowchart LR
 |---|---|---|---|
 | Razonamiento | [`rlm/`](rlm/) | Motor de reglas (`rlm/realestate_rules.py`, la única fuente de verdad), destilación de Qwen3-4B, SFT y GRPO | pass@1: base 10,3 % → SFT 37,7 % → **GRPO 2 47,3 %** |
 | Herramientas | [`tool_use/`](tool_use/) | El motor como tools, SERPAVI, zonas tensionadas, Euríbor, Catastro, cartera | 1,7B base: **1 → 20 de 60** con las tools del dominio |
-| Conocimiento | [`rag/`](rag/) | 58 normas del BOE y la AEAT, troceado semántico, BM25 + denso, versiones fechadas | acierto@5 56 %; ley en la fecha: 0 % → 60 % |
-| Agente | [`agent/`](agent/) | Bucle ReAct, expediente, playbook de palancas, auditor, banco de 24 tareas, evaluación | ver abajo |
+| Conocimiento | [`rag/`](rag/) | 58 normas del BOE y la AEAT, troceado semántico, BM25 + denso, versiones fechadas | Hit@5 56 %; ley en la fecha: 0 % → 60 % |
+| Agente | [`agent/`](agent/) | Bucle ReAct, expediente, catálogo de palancas, auditor, banco de 24 tareas, evaluación | ver abajo |
 
 ## Resultados del agente
 
