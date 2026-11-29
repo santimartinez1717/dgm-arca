@@ -171,6 +171,9 @@ motor · el RAG descubre palancas, 56 % de acierto.
 > Y una cosa que conviene decir claro: el auditor **no está para subir el éxito**. Está para que
 > ninguna cifra entregada salga del modelo. Sin auditor, los modelos pequeños entregan cifras
 > que ninguna herramienta calculó.
+> Y ojo: que el auditor apruebe no significa que la respuesta sea correcta. Del 1,7B pasan el
+> check solo el 40 % de las aprobadas; del 27B, el 94 %. Por eso una cascada (el pequeño primero
+> y el grande si el auditor rechaza) se queda en el 50 %: el auditor no sirve para enrutar.
 
 ### 14 · Agente único frente a multiagente (1:10)
 **Se ve:** las filas «único» y «multi» de la tabla, con tokens y segundos.
