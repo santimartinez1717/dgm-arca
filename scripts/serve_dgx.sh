@@ -21,6 +21,10 @@ if pgrep -af "python -m (rlm|tool_use|rag|agent)" >/dev/null; then
 fi
 
 export ARCA_RLM_ADAPTER="${ARCA_RLM_ADAPTER:-rlm/weights/grpo2_lora}"
+# brain=rlm of /agent: the GRPO 2 + SFT on agent traces (#18). Without it, the GRPO 2.
+if [ -z "${ARCA_AGENT_RLM_ADAPTER:-}" ] && [ -f rlm/weights/agent_sft_lora/adapter_model.safetensors ]; then
+    export ARCA_AGENT_RLM_ADAPTER=rlm/weights/agent_sft_lora
+fi
 PORT="${REQUESTED_PORT:-${ARCA_API_PORT:-8000}}"
 export ARCA_API_PORT="$PORT"
 
@@ -37,6 +41,12 @@ if [ ! -f "$ARCA_RLM_ADAPTER/adapter_config.json" ] || [ ! -f "$ARCA_RLM_ADAPTER
     echo "FALTA el adaptador GRPO 2 en $ARCA_RLM_ADAPTER: hacen falta adapter_config.json y"
     echo "adapter_model.safetensors (te los pasa Santiago, docs/servir_api.md)."
     echo "Sin él, /reasoning no arranca y /agent con brain=rlm responde con el modelo base."
+fi
+if [ -z "${ARCA_AGENT_RLM_ADAPTER:-}" ]; then
+    echo "Aviso: no está rlm/weights/agent_sft_lora (te lo pasa Bernardo, docs/servir_api.md):"
+    echo "/agent con brain=rlm usará el GRPO 2, que dentro del bucle rompe el formato (1/24)."
+elif [ ! -f "$ARCA_AGENT_RLM_ADAPTER/adapter_model.safetensors" ]; then
+    echo "FALTA el adaptador del agente en $ARCA_AGENT_RLM_ADAPTER: /agent con brain=rlm responderá base."
 fi
 if [ -z "$(ls rag/corpus/boe 2>/dev/null)" ]; then
     echo "FALTA el corpus: uv run python -m rag.download_corpus (y la primera carga indexa, ~5 min)."

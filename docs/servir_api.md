@@ -150,6 +150,10 @@ pasa Santiago: `adapter_config.json`, `adapter_model.safetensors`, `chat_templat
 dir rlm\weights\grpo2_lora
 ```
 
+Para el cerebro `rlm` de `/agent`, lo mismo con `rlm\weights\agent_sft_lora` (el GRPO 2 con SFT
+sobre trazas del agente, #18), que pasa Bernardo. Sin esa carpeta, `/agent` con `brain=rlm`
+responde con el modelo base y lo dice en `model`; el resto de la API no cambia.
+
 ### Paso 4 bis. El corpus y el índice de la fase 3
 
 `/rag` necesita el corpus (`rag/corpus/`) y los vectores ya calculados (`rag/index/`), que no
@@ -172,7 +176,8 @@ recalcula al arrancar.
 copy .env.example .env
 ```
 
-No hay que tocar nada: ya trae `ARCA_RLM_ADAPTER=rlm/weights/grpo2_lora` y
+No hay que tocar nada: ya trae `ARCA_RLM_ADAPTER=rlm/weights/grpo2_lora`,
+`ARCA_AGENT_RLM_ADAPTER=rlm/weights/agent_sft_lora` y
 `ARCA_RLM_VERIFIER=euro`. **No** hace falta `HF_TOKEN`: el modelo base es público.
 
 ### Paso 6. Construir y arrancar

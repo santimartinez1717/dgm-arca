@@ -41,6 +41,16 @@ ADAPTERS = {
         ],
         "base": "mlx",
     },
+    "umbral-qwen3-1.7b-agent-sft-lora": {
+        "path": "rlm/weights/agent_sft_lora",
+        "title": "GRPO 2 + SFT con trazas del agente (cerebro rlm de la fase 4)",
+        "how": "Continúa el LoRA del GRPO 2 con 343 ejemplos de 122 trazas del agente ReAct que "
+        "pasaron el check y el auditor (300 tareas sintéticas, sin solapamiento con el banco): "
+        "2 épocas, lr 1e-4, lote 1 × grad-accum 8.",
+        "score": "7/24 (el GRPO 2, 1/24; el modelo base, 6/24)",
+        "metric": "Éxito en el banco de 24 tareas del agente (configuración full)",
+        "format": "llamadas a herramientas del bucle ReAct (`<tool_call>…</tool_call>`)",
+    },
     "umbral-qwen3-1.7b-sft3-lora": {
         "path": "rlm/weights/sft3_lora",
         "title": "SFT 3 (punto de partida del GRPO 2)",
@@ -56,6 +66,7 @@ ADAPTERS = {
         "score": "38,3 %",
     },
 }
+PASS_AT_1 = "pass@1 en el test propio (300 problemas, 6 familias, 2048 tokens nuevos)"
 FILES = [
     "adapter_config.json",
     "adapter_model.safetensors",
@@ -84,10 +95,10 @@ alquiler, flujo de caja sobre capital propio y precio máximo).
 
 **Entrenamiento.** {info["how"]}
 
-**Resultado.** pass@1 en el test propio (300 problemas, 6 familias, 2048 tokens nuevos):
-**{info["score"]}**. Detalle en el EXPERIMENTS.md del repositorio del equipo.
+**Resultado.** {info.get("metric", PASS_AT_1)}: **{info["score"]}**. Detalle en el
+EXPERIMENTS.md del repositorio del equipo.
 
-Formato de respuesta: `<think>…</think><answer>…</answer>`.
+Formato de respuesta: {info.get("format", "`<think>…</think><answer>…</answer>`")}.
 """
 
 
