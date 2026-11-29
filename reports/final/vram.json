@@ -1,0 +1,66 @@
+{
+  "base": {
+    "peak_reserved_gb": 5.96,
+    "peak_allocated_gb": 5.51,
+    "elapsed_s": 67.8,
+    "evaluate_args": [
+      "--brains",
+      "base",
+      "--limit",
+      "2",
+      "--out",
+      "reports/final/vram/base.json",
+      "--traces-dir",
+      "/tmp/umbral_vram_traces/base"
+    ],
+    "adapter": ""
+  },
+  "thinking": {
+    "peak_reserved_gb": 5.95,
+    "peak_allocated_gb": 5.5,
+    "elapsed_s": 184.5,
+    "evaluate_args": [
+      "--brains",
+      "thinking",
+      "--limit",
+      "2",
+      "--out",
+      "reports/final/vram/thinking.json",
+      "--traces-dir",
+      "/tmp/umbral_vram_traces/thinking"
+    ],
+    "adapter": ""
+  },
+  "rlm_grpo2": {
+    "peak_reserved_gb": 6.72,
+    "peak_allocated_gb": 6.09,
+    "elapsed_s": 62.8,
+    "evaluate_args": [
+      "--brains",
+      "rlm",
+      "--limit",
+      "2",
+      "--out",
+      "reports/final/vram/rlm_grpo2.json",
+      "--traces-dir",
+      "/tmp/umbral_vram_traces/rlm_grpo2"
+    ],
+    "adapter": "rlm/weights/grpo2_lora"
+  },
+  "rlm_agent_sft": {
+    "peak_reserved_gb": 6.12,
+    "peak_allocated_gb": 5.6,
+    "elapsed_s": 61.1,
+    "evaluate_args": [
+      "--brains",
+      "rlm",
+      "--limit",
+      "2",
+      "--out",
+      "reports/final/vram/rlm_agent_sft.json",
+      "--traces-dir",
+      "/tmp/umbral_vram_traces/rlm_agent_sft"
+    ],
+    "adapter": "rlm/weights/agent_sft_lora"
+  }
+}

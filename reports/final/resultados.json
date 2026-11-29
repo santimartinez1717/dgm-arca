@@ -22,6 +22,8 @@
   "mean_code_errors": null,
   "mean_seconds": 18.982083333333332,
   "cost_eur": 0.0026364004629629624,
+  "vram_local_gb": 5.96,
+  "vram_service_gb": null,
   "ids": {
    "screening-01": false,
    "screening-02": true,
@@ -112,6 +114,8 @@
   "mean_code_errors": null,
   "mean_seconds": 19.887083333333333,
   "cost_eur": 0.0027620949074074076,
+  "vram_local_gb": 5.96,
+  "vram_service_gb": null,
   "ids": {
    "screening-01": false,
    "screening-02": true,
@@ -202,6 +206,8 @@
   "mean_code_errors": null,
   "mean_seconds": 48.63625,
   "cost_eur": 0.006755034722222222,
+  "vram_local_gb": 5.96,
+  "vram_service_gb": null,
   "ids": {
    "screening-01": false,
    "screening-02": true,
@@ -292,6 +298,8 @@
   "mean_code_errors": null,
   "mean_seconds": 52.12625,
   "cost_eur": 0.007239756944444444,
+  "vram_local_gb": 5.96,
+  "vram_service_gb": null,
   "ids": {
    "screening-01": false,
    "screening-02": true,
@@ -382,6 +390,8 @@
   "mean_code_errors": null,
   "mean_seconds": 54.32916666666667,
   "cost_eur": 0.0075457175925925934,
+  "vram_local_gb": 5.95,
+  "vram_service_gb": null,
   "ids": {
    "screening-01": false,
    "screening-02": true,
@@ -472,6 +482,8 @@
   "mean_code_errors": null,
   "mean_seconds": 143.9075,
   "cost_eur": 0.019987152777777777,
+  "vram_local_gb": 5.95,
+  "vram_service_gb": null,
   "ids": {
    "screening-01": false,
    "screening-02": true,
@@ -562,6 +574,8 @@
   "mean_code_errors": null,
   "mean_seconds": 156.86958333333334,
   "cost_eur": 0.02178744212962963,
+  "vram_local_gb": 5.95,
+  "vram_service_gb": null,
   "ids": {
    "screening-01": false,
    "screening-02": true,
@@ -652,6 +666,8 @@
   "mean_code_errors": null,
   "mean_seconds": 149.75750000000002,
   "cost_eur": 0.020799652777777778,
+  "vram_local_gb": 5.95,
+  "vram_service_gb": null,
   "ids": {
    "screening-01": false,
    "screening-02": false,
@@ -742,6 +758,8 @@
   "mean_code_errors": null,
   "mean_seconds": 25.912916666666664,
   "cost_eur": 0.0035990162037037032,
+  "vram_local_gb": 6.72,
+  "vram_service_gb": null,
   "ids": {
    "screening-01": false,
    "screening-02": true,
@@ -832,6 +850,8 @@
   "mean_code_errors": null,
   "mean_seconds": 28.700833333333335,
   "cost_eur": 0.003986226851851852,
+  "vram_local_gb": 6.72,
+  "vram_service_gb": null,
   "ids": {
    "screening-01": false,
    "screening-02": true,
@@ -922,6 +942,8 @@
   "mean_code_errors": null,
   "mean_seconds": 65.53750000000001,
   "cost_eur": 0.009102430555555556,
+  "vram_local_gb": 6.72,
+  "vram_service_gb": null,
   "ids": {
    "screening-01": false,
    "screening-02": true,
@@ -1012,6 +1034,8 @@
   "mean_code_errors": null,
   "mean_seconds": 59.032916666666665,
   "cost_eur": 0.008199016203703703,
+  "vram_local_gb": 6.72,
+  "vram_service_gb": null,
   "ids": {
    "screening-01": false,
    "screening-02": true,
@@ -1102,6 +1126,8 @@
   "mean_code_errors": null,
   "mean_seconds": 49.26458333333333,
   "cost_eur": 0.006842303240740739,
+  "vram_local_gb": null,
+  "vram_service_gb": null,
   "ids": {
    "screening-01": false,
    "screening-02": false,
@@ -1192,6 +1218,8 @@
   "mean_code_errors": null,
   "mean_seconds": 33.472500000000004,
   "cost_eur": 0.004648958333333334,
+  "vram_local_gb": null,
+  "vram_service_gb": null,
   "ids": {
    "screening-01": false,
    "screening-02": false,
@@ -1282,6 +1310,8 @@
   "mean_code_errors": null,
   "mean_seconds": 35.97166666666667,
   "cost_eur": 0.004996064814814815,
+  "vram_local_gb": null,
+  "vram_service_gb": null,
   "ids": {
    "screening-01": false,
    "screening-02": false,
@@ -1372,6 +1402,8 @@
   "mean_code_errors": null,
   "mean_seconds": 62.212500000000006,
   "cost_eur": 0.008640625,
+  "vram_local_gb": null,
+  "vram_service_gb": null,
   "ids": {
    "screening-01": false,
    "screening-02": true,
@@ -1462,6 +1494,8 @@
   "mean_code_errors": null,
   "mean_seconds": 33.45916666666667,
   "cost_eur": 0.004647106481481481,
+  "vram_local_gb": 6.12,
+  "vram_service_gb": null,
   "ids": {
    "screening-01": true,
    "screening-02": false,
@@ -1552,6 +1586,8 @@
   "mean_code_errors": null,
   "mean_seconds": 48.74125,
   "cost_eur": 0.023693663194444443,
+  "vram_local_gb": null,
+  "vram_service_gb": 71,
   "ids": {
    "screening-01": true,
    "screening-02": true,
@@ -1642,6 +1678,8 @@
   "mean_code_errors": null,
   "mean_seconds": 32.714999999999996,
   "cost_eur": 0.015903124999999997,
+  "vram_local_gb": null,
+  "vram_service_gb": 71,
   "ids": {
    "screening-01": true,
    "screening-02": true,
@@ -1732,6 +1770,8 @@
   "mean_code_errors": null,
   "mean_seconds": 52.11041666666667,
   "cost_eur": 0.0253314525462963,
+  "vram_local_gb": null,
+  "vram_service_gb": 71,
   "ids": {
    "screening-01": true,
    "screening-02": true,
@@ -1822,6 +1862,8 @@
   "mean_code_errors": null,
   "mean_seconds": 48.25125,
   "cost_eur": 0.02345546875,
+  "vram_local_gb": null,
+  "vram_service_gb": 71,
   "ids": {
    "screening-01": false,
    "screening-02": true,
@@ -1912,6 +1954,8 @@
   "mean_code_errors": null,
   "mean_seconds": 104.68041666666666,
   "cost_eur": 0.0508863136574074,
+  "vram_local_gb": null,
+  "vram_service_gb": 71,
   "ids": {
    "screening-01": true,
    "screening-02": true,
@@ -2002,6 +2046,8 @@
   "mean_code_errors": 4.792,
   "mean_seconds": 195.6470833333333,
   "cost_eur": 0.02717320601851851,
+  "vram_local_gb": null,
+  "vram_service_gb": null,
   "ids": {
    "screening-01": false,
    "screening-02": false,
@@ -2092,6 +2138,8 @@
   "mean_code_errors": 3.708,
   "mean_seconds": 235.0725,
   "cost_eur": 0.03264895833333333,
+  "vram_local_gb": null,
+  "vram_service_gb": null,
   "ids": {
    "screening-01": false,
    "screening-02": false,
@@ -2182,6 +2230,8 @@
   "mean_code_errors": null,
   "mean_seconds": 40.37,
   "cost_eur": 0.019624305555555555,
+  "vram_local_gb": null,
+  "vram_service_gb": 71,
   "ids": {
    "screening-01": true,
    "screening-02": true,
@@ -2272,6 +2322,8 @@
   "mean_code_errors": null,
   "mean_seconds": 83.6725,
   "cost_eur": 0.04067413194444444,
+  "vram_local_gb": null,
+  "vram_service_gb": 71,
   "ids": {
    "screening-01": true,
    "screening-02": true,
@@ -2362,6 +2414,8 @@
   "mean_code_errors": null,
   "mean_seconds": 53.11875,
   "cost_eur": 0.025821614583333333,
+  "vram_local_gb": null,
+  "vram_service_gb": 71,
   "ids": {
    "screening-01": true,
    "screening-02": true,
@@ -2452,6 +2506,8 @@
   "mean_code_errors": null,
   "mean_seconds": 83.36916666666666,
   "cost_eur": 0.052105729166666656,
+  "vram_local_gb": 6.12,
+  "vram_service_gb": 71,
   "ids": {
    "screening-01": true,
    "screening-02": true,
@@ -2542,6 +2598,8 @@
   "mean_code_errors": null,
   "mean_seconds": 86.94708333333334,
   "cost_eur": 0.05434192708333333,
+  "vram_local_gb": 6.12,
+  "vram_service_gb": 71,
   "ids": {
    "screening-01": true,
    "screening-02": true,
