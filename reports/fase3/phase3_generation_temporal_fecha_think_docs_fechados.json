@@ -4,7 +4,7 @@
   "chunking": "semantic",
   "chunk_size": 800,
   "chunk_overlap": 100,
-  "semantic_threshold": 0.8215,
+  "semantic_threshold": 0.8218,
   "max_chunk_chars": 1500,
   "weight_bm25": 0.2,
   "embedding_model": "Qwen/Qwen3-Embedding-0.6B",
@@ -13,6 +13,7 @@
   "generator_adapter": null,
   "temporal": true,
   "date_static_docs": true,
+  "glossary": false,
   "rerank": false,
   "rerank_pool": 20,
   "reranker_device": null,
@@ -36,7 +37,7 @@
   "abstains_when_not_retrieved": 0.059,
   "abstains_unanswerable": null
  },
- "elapsed_s": 151.9,
+ "elapsed_s": 185.1,
  "items": [
   {
    "id": "t-plazo-2017",
@@ -483,9 +484,9 @@
    "unanswerable": false,
    "question": "Voy a alquilar mi piso a través de una agencia. ¿Puedo cobrarle los honorarios al inquilino?",
    "reference": "No: no pueden repercutirse al arrendatario ni directa ni indirectamente.",
-   "answer": "La información disponible no es suficiente. El pasaje [c1e9ef0fb3-0120] menciona que los intermediarios de crédito inmobiliario deben informar al prestatario sobre la deducción de remuneración de la comisión, pero no se especifica si este informe se dirige al inquilino o al prestamista. No hay datos sobre la posibilidad de cobrarle al inquilino los honorarios de la agencia.",
+   "answer": "La información disponible no es suficiente. El pasaje [c1e9ef0fb3-0119] menciona que los intermediarios de crédito inmobiliario deben informar al prestatario sobre las comisiones, pero no especifica si el inquilino puede ser cobrado por estos honorarios. La pregunta se refiere a un contexto de alquiler, no a un préstamo, y los pasajes no abordan claramente el derecho de cobrar honorarios al inquilino.",
    "citations": [
-    "c1e9ef0fb3-0120"
+    "c1e9ef0fb3-0119"
    ],
    "invented_ids": [],
    "relevant_retrieved": false,
@@ -504,19 +505,19 @@
      0.7231
     ],
     [
-     "c1e9ef0fb3-0120",
+     "c1e9ef0fb3-0119",
      "boe/ley-credito-inmobiliario.md",
      0.7192
     ],
     [
-     "c1e9ef0fb3-0119",
+     "c1e9ef0fb3-0118",
      "boe/ley-credito-inmobiliario.md",
      0.7065
     ],
     [
-     "c1e9ef0fb3-0053",
-     "boe/ley-credito-inmobiliario.md",
-     0.6834
+     "d0a26f8298-0125",
+     "boe/lau.md",
+     0.6062
     ]
    ],
    "law_date": null,
@@ -731,12 +732,12 @@
     [
      "lirpf-dtdecimoquinta-v1-00",
      "boe/lirpf.md#dtdecimoquinta@2015-01-01",
-     0.4466
+     0.4465
     ],
     [
      "baaa967049-0001",
      "aeat/irpf2025-c04-caso-practico.md",
-     0.2974
+     0.2973
     ]
    ],
    "law_date": "2025-07-01",
@@ -771,7 +772,7 @@
     [
      "lirpf-a85-v4-02",
      "boe/lirpf.md#a85@2027-01-01",
-     0.6235
+     0.6233
     ],
     [
      "lirpf-a85-v4-01",
@@ -781,7 +782,7 @@
     [
      "036c16bb6a-0000",
      "aeat/irpf2025-c10-individualizacion-rentas-inmobiliarias.md",
-     0.5175
+     0.5173
     ]
    ],
    "law_date": "2027-07-01",

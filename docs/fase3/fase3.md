@@ -101,8 +101,9 @@ medición del 23/11 con 52 documentos y 51 preguntas, en
 | **Semántico p90 (0,8218)** | 3.126 | 889 | 33,9 % / 0,182 | 57,6 % / 0,403 | 55,9 % / 0,409 (0,1) | 0,396 ± 0,053 |
 | Semántico p95 (0,8452) | 2.580 | 1.078 | 32,2 % / 0,206 | 54,2 % / 0,345 | 54,2 % / 0,355 (0,1) | 0,342 ± 0,050 |
 
-Los umbrales se movieron una milésima con el corpus nuevo. `/rag` sigue usando 0,8215, el p90
-del corpus del 23/11, que da los mismos 3.126 fragmentos.
+Los umbrales se movieron una milésima con el corpus nuevo. `/rag` usa el p90 del corpus ampliado,
+0,8218 (3.126 fragmentos, la fila evaluada). Hasta el 29/11 usaba 0,8215, el p90 del corpus del
+23/11, que con el corpus ampliado da 3.141 fragmentos.
 
 - **El troceado importa más que el retriever.** El recursivo corta artículos por la mitad y
   deja fragmentos de un solo número de apartado («7», «II»). El semántico respeta mejor las
@@ -338,12 +339,12 @@ mano, convertida en una prueba que se puede repetir cada vez que se descarga el 
 
 | Idea | Estado | Resultado |
 |---|---|---|
-| **Glosario de palabras del inversor a palabras de la ley** | Hecho, **activo en `/rag`** | MRR 0,399 → 0,426 (51), 0,396 → 0,516 (8 nuevas), 0,395 → 0,550 (17 con fecha); arregla «piso usado» |
-| Reranker (Qwen3-Reranker-0.6B) | Hecho, opcional en `/rag` | Corpus ampliado: acierto@5 57,6 % → **62,7 %**, MRR 0,399 → **0,443** (23/11: 58,8 % → 66,7 %) |
+| **Glosario de palabras del inversor a palabras de la ley** | Hecho, **activo en `/rag`** | MRR 0,398 → 0,426 (51), 0,396 → 0,516 (8 nuevas), 0,395 → 0,550 (17 con fecha); arregla «piso usado» |
+| Reranker (Qwen3-Reranker-0.6B) | Hecho, opcional en `/rag` | Corpus ampliado: acierto@5 57,6 % → **62,7 %**, MRR 0,398 → **0,443** (23/11: 58,8 % → 66,7 %) |
 | Reescritura de la consulta (HyDE, varias consultas), 23/11 | Hecho, **no compensa** | HyDE: MRR 0,428 → 0,440 (13 mejoran, 11 empeoran); varias consultas: 0,333 |
 | Fidelidad con un modelo juez (Qwen3-4B), 23/11 | Hecho; **no sustituye el juicio humano** | Coincide en 29 de 34 respuestas (correcta / no correcta) |
 | Ajuste del modelo de embeddings, 23/11 | Hecho, **no se adopta** | 1.500 pares al azar: MRR 0,425 → 0,346; 426 equilibrados: 0,425 → 0,425 (denso) |
-| Opción 2: memoria de problemas resueltos para la fase 1 | En espera | Código listo (`rag/case_memory.py`), sin ejecutar |
+| Opción 2: memoria de problemas resueltos para la fase 1 | Hecho, **no sube el pass@1** | 47,3 % con ejemplo y sin él (41 ganan, 41 pierden); en IRPF, la amortización pasa de 41 a 50 de 50 |
 
 **Glosario** ([`rag/glossary.py`](../../rag/glossary.py),
 [`reports/fase3/phase3_glossary.json`](../../reports/fase3/phase3_glossary.json)). Ninguna técnica
@@ -354,7 +355,7 @@ y ulteriores entregas…) que se añaden a la consulta antes de buscar. No cuest
 
 | Acierto@5 / MRR | Sin glosario | Con glosario |
 |---|---|---|
-| 51 preguntas de la fase 3 | 58,8 % / 0,399 | 64,7 % / 0,426 |
+| 51 preguntas de la fase 3 | 58,8 % / 0,398 | 64,7 % / 0,426 |
 | 8 preguntas nuevas (no vistas al escribirlo) | 50,0 % / 0,396 | 50,0 % / 0,516 |
 | 17 preguntas con fecha | 58,8 % / 0,395 | 76,5 % / 0,550 |
 
@@ -376,13 +377,13 @@ y ulteriores entregas…) que se añaden a la consulta antes de buscar. No cuest
   pregunta y pasaje juntos y puntúa la probabilidad de que «el pasaje responde»: es más preciso
   y mucho más caro, así que solo reordena los 20 primeros del híbrido.
 - **Resultado.**
-  - Con el corpus ampliado y 59 preguntas: acierto@5 del 57,6 % al 62,7 % y MRR de 0,399 a 0,443.
+  - Con el corpus ampliado y 59 preguntas: acierto@5 del 57,6 % al 62,7 % y MRR de 0,398 a 0,443.
   - El 23/11, con 51 preguntas: del 58,8 % al 66,7 % y de 0,428 a 0,480. Entraron en los cinco
     primeros lau-11, aeat-04, itp-02, ibi-01, hip-01 y zon-03, y salieron irpf-03 y aeat-01.
 - **Techo.** La respuesta está entre los 20 candidatos en el 76,3 % de las preguntas (el 82,4 %
   el 23/11), y más arriba el reranker no puede llegar.
 - **Instrucción.** El 23/11 la genérica (0,480) ganaba a una de dominio (0,469). Con el corpus
-  ampliado es al revés (0,432 frente a 0,443). Están empatadas: la diferencia es ruido.
+  ampliado es al revés (0,431 frente a 0,443). Están empatadas: la diferencia es ruido.
 - **Coste.** Unos 25 s por pregunta en CPU y alrededor de 1,2 GB más de GPU. Por eso va
   desactivado por defecto (`ARCA_RAG_RERANK=1`).
 
@@ -423,6 +424,21 @@ Sobre las 57 respuestas de cada generador confirma lo de la sección 7:
 | Qwen3-1.7B | 34 | 17 | 60,7 % |
 | Qwen3-1.7B con pensamiento | 34 | 15 | 62,3 % |
 | Modelo de la fase 1 con pensamiento | 32 | 25 | 56,1 % |
+
+**Opción 2: memoria de problemas resueltos** ([`rag/case_memory.py`](../../rag/case_memory.py),
+[`reports/fase3/phase3_case_memory.json`](../../reports/fase3/phase3_case_memory.json)).
+- **Qué es.** El corpus son las 370 soluciones verificadas del profesor. Para cada problema del
+  test se recupera la más parecida, que es de la misma familia en el 100 % de los casos, y se
+  pone delante del modelo de la fase 1 como ejemplo resuelto.
+- **Resultado.** El pass@1 queda igual, 47,3 %. El ejemplo cambia el resultado de 82 problemas,
+  pero 41 ganan y 41 pierden.
+- **Por qué es interesante.** En el IRPF, donde GRPO no aprendió nada, el ejemplo sí corrige el
+  procedimiento: el modelo calcula la amortización en 50 de 50 (antes 41), y las respuestas a
+  menos de un 1 % de la correcta pasan de 4 a 12. Pero redondea por el camino (3.909,20 € frente
+  a 3.912,06 €) y el verificador exige el céntimo.
+- **Conclusión.** El RAG puede darle el conocimiento que le falta, pero un 1,7B no hace las
+  cuentas con precisión. Es el argumento para la fase 4: recuperar el procedimiento y delegar el
+  cálculo en las herramientas de la fase 2.
 
 ## 10. Qué falla y por qué
 
@@ -480,7 +496,7 @@ Comprueba ocho cosas:
 El 23/11 pasó las ocho en la DGX.
 
 Configuración de `/rag` (`RagConfig` en [`rag/generate.py`](../../rag/generate.py), cada campo con
-su variable `ARCA_RAG_*`): troceado semántico con umbral 0,8215, λ = 0,2, Qwen3-Embedding-0.6B,
+su variable `ARCA_RAG_*`): troceado semántico con umbral 0,8218, λ = 0,2, Qwen3-Embedding-0.6B,
 Qwen3-1.7B (la copia compartida de la API) sin pensamiento y 512 tokens, glosario, y fechas leídas de la
 pregunta. Las demás opciones:
 - `ARCA_RAG_THINKING=1` activa el pensamiento.

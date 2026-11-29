@@ -4,7 +4,7 @@
   "chunking": "semantic",
   "chunk_size": 800,
   "chunk_overlap": 100,
-  "semantic_threshold": 0.8215,
+  "semantic_threshold": 0.8218,
   "max_chunk_chars": 1500,
   "weight_bm25": 0.2,
   "embedding_model": "Qwen/Qwen3-Embedding-0.6B",
@@ -13,6 +13,7 @@
   "generator_adapter": null,
   "temporal": true,
   "date_static_docs": false,
+  "glossary": false,
   "rerank": false,
   "rerank_pool": 20,
   "reranker_device": null,
@@ -36,7 +37,7 @@
   "abstains_when_not_retrieved": 0.118,
   "abstains_unanswerable": null
  },
- "elapsed_s": 145.7,
+ "elapsed_s": 193.3,
  "items": [
   {
    "id": "t-plazo-2017",
@@ -120,7 +121,7 @@
     [
      "lau-dtsegunda-v0-12",
      "boe/lau.md#dtsegunda@1995-01-01",
-     0.3784
+     0.3785
     ]
    ],
    "law_date": "2021-07-01",
@@ -195,7 +196,7 @@
     [
      "lau-a10-v3-00",
      "boe/lau.md#a10@2019-01-24",
-     0.8457
+     0.8456
     ],
     [
      "lau-a9-v4-01",
@@ -234,7 +235,7 @@
     [
      "lau-a11-v1-00",
      "boe/lau.md#a11@2013-06-06",
-     0.8864
+     0.8859
     ],
     [
      "lau-dttercera-v1-13",
@@ -283,7 +284,7 @@
     [
      "lau-a11-v1-00",
      "boe/lau.md#a11@2013-06-06",
-     0.7897
+     0.7892
     ],
     [
      "lau-a10-v4-00",
@@ -323,7 +324,7 @@
     [
      "lau-a36-v3-00",
      "boe/lau.md#a36@2013-06-06",
-     0.978
+     0.9778
     ],
     [
      "lau-a36-v3-01",
@@ -338,7 +339,7 @@
     [
      "lirpf-dtdecimoquinta-v1-00",
      "boe/lirpf.md#dtdecimoquinta@2015-01-01",
-     0.1757
+     0.1751
     ],
     [
      "lau-daprimera-v1-00",
@@ -415,7 +416,7 @@
     [
      "lph-aveintiuno-v2-02",
      "boe/lph.md#aveintiuno@2001-01-08",
-     0.8009
+     0.801
     ],
     [
      "lirpf-da-3-v1-01",
@@ -494,7 +495,7 @@
    "unanswerable": false,
    "question": "Voy a alquilar mi piso a través de una agencia. ¿Puedo cobrarle los honorarios al inquilino?",
    "reference": "No: no pueden repercutirse al arrendatario ni directa ni indirectamente.",
-   "answer": "La información disponible no es suficiente.",
+   "answer": "La información disponible no es suficiente. No se menciona en ninguno de los pasajes si el inquilino puede ser cobrado honorarios por la agencia o si hay reglas específicas sobre este aspecto.",
    "citations": [],
    "invented_ids": [],
    "relevant_retrieved": false,
@@ -513,19 +514,19 @@
      0.7231
     ],
     [
-     "c1e9ef0fb3-0120",
+     "c1e9ef0fb3-0119",
      "boe/ley-credito-inmobiliario.md",
      0.7192
     ],
     [
-     "c1e9ef0fb3-0119",
+     "c1e9ef0fb3-0118",
      "boe/ley-credito-inmobiliario.md",
      0.7065
     ],
     [
-     "c1e9ef0fb3-0053",
-     "boe/ley-credito-inmobiliario.md",
-     0.6834
+     "d0a26f8298-0125",
+     "boe/lau.md",
+     0.6062
     ]
    ],
    "law_date": null,
@@ -547,7 +548,7 @@
     [
      "lirpf-a23-v2-02",
      "boe/lirpf.md#a23@2015-01-01",
-     0.8152
+     0.8151
     ],
     [
      "baaa967049-0003",
@@ -562,7 +563,7 @@
     [
      "f7af733eb5-0003",
      "aeat/irpf2025-c04-rendimiento-neto-reducido.md",
-     0.7071
+     0.7066
     ],
     [
      "baaa967049-0009",
@@ -591,7 +592,7 @@
     [
      "baaa967049-0002",
      "aeat/irpf2025-c04-caso-practico.md",
-     0.8386
+     0.8388
     ],
     [
      "782779238c-0003",
@@ -606,7 +607,7 @@
     [
      "lirpf-a23-v4-02",
      "boe/lirpf.md#a23@2024-01-01",
-     0.5413
+     0.5412
     ],
     [
      "baaa967049-0003",
@@ -738,12 +739,12 @@
     [
      "40e1e981c0-0001",
      "aeat/irpf2025-c10-ejemplo-imputacion-rentas-inmobiliarias.md",
-     0.4667
+     0.4668
     ],
     [
      "lirpf-dtdecimoquinta-v1-00",
      "boe/lirpf.md#dtdecimoquinta@2015-01-01",
-     0.448
+     0.4479
     ],
     [
      "dbe8d46e77-0004",
@@ -783,7 +784,7 @@
     [
      "lirpf-a85-v4-02",
      "boe/lirpf.md#a85@2027-01-01",
-     0.6238
+     0.6236
     ],
     [
      "lirpf-a85-v4-01",
@@ -793,7 +794,7 @@
     [
      "036c16bb6a-0000",
      "aeat/irpf2025-c10-individualizacion-rentas-inmobiliarias.md",
-     0.5179
+     0.5177
     ]
    ],
    "law_date": "2027-07-01",

@@ -112,7 +112,7 @@ class RagConfig:
     chunking: str = "semantic"  # semantic | recursive
     chunk_size: int = 800  # recursive only
     chunk_overlap: int = 100  # recursive only
-    semantic_threshold: float = 0.8215  # p90 of consecutive-sentence distances, Qwen3-Emb-0.6B
+    semantic_threshold: float = 0.8218  # p90 of consecutive-sentence distances (58-doc corpus)
     max_chunk_chars: int = 1500
     weight_bm25: float = 0.2  # middle of the MRR plateau (λ 0-0.3) for semantic p90
     embedding_model: str = DEFAULT_EMBEDDING_MODEL

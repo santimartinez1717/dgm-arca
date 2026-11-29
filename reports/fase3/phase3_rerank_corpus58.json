@@ -9,7 +9,7 @@
    "recall@5": 0.559322033898305,
    "hit@10": 0.6779661016949152,
    "recall@10": 0.6779661016949152,
-   "mrr": 0.3989373150390099,
+   "mrr": 0.39752488566047883,
    "n_questions": 59
   },
   "rerank": {
@@ -29,7 +29,7 @@
    "recall@5": 0.6271186440677966,
    "hit@10": 0.7288135593220338,
    "recall@10": 0.7175141242937854,
-   "mrr": 0.4319814366424536,
+   "mrr": 0.4311339790153349,
    "n_questions": 59
   }
  },
@@ -60,7 +60,7 @@
    "rerank_generic": 1
   },
   "lau-06": {
-   "hybrid": 3,
+   "hybrid": 4,
    "rerank": 1,
    "rerank_generic": 3
   },
@@ -162,7 +162,7 @@
   "aeat-03": {
    "hybrid": 1,
    "rerank": 7,
-   "rerank_generic": 4
+   "rerank_generic": 5
   },
   "aeat-04": {
    "hybrid": null,
@@ -331,5 +331,5 @@
   }
  },
  "answer_in_pool": 0.7627118644067796,
- "elapsed_s": 417.1
+ "elapsed_s": 227.2
 }

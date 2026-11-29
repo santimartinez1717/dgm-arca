@@ -2648,9 +2648,9 @@ Reranker sobre los 20 primeros del híbrido λ = 0,2 (el de `/rag`):
 
 | | Acierto@1 | Acierto@5 | Acierto@10 | MRR |
 |---|---|---|---|---|
-| Híbrido | 25,4 % | 57,6 % | 67,8 % | 0,399 |
+| Híbrido | 25,4 % | 57,6 % | 67,8 % | 0,398 |
 | + reranker, instrucción de dominio | 28,8 % | 62,7 % | 72,9 % | 0,443 |
-| + reranker, instrucción genérica | 30,5 % | 62,7 % | 72,9 % | 0,432 |
+| + reranker, instrucción genérica | 30,5 % | 62,7 % | 72,9 % | 0,431 |
 
 La respuesta está entre los 20 candidatos en el 76,3 % de las preguntas (el 82,4 % con el
 corpus anterior).
@@ -2661,7 +2661,7 @@ corpus anterior).
   también se reproducen. No cambia la configuración de `/rag`.
 - **El reranker sigue mejorando**, pero menos: +5 puntos de acierto@5 y +0,03-0,04 de MRR,
   frente a +8 y +0,05. Ahora la instrucción de dominio queda por delante de la genérica, al
-  revés que el 23/11, con 0,011 de diferencia. Las dos están empatadas; la conclusión del 23/11
+  revés que el 23/11, con 0,012 de diferencia. Las dos están empatadas; la conclusión del 23/11
   de que «la genérica gana» era ruido.
 
 ---
@@ -2686,7 +2686,7 @@ cerraron: el modelo no conoce los términos de la ley.
 
 | | Sin glosario | Con glosario |
 |---|---|---|
-| 51 de la fase 3 | 58,8 % / 0,399 | 64,7 % / 0,426 |
+| 51 de la fase 3 | 58,8 % / 0,398 | 64,7 % / 0,426 |
 | 8 nuevas | 50,0 % / 0,396 | 50,0 % / 0,516 |
 | 17 con fecha | 58,8 % / 0,395 | **76,5 % / 0,550** |
 
@@ -2753,3 +2753,81 @@ sobre 2019. ¿Cambia algo fecharlos?
   existían en la fecha. Pero no lo vendemos como mejora.
 - Los fallos que quedan con fecha son del generador leyendo mal la versión correcta (ITP,
   imputación de 2027, honorarios de 2021), no de la recuperación.
+
+---
+
+### 2026-11-29 · Fase 3 · Opción 2: un problema resuelto parecido en el prompt del modelo de la fase 1
+
+**Qué queríamos saber.** Si el RAG puede tapar los huecos que GRPO no cerró (la amortización en
+`irpf_rental`, la cuota en `cash_on_cash`, el IVA en obra nueva). Para eso, en vez de documentos,
+recupera una solución verificada de un problema parecido y la pone delante como ejemplo.
+
+**Qué hicimos.** `rag/case_memory.py`, `rag/eval_case_memory.py`,
+`reports/fase3/phase3_case_memory.json`.
+- **Memoria:** las 370 trazas verificadas del profesor (Qwen3-4B), completas y sin citar la hoja
+  ni la clave. Ninguno de los 300 problemas del test está en ella.
+- **Búsqueda:** Qwen3-Embedding con una instrucción de «problema que pide el mismo cálculo».
+- **Evaluación:** los 300 problemas del test con el modelo de la fase 1 (GRPO 2), 2.048 tokens,
+  greedy y el mismo verificador. Se compara pregunta a pregunta con
+  `reports/fase1/eval_grpo2_17b_2048.json`. 62 min en la MIG de 71 GB, lotes de 8.
+- Antes, una prueba con 24 problemas: 62,5 % frente a 50 %.
+
+**Qué pasó.** El problema recuperado es de la misma familia en el 100 % de los casos.
+
+| Familia | Con ejemplo | Sin ejemplo | Gana / pierde |
+|---|---|---|---|
+| legal_rent | 36 | 30 | 15 / 9 |
+| max_price | 24 | 22 | 9 / 7 |
+| net_yield | 35 | 34 | 9 / 8 |
+| cash_on_cash | 6 | 8 | 5 / 7 |
+| acquisition_cost | 40 | 46 | 2 / 8 |
+| irpf_rental | 1 | 2 | 1 / 2 |
+| **Total (300)** | **142 (47,3 %)** | **142 (47,3 %)** | 41 / 41, McNemar exacto p = 1 |
+
+En `irpf_rental`, el ejemplo sí cambia el procedimiento:
+
+| | Calcula la amortización | A menos del 1 % de la respuesta | Aciertos |
+|---|---|---|---|
+| Sin ejemplo | 41 / 50 | 4 / 50 | 2 |
+| Con ejemplo | **50 / 50** | **12 / 50** | 1 |
+
+Un fallo típico con ejemplo: plantea bien la amortización y la reducción, pero redondea la
+proporción de la construcción a 0,5087 y da 3.909,20 € en vez de 3.912,06 €. 12 de las 300
+respuestas se cortan.
+
+**Qué concluimos.**
+- **Un ejemplo resuelto no sube el pass@1:** cambia el resultado de 82 problemas, pero gana tantos
+  como pierde. La prueba de 24 problemas (+12,5 puntos) era ruido.
+- **Arregla el conocimiento, no la aritmética.** En el IRPF, el paso que faltaba (la
+  amortización) aparece en las 50 respuestas y las que quedan cerca se triplican. Pero el
+  verificador exige precisión al céntimo, y un 1,7B redondea por el camino.
+- **Respuesta a la pregunta «¿regla escrita o ejemplo resuelto?»:** ni una ni otra bastan a este
+  modelo si tiene que hacer las cuentas él. Lo que falta es justo lo que hace la calculadora de
+  la fase 2, y apunta a la fase 4: recuperar el procedimiento y delegar el cálculo.
+- **En `acquisition_cost` empeora** (8 pierden y 2 ganan). En 6 de los 8 fallos nuevos, la
+  diferencia es exactamente el ITP calculado sobre el precio en vez de sobre el valor de
+  referencia, que era mayor. El ejemplo es del mismo subtipo en los 8 (segunda mano u obra
+  nueva), así que no es mezclar ramas. Una explicación plausible, que no hemos comprobado, es
+  que el ejemplo recuperado tenga el precio por encima de la referencia y el modelo copie «ITP
+  sobre el precio». Si es así, habría que recuperar por la rama de la regla, no por el
+  parecido del texto.
+
+---
+
+### 2026-11-29 · Fase 3 · `/rag` usa el umbral evaluado con el corpus ampliado (0,8218)
+
+**Qué pasó.** Al preparar el paquete de la API vimos que `/rag` tenía 3.141 fragmentos, no los
+3.126 evaluados. Seguía con el umbral 0,8215, el p90 del corpus del 23/11, mientras que la
+evaluación con el corpus ampliado usa su propio p90, 0,8218.
+
+**Qué hicimos.** `RagConfig.semantic_threshold` pasa a 0,8218. Repetimos con él el glosario y el
+reranker, que se habían medido con el umbral anterior. Los informes de entonces quedan como
+`reports/fase3/phase3_{glossary,rerank_corpus58}_umbral8215.json`.
+
+**Qué concluimos.** Las cifras apenas cambian (híbrido 0,399 → 0,398; reranker genérico
+0,432 → 0,431; el resto, igual). Las tablas de las entradas anteriores y de `docs/fase3` dan ya las
+del umbral 0,8218. Las 17 preguntas con fecha también se repitieron, porque el cambio sí toca
+los documentos que no son leyes (243 fragmentos frente a 252). Solo cambia la respuesta de
+`t-honorarios-hoy`, que sigue siendo una abstención en las dos variantes: los juicios a mano no
+cambian. Las de antes quedan como `…_umbral8215.json`.
+
