@@ -129,6 +129,9 @@ categorías y McNemar) en [`reports/final/resultados.md`](reports/final/resultad
 
 ![Éxito frente a coste](reports/final/pareto.png)
 
+Ocho trazas reales comentadas (buenas, malas, la tool rota, el 27B y el multiagente) en
+[`docs/final/trazas.md`](docs/final/trazas.md).
+
 ## Levantarlo
 
 ```bash
