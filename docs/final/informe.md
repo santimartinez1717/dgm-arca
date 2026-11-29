@@ -118,6 +118,13 @@ calculó** (restas y sumas hechas por el modelo: «0,41 puntos», «26.500 €»
 además se entrega marcada como no aprobada. Cualquier número aprobado se puede rastrear hasta el
 motor.
 
+**¿Puede el auditor decidir cuándo escalar al 27B? No.** Simulamos una cascada con las pasadas
+ya hechas: el 1,7B #18 responde y, si el auditor no aprueba, la tarea pasa al 27B. Sale 36/72
+(50 %) por 1,2 c€, frente a 60/72 (83 %) por 2,1 c€ del 27B solo: peor y sin ahorrar lo
+suficiente. La causa: **aprobada no es lo mismo que correcta**. Del 1,7B pasan el check el 40 % de
+las respuestas aprobadas; del 27B, el 94 %. El auditor garantiza el origen de las cifras, no que la
+respuesta sea la correcta (`scripts/final/cascada.py`).
+
 **Ablaciones.** Con el 27B: sin playbook 21, sin expediente anclado 18 (dos tareas agotan los
 pasos releyendo datos). Con el 1,7B base, quitar el playbook o el expediente baja de 6 a 4. Todo
 dentro del ruido.

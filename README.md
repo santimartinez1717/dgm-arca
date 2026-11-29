@@ -74,6 +74,8 @@ categorías y McNemar) en [`reports/final/resultados.md`](reports/final/resultad
   problemas sueltos baja al 8 % dentro del bucle.
 - **El auditor no sube el éxito: garantiza la procedencia.** Sin él, 21 de 24 respuestas del 27B
   llevan alguna cifra que ninguna herramienta calculó; con él, 1.
+- **Aprobada no es lo mismo que correcta.** Del 1,7B pasan el check el 40 % de las respuestas
+  aprobadas; del 27B, el 94 %. Una cascada del 1,7B al 27B se queda en el 50 % (27B solo: 83 %).
 - **El multiagente no mejora al 27B solo** (22 frente a 21), y que el 27B planifique no ayuda al 1,7B
   (17/48 en dos pasadas, como el 1,7B solo). Su primer fallo era el presupuesto del sintetizador, no el reparto.
 

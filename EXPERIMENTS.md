@@ -3487,3 +3487,31 @@ IC 21–42 %). 27B thinking: 22 · 18 = 40/48 (83 %). Multi 27B con 6 pasos de s
 43/48 (90 %). **Multi con el ejecutor 1,7B: 12 · 5 = 17/48 (35 %, IC 23–50 %), lo mismo que el 1,7B
 solo.** El 12/24 de la primera pasada era ruido: que el 27B planifique no arregla al 1,7B, que falla
 al ejecutar. El informe, el README y el guion lo dicen así.
+
+---
+
+### 2026-11-29 · Proyecto final · Cascada simulada del 1,7B al 27B
+
+**Qué queríamos saber.** Si se puede ahorrar coste en producción respondiendo con el 1,7B y
+escalando al 27B solo cuando el auditor no aprueba la respuesta.
+
+**Qué hicimos.** `uv run python scripts/final/cascada.py`, sin ejecutar nada nuevo: empareja la
+pasada i del 1,7B con la pasada i del 27B (tres pares, 72 tareas). Coste como en `tablas_final.py`.
+Tabla en `reports/final/cascada.md`.
+
+**Qué pasó.**
+
+| Estrategia | Éxito | c€/tarea |
+|---|---|---|
+| Solo el 1,7B #18 | 22/72 (31 %) | 0,75 |
+| Cascada #18 → 27B (escala 17/72) | 36/72 (50 %) | 1,21 |
+| Solo el 27B | 60/72 (83 %) | 2,06 |
+
+Aprobadas por el auditor que pasan el check: 1,7B base 14/50 (28 %), #18 22/55 (40 %), 27B 60/64 (94 %).
+
+**Qué concluimos.**
+- La cascada queda dominada: peor que el 27B solo, y ahorra poco.
+- La aprobación del auditor es una señal de **procedencia**, no de **corrección**: con el 1,7B,
+  el 60 % de las respuestas aprobadas son erróneas con cifras reales (mal elegidas o mal usadas).
+  Para enrutar haría falta otra señal: un verificador de la lógica, o el check del propio motor.
+- En producción: el 27B directamente. El 1,7B, solo donde haga falta ejecutar en local.
