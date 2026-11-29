@@ -87,7 +87,7 @@
 <header>
   <div class="wrap">
     <span class="pill">Modelos Generativos Profundos · ICAI 2026-27</span>
-    <span class="pill">Agente textual · ReAct · RAG · fine-tuning</span>
+    <span class="pill">Agente textual · ReAct · RAG · ajuste fino</span>
     <h1>Umbral: un analista de inversión en vivienda que no se inventa una cifra</h1>
     <p class="lead">Analiza pisos para alquilar en España con la ley vigente el día de la firma:
       rentabilidad neta real, tope legal de la renta, IRPF y las palancas legales que mejoran la
@@ -129,10 +129,10 @@
     <figcaption>Un bucle ReAct con dos etapas deterministas (ingesta y auditor). El multiagente añade un planificador y un sintetizador con el 27B.</figcaption></figure>
   <div class="grid3">
     <div class="card"><h3>1 · Motor de reglas</h3><p>Única fuente de verdad de la fiscalidad y los topes. Genera problemas verificables y calcula todas las cifras.</p></div>
-    <div class="card"><h3>2 · Modelo entrenado</h3><p>Qwen3-1.7B + LoRA con SFT (profesor Qwen3-4B) y GRPO con la recompensa del motor: de 10 % a 47 % en test.</p></div>
-    <div class="card"><h3>3 · Herramientas</h3><p>El motor como tools, SERPAVI, zonas tensionadas, Euríbor y una cartera. Con tools el 1,7B pasa de 1 a 20 aciertos de 60.</p></div>
-    <div class="card"><h3>4 · RAG legal fechado</h3><p>58 normas del BOE y la AEAT, troceado semántico, BM25 + denso, y la versión vigente en la fecha del contrato.</p></div>
-    <div class="card"><h3>5 · Agente</h3><p>Expediente anclado al contexto, catálogo de palancas con <code>what_if</code>, guardarraíles y auditor de cifras y citas.</p></div>
+    <div class="card"><h3>2 · Modelo entrenado</h3><p>Qwen3-1.7B + LoRA con SFT (profesor Qwen3-4B) y GRPO con la recompensa del motor: de 10 % a 47 % en el conjunto de prueba.</p></div>
+    <div class="card"><h3>3 · Herramientas</h3><p>El motor como herramientas, SERPAVI, zonas tensionadas, Euríbor y una cartera. Con ellas, el 1,7B pasa de 1 a 20 aciertos de 60.</p></div>
+    <div class="card"><h3>4 · RAG legal fechado</h3><p>58 normas del BOE y la AEAT, troceado semántico, búsqueda léxica (BM25) y semántica, y la versión vigente en la fecha del contrato.</p></div>
+    <div class="card"><h3>5 · Agente</h3><p>Expediente anclado al contexto, catálogo de palancas con <code>what_if</code>, límites de pasos, tiempo y tokens, y auditor de cifras y citas.</p></div>
     <div class="card"><h3>6 · Alternativas medidas</h3><p>Cerebros de 1,7B (base, thinking, entrenados) frente al Qwen3.8-27B sin entrenar; agente único, CodeAct y multiagente.</p></div>
   </div>
 </section>
@@ -151,8 +151,8 @@
 <section id="resultados">
   <h2>Resultados</h2>
   <p class="sub">Banco de 24 tareas en 9 categorías (cribado de 15 pisos, palancas, datos
-    inconsistentes, gran tenedor, ley según la fecha, peticiones ilegales, imposibles, tool rota).
-    Las cifras esperadas las calcula el motor y el <i>check</i> es automático.</p>
+    inconsistentes, gran tenedor, ley según la fecha, peticiones ilegales, imposibles, herramienta que falla).
+    Las cifras esperadas las calcula el motor y la comprobación es automática.</p>
   <div class="kpis" id="kpis"></div>
   <figure><img src="pareto.png" alt="Gráfico de éxito frente a coste por tarea para cada cerebro y agente, con la frontera de Pareto">
     <figcaption>Éxito frente a coste por tarea (céntimos de euro, escala logarítmica). Barras: IC de Wilson al 95 %. Línea discontinua: frontera de Pareto.</figcaption></figure>
@@ -167,12 +167,12 @@
   <div class="tablewrap"><table id="ablations"></table></div>
   <h3>Lo que aprendimos</h3>
   <ul class="decisions" id="findings">
-    <li><b>Escalar gana a entrenar.</b> El Qwen3.8-27B sin entrenar resuelve 82 de 96 tareas en cuatro pasadas (85 %, IC 77–91 %); el mejor 1,7B, 22 de 72 en tres (31 %, IC 21–42 %). Los intervalos no se solapan. Cuesta unas 5 veces más por tarea, pero solo 1,7 veces más por tarea resuelta, y ocupa media H200.</li>
+    <li><b>Un modelo grande gana a uno pequeño entrenado.</b> El Qwen3.8-27B sin entrenar resuelve 82 de 96 tareas en cuatro pasadas (85 %, IC 77–91 %); el mejor 1,7B, 22 de 72 en tres (31 %, IC 21–42 %). Los intervalos no se solapan. Cuesta unas 5 veces más por tarea, pero solo 1,7 veces más por tarea resuelta, y ocupa media H200.</li>
     <li><b>El auditor no sube el éxito: garantiza la procedencia.</b> Sin él, el 27B acierta casi lo mismo, pero entrega 21 de 24 respuestas con alguna cifra calculada «de cabeza». Con él, 1: ninguna cifra entregada sale del modelo.</li>
-    <li><b>Entrenar para el formato correcto importa más que entrenar.</b> El GRPO de la fase 1 empeora al agente (2/24): aprendió a responder sin tools. Un SFT con trazas del propio agente lo recupera (7/24 en la primera pasada, 31 % en tres).</li>
-    <li><b>Ni el multiagente ni pensar mueven al 27B</b> (43/48 y 40/48 frente a 82/96, dentro del ruido). Su primer fallo era el presupuesto del sintetizador (3 pasos), no el reparto: con 6, de 17 a 22.</li>
+    <li><b>Entrenar para el formato correcto importa más que entrenar.</b> El GRPO de la fase 1 empeora al agente (2/24): aprendió a responder sin herramientas. Un SFT con trazas del propio agente lo recupera (7/24 en la primera pasada, 31 % en tres).</li>
+    <li><b>Al 27B no le mejoran ni el multiagente ni el modo de razonamiento</b> (43/48 y 40/48 frente a 82/96, dentro del ruido). Su primer fallo era el presupuesto del sintetizador (3 pasos), no el reparto: con 6, de 17 a 22.</li>
     <li><b>Que el 27B planifique no arregla al 1,7B.</b> El 12/24 de la primera pasada fue ruido: con dos pasadas, 17/48 (35 %), lo mismo que el 1,7B solo. El 1,7B falla al ejecutar, no al planificar.</li>
-    <li><b>Aprobada no es lo mismo que correcta.</b> Del 1,7B pasan el check el 40 % de las respuestas que el auditor aprueba; del 27B, el 94 %. Por eso una cascada (el 1,7B primero y el 27B si el auditor rechaza) se queda en el 50 %, frente al 83 % del 27B solo.</li>
+    <li><b>Aprobada no es lo mismo que correcta.</b> Del 1,7B superan la comprobación el 40 % de las respuestas que el auditor aprueba; del 27B, el 94 %. Por eso una cascada (el 1,7B primero y el 27B si el auditor rechaza) se queda en el 50 %, frente al 83 % del 27B solo.</li>
     <li><b>CodeAct no funciona a 1,7B:</b> 0/24 frente a 6/24 del agente JSON (McNemar p = 0,031), con unos cuatro errores de Python por tarea, y unas 10 veces más lento (196 s por tarea frente a 19 s).</li>
   </ul>
 </section>
@@ -208,7 +208,7 @@ uv run python -m agent.ui                 # visor de trazas: pensamiento, acció
   <div class="grid3">
     <div class="card"><h3>Hacia producción</h3><p>vLLM con adaptadores por petición, cola de tareas, expediente en Postgres, actualización automática del corpus del BOE y alarma sobre la tasa de rechazo del auditor.</p></div>
     <div class="card"><h3>Límites</h3><p>24 tareas: entre dos pasadas idénticas el éxito cambia en unas 4 (el 27B: 21, 18, 21 y 22). El motor cubre la norma estatal y pocas CCAA. Las palancas dependen de un catálogo revisado a mano.</p></div>
-    <div class="card"><h3>Lo que el auditor no ve</h3><p>Comprueba que cada cifra exista en una observación, no que esté bien usada: una cifra real copiada en el sitio equivocado lo pasa.</p></div>
+    <div class="card"><h3>Lo que el auditor no ve</h3><p>Comprueba que cada cifra exista en una observación, no que esté bien usada: una cifra real copiada en el sitio equivocado supera la auditoría.</p></div>
   </div>
 </section>
 
@@ -229,7 +229,7 @@ const failed = id => e => {
 };
 const load = f => fetch(f).then(r => { if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`); return r.json(); });
 
-const CONFIG_LABEL = {full: "completo", no_auditor: "sin auditor", no_playbook: "sin playbook", flat_memory: "memoria plana"};
+const CONFIG_LABEL = {full: "completo", no_auditor: "sin auditor", no_playbook: "sin catálogo de palancas", flat_memory: "sin expediente anclado"};
 // Order and title of the groups of the results table.
 const GROUPS = [
   ["Agente único · 1,7B", r => r.agent === "único" && r.size === "1,7B"],
@@ -309,7 +309,7 @@ load("ejemplo.json").then(e => {
   document.getElementById("example").innerHTML =
     `<div class="task"><b>Tarea.</b> ${esc(e.task)}</div><div class="steps">${steps}</div>` +
     `<h3>Respuesta (aprobada por el auditor)</h3><div class="answer">${esc(e.final_answer)}</div>` +
-    `<p class="note">${e.n_steps} pasos · ${e.tokens_used.toLocaleString("es-ES")} tokens · ${fmt(e.seconds)} s · check ${e.correct ? "superado" : "no superado"}</p>`;
+    `<p class="note">${e.n_steps} pasos · ${e.tokens_used.toLocaleString("es-ES")} tokens · ${fmt(e.seconds)} s · comprobación ${e.correct ? "superada" : "no superada"}</p>`;
 }).catch(failed("example"));
 </script>
 </body>
