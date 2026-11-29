@@ -147,8 +147,27 @@ REPEATS: dict[str, list[tuple[Path, str]]] = {
 }
 
 
-def repeats_section() -> list[str]:
+def repeats() -> list[dict]:
     """Each pass of each system, and all passes pooled with their Wilson interval."""
+    out = []
+    for label, runs in REPEATS.items():
+        passes = []
+        for path, brain in runs:
+            rows = load_rows(path, brain).get("full", [])
+            if rows:
+                passes.append((sum(bool(r["correct"]) for r in rows), len(rows)))
+        if not passes:
+            continue
+        k, n = sum(p[0] for p in passes), sum(p[1] for p in passes)
+        low, high = wilson(k, n)
+        out.append(
+            {"system": label, "passes": passes, "correct": k, "n": n, "wilson_95": [low, high]}
+        )
+    return out
+
+
+def repeats_section() -> list[str]:
+    """The table of ``repeats()`` for resultados.md."""
     out = [
         "",
         "## Repeticiones (configuración completa)",
@@ -160,19 +179,11 @@ def repeats_section() -> list[str]:
         "| Sistema | Pasadas | Total | IC 95 % del total |",
         "|---|---|---|---|",
     ]
-    for label, runs in REPEATS.items():
-        passes = []
-        for path, brain in runs:
-            rows = load_rows(path, brain).get("full", [])
-            if rows:
-                passes.append((sum(bool(r["correct"]) for r in rows), len(rows)))
-        if not passes:
-            continue
-        k, n = sum(p[0] for p in passes), sum(p[1] for p in passes)
-        low, high = wilson(k, n)
-        cells = " · ".join(f"{a}/{b}" for a, b in passes)
+    for r in repeats():
+        k, n, (low, high) = r["correct"], r["n"], r["wilson_95"]
+        cells = " · ".join(f"{a}/{b}" for a, b in r["passes"])
         out.append(
-            f"| {label} | {cells} | {k}/{n} ({100 * k / n:.0f} %) | "
+            f"| {r['system']} | {cells} | {k}/{n} ({100 * k / n:.0f} %) | "
             f"{100 * low:.0f}–{100 * high:.0f} % |"
         )
     return out
@@ -530,7 +541,9 @@ def main() -> None:
 
 
 SITE = ROOT / "site"
-EXAMPLE = ("lever-01", PARTS / "eval_big_full.json", "big")
+# A trace that shows the whole idea: thoughts, the doubtful fact forked with what_if, and the
+# auditor rejecting figures the model computed by hand until it uses only the engine's.
+EXAMPLE = ("inconsistent-02", PARTS / "eval_big_full.json", "big")
 
 
 def write_site(entries: list[dict]) -> None:
@@ -540,6 +553,7 @@ def write_site(entries: list[dict]) -> None:
     SITE.mkdir(exist_ok=True)
     slim = [{k: v for k, v in e.items() if k not in ("ids",)} for e in entries]
     (SITE / "resultados.json").write_text(json.dumps(slim, ensure_ascii=False, indent=1))
+    (SITE / "repeticiones.json").write_text(json.dumps(repeats(), ensure_ascii=False, indent=1))
     shutil.copy(FINAL / "pareto.png", SITE / "pareto.png")
     shutil.copy(FINAL / "pareto.png", ROOT / "docs/final/pareto.png")
     task_id, path, brain = EXAMPLE
