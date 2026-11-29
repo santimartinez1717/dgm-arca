@@ -3511,11 +3511,11 @@ Coste por tarea **resuelta** (c€/tarea ÷ tasa de éxito, de `reports/final/re
 
 | Sistema | c€/tarea | Éxito | c€ por tarea resuelta |
 |---|---|---|---|
-| 1,7B base | 0,26 | 25 % | 1,0 |
+| 1,7B base | 0,26 | 25 % | 1,1 |
 | 1,7B SFT con trazas (#18) | 0,46 | 29 % | 1,6 |
 | Qwen3.8-27B | 2,37 | 88 % | 2,7 |
 | Multi 27B (síntesis con 6 pasos) | 2,58 | 92 % | 2,8 |
-| Qwen3.8-27B thinking | 5,09 | 92 % | 5,6 |
+| Qwen3.8-27B thinking | 5,09 | 92 % | 5,5 |
 
 La frontera de Pareto (sin la 2.ª pasada del 27B, que es el mismo sistema) pasa por 1,7B base,
 1,7B #18, 27B y multi 27B con síntesis de 6 pasos (`reports/final/pareto.png`).
