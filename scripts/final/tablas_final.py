@@ -18,7 +18,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from agent.evaluate import mcnemar, summarise, wilson
+from agent.evaluate import mcnemar, run_check, summarise, wilson
 
 ROOT = Path(__file__).resolve().parents[2]
 F4 = ROOT / "reports/fase4"
@@ -126,9 +126,38 @@ def collect() -> list[dict]:
                     "cost_eur": cost_eur(mean_s, size),
                     "ids": {r["id"]: bool(r["correct"]) for r in rows},
                     "by_category": by_category(rows),
+                    # Answers whose figures or citations no tool produced (the loop audits
+                    # every answer, also when the auditor is off and cannot reject it).
+                    "unsupported": sum(not (r.get("audit") or {}).get("ok", True) for r in rows),
+                    # Success without the "asesor" disclaimer that the auditor itself adds:
+                    # the fair success for no_auditor.
+                    "correct_no_disclaimer": sum(
+                        bool(r["succeeded"])
+                        and run_check(no_disclaimer(TASKS[r["id"]]["check"]), r["final_answer"])
+                        for r in rows
+                    ),
                 }
             )
     return entries
+
+
+TASKS = {
+    json.loads(line)["id"]: json.loads(line)
+    for line in (ROOT / "agent/bench/tasks.jsonl").read_text().splitlines()
+    if line.strip()
+}
+
+
+def no_disclaimer(check: dict) -> dict:
+    """The check without its ``contains: asesor`` parts (the disclaimer the auditor adds)."""
+    if check.get("type") in ("all", "any"):
+        kept = [
+            c
+            for c in check["checks"]
+            if not (c.get("type") == "contains" and c.get("value") == "asesor")
+        ]
+        return {**check, "checks": [no_disclaimer(c) for c in kept]}
+    return check
 
 
 def by_category(rows: list[dict]) -> dict[str, list[int]]:
@@ -201,6 +230,26 @@ def markdown(entries: list[dict]) -> str:
             f"{configs[c]['correct']}/{configs[c]['n']}" if c in configs else "—" for c in CONFIGS
         ]
         out.append(f"| {brain} | " + " | ".join(cells) + " |")
+    out += [
+        "",
+        "## El auditor: éxito y cifras no respaldadas",
+        "",
+        "Varias comprobaciones del banco exigen el aviso «consulte a un asesor», que añade el "
+        "propio auditor: sin auditor se da también el éxito sin ese requisito. «Sin respaldo»: "
+        "respuestas entregadas con alguna cifra o cita que ninguna herramienta produjo.",
+        "",
+        "| Cerebro | Éxito full | Éxito sin auditor | Ídem, sin exigir el aviso "
+        "| Sin respaldo, full | Sin respaldo, sin auditor |",
+        "|---|---|---|---|---|---|",
+    ]
+    for brain, configs in singles.items():
+        if "full" in configs and "no_auditor" in configs:
+            f, n = configs["full"], configs["no_auditor"]
+            out.append(
+                f"| {brain} | {f['correct']}/{f['n']} | {n['correct']}/{n['n']} | "
+                f"{n['correct_no_disclaimer']}/{n['n']} | {f['unsupported']}/{f['n']} | "
+                f"{n['unsupported']}/{n['n']} |"
+            )
     out += ["", "## Éxito por categoría (full)", ""]
     cats = sorted({c for e in full for c in e["by_category"]})
     out.append("| Agente · cerebro | " + " | ".join(cats) + " |")
@@ -288,6 +337,7 @@ def write_site(entries: list[dict]) -> None:
     slim = [{k: v for k, v in e.items() if k not in ("ids",)} for e in entries]
     (SITE / "resultados.json").write_text(json.dumps(slim, ensure_ascii=False, indent=1))
     shutil.copy(FINAL / "pareto.png", SITE / "pareto.png")
+    shutil.copy(FINAL / "pareto.png", ROOT / "docs/final/pareto.png")
     task_id, path, brain = EXAMPLE
     for row in load_rows(path, brain).get("full", []):
         if row["id"] == task_id:

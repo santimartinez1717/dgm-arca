@@ -80,7 +80,7 @@ expediente anclado (solo historial).
 
 {{TABLA_CEREBROS}}
 
-![Éxito frente a coste](../../reports/final/pareto.png)
+![Éxito frente a coste](pareto.png)
 
 {{ANALISIS}}
 
