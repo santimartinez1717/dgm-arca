@@ -113,7 +113,7 @@
     <div class="card"><h3>2 · Modelo entrenado</h3><p>Qwen3-1.7B + LoRA con SFT (profesor Qwen3-4B) y GRPO con la recompensa del motor: de 10 % a 47 % en test.</p></div>
     <div class="card"><h3>3 · Herramientas</h3><p>El motor como tools, SERPAVI, zonas tensionadas, Euríbor y una cartera. Con tools el 1,7B pasa de 1 a 20 aciertos de 60.</p></div>
     <div class="card"><h3>4 · RAG legal fechado</h3><p>58 normas del BOE y la AEAT, troceado semántico, BM25 + denso, y la versión vigente en la fecha del contrato.</p></div>
-    <div class="card"><h3>5 · Agente</h3><p>Expediente anclado al contexto, playbook de palancas con <code>what_if</code>, guardarraíles y auditor de cifras y citas.</p></div>
+    <div class="card"><h3>5 · Agente</h3><p>Expediente anclado al contexto, catálogo de palancas con <code>what_if</code>, guardarraíles y auditor de cifras y citas.</p></div>
     <div class="card"><h3>6 · Alternativas medidas</h3><p>Cerebros de 1,7B (base, thinking, entrenados) frente al Qwen3.8-27B sin entrenar; agente único, CodeAct y multiagente.</p></div>
   </div>
 </section>
@@ -152,7 +152,7 @@
   <h2>Escalabilidad y límites</h2>
   <div class="grid3">
     <div class="card"><h3>Hacia producción</h3><p>vLLM con adaptadores por petición, cola de tareas, expediente en Postgres, actualización automática del corpus del BOE y alarma sobre la tasa de rechazo del auditor.</p></div>
-    <div class="card"><h3>Límites</h3><p>24 tareas: el ruido entre dos ejecuciones es de ~2. El motor cubre la norma estatal y pocas CCAA. Las palancas dependen de un playbook curado.</p></div>
+    <div class="card"><h3>Límites</h3><p>24 tareas: entre dos ejecuciones idénticas, el éxito varía unas 4 tareas. El motor cubre la norma estatal y pocas CCAA. Las palancas dependen de un catálogo revisado a mano.</p></div>
     <div class="card"><h3>Lo que el auditor no ve</h3><p>Comprueba que cada cifra exista en una observación, no que esté bien usada: una cifra real copiada en el sitio equivocado lo pasa.</p></div>
   </div>
 </section>

@@ -42,7 +42,7 @@ un punto en la rentabilidad cambia la decisión de compra.
 3. **Herramientas**: el motor como tools, más datos públicos (índice SERPAVI, zonas tensionadas,
    Euríbor) y una cartera persistente. Con ellas, el 1,7B base pasa de 1 a 20 aciertos de 60.
 4. **Conocimiento** (RAG): 58 normas troceadas semánticamente, recuperación híbrida BM25 + densa y
-   versiones fechadas para recuperar «la ley vigente el día de la firma». Acierto@5: 56 %.
+   versiones fechadas para recuperar «la ley vigente el día de la firma». El pasaje correcto aparece entre los cinco primeros recuperados en el 56 % de las preguntas (Hit@5).
 
 **El agente** (`agent/react_agent.py`) es un bucle ReAct que usa las cuatro, con dos etapas
 deterministas alrededor. El cerebro es intercambiable, y para este proyecto añadimos dos
@@ -62,7 +62,7 @@ variantes que se comparan en las mismas condiciones:
 | El motor calcula y el modelo elige qué calcular | Que el LLM calcule | El mejor 1,7B, tras SFT + GRPO, acierta el 47 % de los problemas del motor |
 | **Auditor determinista**: cada número debe aparecer en una observación o en la pregunta, y cada cita en un pasaje recuperado. Si no, la respuesta vuelve al bucle (≤ 2 veces) | Confiar en el prompt | Sin auditor, 21 de 24 respuestas del 27B llevan alguna cifra que ninguna tool calculó |
 | **Ingesta determinista** del CSV a un **expediente** (SQLite) anclado al inicio del contexto y que no se resume nunca | Que el modelo copie los datos con tool calls | 15 pisos son 15 ocasiones de equivocarse; sin expediente, el 27B baja de 21 a 18 |
-| **Playbook curado** de palancas (`find_levers`, `what_if`); el RAG solo las justifica | Que el RAG las descubra | Con un acierto@5 del 56 %, se perdería casi la mitad |
+| **Catálogo de palancas revisado a mano** (`find_levers`, `what_if`); el RAG solo las justifica | Que el RAG las descubra | Con un Hit@5 del 56 %, se perdería casi la mitad |
 | Acciones en JSON | CodeAct (`CodeAgent` de smolagents, mismas tools) | 0/24 frente a 6/24 con el 1,7B (McNemar p = 0,031), con ~4 errores de Python por tarea |
 
 ## 3. Experimentos y métricas
@@ -85,7 +85,7 @@ escritas a mano**: las calcula el motor, y un test comprueba que coinciden.
   También damos el **coste por tarea resuelta** (coste ÷ éxito) y la **VRAM** de pico
   (`torch.cuda.max_memory_reserved`).
 
-**Ablaciones y ruido**: el agente sin auditor, sin playbook y sin expediente anclado; y hasta
+**Ablaciones y ruido**: el agente sin auditor, sin catálogo de palancas y sin expediente anclado; y hasta
 cuatro pasadas idénticas de cada sistema para medir cuánto varía el éxito de una pasada a otra.
 
 ## 4. Resultados y análisis
@@ -154,7 +154,7 @@ respuestas aprobadas por el auditor, pasan el check el 40 % de las del 1,7B y el
 27B. El auditor garantiza de dónde salen las cifras, no que la respuesta sea la correcta
 (`scripts/final/cascada.py`).
 
-**Ablaciones.** Con el 27B, quitar el playbook deja 21/24 y quitar el expediente anclado, 18/24
+**Ablaciones.** Con el 27B, quitar el catálogo de palancas deja 21/24 y quitar el expediente anclado, 18/24
 (dos tareas agotan los pasos releyendo datos). Con el 1,7B base, cualquiera de los dos baja de 6
 a 4. Todo queda dentro del ruido: con este banco, las ablaciones de una sola pasada no son
 concluyentes.
@@ -188,7 +188,7 @@ habríamos dado por buena una mejora que era ruido: el 1,7B falla al ejecutar, n
   donde no toca: un ejecutor 1,7B dio por buenos pisos que la herramienta había descartado. Y
   rechaza la aritmética correcta. El siguiente paso sería recalcular las sumas y los productos de
   cifras con fuente en lugar de rechazarlos.
-- **El motor y el playbook se mantienen a mano.** Cubren la normativa estatal y unas pocas
+- **El motor y el catálogo de palancas se mantienen a mano.** Cubren la normativa estatal y unas pocas
   comunidades, y `irpf_rental` sigue siendo el punto débil del 1,7B (2/50).
 
 **Conclusión.** La fiabilidad viene del diseño y no del tamaño del modelo: con cualquier cerebro,
