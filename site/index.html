@@ -142,6 +142,7 @@
     <li><b>El auditor no sube el éxito: garantiza la procedencia.</b> Sin él, el 27B acierta casi lo mismo, pero entrega 21 de 24 respuestas con alguna cifra calculada «de cabeza». Con él, 1.</li>
     <li><b>Entrenar para el formato correcto importa más que entrenar.</b> El GRPO de la fase 1 empeora al agente (2/24): aprendió a responder sin tools. Un SFT con trazas del propio agente lo recupera (7/24).</li>
     <li><b>El multiagente no mejora al 27B solo</b> (22 frente a 21 de 24), pero que el 27B planifique sube al 1,7B de 7 a 12. Su primer fallo era el presupuesto del sintetizador (3 pasos), no el reparto: con 6, de 17 a 22.</li>
+    <li><b>Aprobada no es lo mismo que correcta.</b> Del 1,7B pasan el check el 40 % de las respuestas que el auditor aprueba; del 27B, el 94 %. Por eso una cascada (el 1,7B primero y el 27B si el auditor rechaza) se queda en el 50 %, frente al 83 % del 27B solo.</li>
     <li><b>CodeAct no funciona a 1,7B:</b> 0/24 frente a 6/24 del agente JSON (McNemar p = 0,031), con unos cuatro errores de Python por tarea.</li>
     <li><b>El auditor no busca subir el éxito:</b> garantiza que ninguna cifra entregada salga del modelo.</li>
   </ul>
