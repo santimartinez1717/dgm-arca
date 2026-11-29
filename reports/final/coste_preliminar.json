@@ -1,0 +1,32 @@
+[
+ {
+  "config": "full",
+  "brain": "base",
+  "n": 24,
+  "correct": 6,
+  "tokens": 43757.208333333336,
+  "seconds": 21.305833333333332,
+  "eur_per_task": 0.0029591435185185185,
+  "vram_gb": null
+ },
+ {
+  "config": "full",
+  "brain": "rlm-grpo2",
+  "n": 24,
+  "correct": 1,
+  "tokens": 22281.125,
+  "seconds": 35.835,
+  "eur_per_task": 0.004977083333333333,
+  "vram_gb": null
+ },
+ {
+  "config": "full",
+  "brain": "rlm-sft",
+  "n": 24,
+  "correct": 7,
+  "tokens": 34151.333333333336,
+  "seconds": 33.45916666666667,
+  "eur_per_task": 0.004647106481481481,
+  "vram_gb": null
+ }
+]
