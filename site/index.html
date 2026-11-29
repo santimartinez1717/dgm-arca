@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Umbral · un agente que analiza pisos para alquilar sin inventarse una cifra</title>
 <meta name="description" content="Proyecto final de Modelos Generativos Profundos (ICAI): agente ReAct de inversión inmobiliaria con motor de reglas, RAG legal fechado y auditor de cifras.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Umbral · un agente que analiza pisos para alquilar sin inventarse una cifra">
+<meta property="og:description" content="Agente ReAct con motor de reglas, RAG legal fechado y un auditor que no deja pasar ninguna cifra inventada. Proyecto final de Modelos Generativos Profundos, ICAI 2026-27.">
+<meta property="og:url" content="https://santimartinez1717.github.io/dgm-arca/">
+<meta property="og:image" content="https://santimartinez1717.github.io/dgm-arca/pareto.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Cpath d='M9 8v10a7 7 0 0 0 14 0V8' fill='none' stroke='%23f8fafc' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569; --line: #e2e8f0;
@@ -61,6 +67,18 @@
   tr.hl td { background: #fff7e6; }
   .tablewrap { overflow-x: auto; margin-top: 16px; }
   .note { color: var(--muted); font-size: 13px; }
+  tr.group td { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 13px;
+                text-transform: uppercase; letter-spacing: .04em; text-align: left; }
+  .step.reject { border-color: #e7b9b6; background: #fdf3f2; }
+  .step.reject .tag { color: var(--red); }
+  .step.pass { border-color: #b9dcc7; background: #f1f9f4; }
+  .step.pass .tag { color: var(--green); }
+  .step p { margin: 6px 0 0; font-size: 15px; }
+  .step .who { font-size: 12px; color: var(--muted); }
+  pre.cmd { font: 13px/1.55 var(--mono); background: #0f172a; color: #e2e8f0; border-radius: 10px;
+            padding: 14px 16px; overflow-x: auto; margin: 10px 0 0; }
+  .endpoints td:nth-child(2), .endpoints th:nth-child(2) { text-align: left; white-space: normal; }
+  .error { color: var(--red); }
   footer { max-width: 980px; margin: 56px auto 0; padding: 28px 24px 48px; color: var(--muted);
            border-top: 1px solid var(--line); font-size: 14px; }
 </style>
@@ -82,7 +100,8 @@
 </header>
 <nav><div class="wrap">
   <a href="#problema">Problema</a><a href="#arquitectura">Arquitectura</a>
-  <a href="#ejemplo">Ejemplo</a><a href="#resultados">Resultados</a><a href="#limites">Límites</a>
+  <a href="#ejemplo">Ejemplo</a><a href="#resultados">Resultados</a><a href="#pruebalo">Pruébalo</a>
+  <a href="#limites">Límites</a>
 </div></nav>
 
 <section id="problema">
@@ -120,8 +139,13 @@
 
 <section id="ejemplo">
   <h2>Un ejemplo real</h2>
-  <p class="sub">Traza sin editar del banco de evaluación (<code>lever-01</code>), con el cerebro Qwen3.8-27B.</p>
+  <p class="sub">Traza sin editar del banco de evaluación (<code id="example-id">inconsistent-02</code>),
+    con el cerebro Qwen3.8-27B. El valor de referencia es dudoso: el agente calcula los dos
+    escenarios con <code>what_if</code>, y el auditor rechaza las cifras que el modelo calculó a mano
+    hasta que la respuesta usa solo las del motor.</p>
   <div id="example"><p class="note">Cargando la traza…</p></div>
+  <noscript><p class="note">La traza y las tablas se cargan con JavaScript. También están en
+    <a href="https://github.com/santimartinez1717/dgm-arca/blob/main/reports/final/resultados.md">reports/final/resultados.md</a>.</p></noscript>
 </section>
 
 <section id="resultados">
@@ -133,26 +157,57 @@
   <figure><img src="pareto.png" alt="Gráfico de éxito frente a coste por tarea para cada cerebro y agente, con la frontera de Pareto">
     <figcaption>Éxito frente a coste por tarea (céntimos de euro, escala logarítmica). Barras: IC de Wilson al 95 %. Línea discontinua: frontera de Pareto.</figcaption></figure>
   <div class="tablewrap"><table id="results"></table></div>
-  <p class="note">Coste: segundos por tarea × 3,5 €/h de una H200 × la fracción de MIG (1/7 para el 1,7B; 1/2 para el servicio del 27B, cota superior porque lo comparten varios equipos). c€ = céntimos de euro.</p>
+  <p class="note">Una pasada por sistema. Con 24 tareas, dos pasadas idénticas difieren en unas
+    4 tareas: las diferencias pequeñas se leen en la tabla de repeticiones, no aquí.
+    Coste: segundos por tarea × 3,5 €/h de una H200 × la fracción de MIG (1/7 para el 1,7B; 1/2 para el servicio del 27B, cota superior porque lo comparten varios equipos). c€ = céntimos de euro.</p>
+  <h3>Repeticiones: el ruido del banco</h3>
+  <p class="note">Pasadas idénticas del mismo sistema, en la configuración completa, y su total con el IC de Wilson al 95 %.</p>
+  <div class="tablewrap"><table id="repeats"></table></div>
   <h3>Ablaciones (aciertos)</h3>
   <div class="tablewrap"><table id="ablations"></table></div>
   <h3>Lo que aprendimos</h3>
   <ul class="decisions" id="findings">
-    <li><b>Escalar gana a entrenar.</b> El Qwen3.8-27B sin entrenar resuelve 21 de 24 tareas; el mejor 1,7B, 7 (McNemar p = 0,001). Cuesta unas 5 veces más por tarea y ocupa media H200.</li>
-    <li><b>El auditor no sube el éxito: garantiza la procedencia.</b> Sin él, el 27B acierta casi lo mismo, pero entrega 21 de 24 respuestas con alguna cifra calculada «de cabeza». Con él, 1.</li>
-    <li><b>Entrenar para el formato correcto importa más que entrenar.</b> El GRPO de la fase 1 empeora al agente (2/24): aprendió a responder sin tools. Un SFT con trazas del propio agente lo recupera (7/24).</li>
-    <li><b>El multiagente no mejora al 27B solo</b> (22 frente a 21 de 24), y que el 27B planifique no ayuda al 1,7B: 12/24 en una pasada y 5/24 en la repetición, 17/48 juntas, como el 1,7B solo. Su primer fallo era el presupuesto del sintetizador (3 pasos), no el reparto: con 6, de 17 a 22.</li>
+    <li><b>Escalar gana a entrenar.</b> El Qwen3.8-27B sin entrenar resuelve 82 de 96 tareas en cuatro pasadas (85 %, IC 77–91 %); el mejor 1,7B, 22 de 72 en tres (31 %, IC 21–42 %). Los intervalos no se solapan. Cuesta unas 5 veces más por tarea, pero solo 1,7 veces más por tarea resuelta, y ocupa media H200.</li>
+    <li><b>El auditor no sube el éxito: garantiza la procedencia.</b> Sin él, el 27B acierta casi lo mismo, pero entrega 21 de 24 respuestas con alguna cifra calculada «de cabeza». Con él, 1: ninguna cifra entregada sale del modelo.</li>
+    <li><b>Entrenar para el formato correcto importa más que entrenar.</b> El GRPO de la fase 1 empeora al agente (2/24): aprendió a responder sin tools. Un SFT con trazas del propio agente lo recupera (7/24 en la primera pasada, 31 % en tres).</li>
+    <li><b>Ni el multiagente ni pensar mueven al 27B</b> (43/48 y 40/48 frente a 82/96, dentro del ruido). Su primer fallo era el presupuesto del sintetizador (3 pasos), no el reparto: con 6, de 17 a 22.</li>
+    <li><b>Que el 27B planifique no arregla al 1,7B.</b> El 12/24 de la primera pasada fue ruido: con dos pasadas, 17/48 (35 %), lo mismo que el 1,7B solo. El 1,7B falla al ejecutar, no al planificar.</li>
     <li><b>Aprobada no es lo mismo que correcta.</b> Del 1,7B pasan el check el 40 % de las respuestas que el auditor aprueba; del 27B, el 94 %. Por eso una cascada (el 1,7B primero y el 27B si el auditor rechaza) se queda en el 50 %, frente al 83 % del 27B solo.</li>
-    <li><b>CodeAct no funciona a 1,7B:</b> 0/24 frente a 6/24 del agente JSON (McNemar p = 0,031), con unos cuatro errores de Python por tarea.</li>
-    <li><b>El auditor no busca subir el éxito:</b> garantiza que ninguna cifra entregada salga del modelo.</li>
+    <li><b>CodeAct no funciona a 1,7B:</b> 0/24 frente a 6/24 del agente JSON (McNemar p = 0,031), con unos cuatro errores de Python por tarea, y unas 10 veces más lento (196 s por tarea frente a 19 s).</li>
   </ul>
+</section>
+
+<section id="pruebalo">
+  <h2>Pruébalo</h2>
+  <p class="sub">Una API con un endpoint por fase. Documentación interactiva en <code>/docs</code>.</p>
+  <div class="tablewrap"><table class="endpoints">
+    <tr><th>Endpoint</th><th>Qué hace</th></tr>
+    <tr><td><code>GET /health</code></td><td>Qué fases están listas</td></tr>
+    <tr><td><code>POST /reasoning</code></td><td>Fase 1: el 1,7B entrenado razona un problema del dominio</td></tr>
+    <tr><td><code>POST /tools</code></td><td>Fase 2: el modelo elige herramientas y la aplicación las ejecuta</td></tr>
+    <tr><td><code>POST /rag</code></td><td>Fase 3: respuesta con citas del BOE y la AEAT, con la ley de la fecha</td></tr>
+    <tr><td><code>POST /agent</code></td><td>El agente completo: traza, palancas, escenarios, auditoría y expediente</td></tr>
+  </table></div>
+<pre class="cmd">cp .env.example .env
+docker compose up api                     # o: uv sync --extra agent &amp;&amp; uv run arca-api
+uv run python scripts/calentar_api.py     # llama una vez a cada endpoint
+
+curl -s localhost:8000/agent -H 'content-type: application/json' -d '{
+  "task": "Piso de segunda mano en Pamplona por 180.000 €. El último inquilino pagaba 950 € y quiero pedir 1.100 €. ¿Cuánto puedo cobrar y qué neto saco?",
+  "brain": "base", "max_steps": 10}'
+
+uv run python -m agent.ui                 # visor de trazas: pensamiento, acción, palancas y auditor</pre>
+  <p class="note">El cerebro <code>rlm</code> necesita el adaptador GRPO 2 en <code>rlm/weights/grpo2_lora</code>; sin él, <code>/agent</code> responde con el modelo base y lo indica en <code>model</code>.
+    Cada cifra de esta página tiene su entrada en
+    <a href="https://github.com/santimartinez1717/dgm-arca/blob/main/EXPERIMENTS.md">EXPERIMENTS.md</a>
+    y su tabla en <a href="https://github.com/santimartinez1717/dgm-arca/blob/main/reports/final/resultados.md">reports/final/resultados.md</a>.</p>
 </section>
 
 <section id="limites">
   <h2>Escalabilidad y límites</h2>
   <div class="grid3">
     <div class="card"><h3>Hacia producción</h3><p>vLLM con adaptadores por petición, cola de tareas, expediente en Postgres, actualización automática del corpus del BOE y alarma sobre la tasa de rechazo del auditor.</p></div>
-    <div class="card"><h3>Límites</h3><p>24 tareas: el ruido entre dos ejecuciones es de ~2. El motor cubre la norma estatal y pocas CCAA. Las palancas dependen de un playbook curado.</p></div>
+    <div class="card"><h3>Límites</h3><p>24 tareas: entre dos pasadas idénticas el éxito cambia en unas 4 (el 27B: 21, 18, 21 y 22). El motor cubre la norma estatal y pocas CCAA. Las palancas dependen de un playbook curado.</p></div>
     <div class="card"><h3>Lo que el auditor no ve</h3><p>Comprueba que cada cifra exista en una observación, no que esté bien usada: una cifra real copiada en el sitio equivocado lo pasa.</p></div>
   </div>
 </section>
@@ -165,33 +220,65 @@
 <script>
 const fmt = (x, d = 1) => x == null ? "—" : x.toLocaleString("es-ES", {minimumFractionDigits: d, maximumFractionDigits: d});
 const pct = x => x == null ? "—" : Math.round(100 * x) + " %";
-const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const cut = (s, n) => (s.length > n ? s.slice(0, n) + "…" : s);
+const failed = id => e => {
+  document.getElementById(id).innerHTML =
+    `<p class="note error">No se han podido cargar los datos (${esc(e.message)}). Están en ` +
+    `<a href="https://github.com/santimartinez1717/dgm-arca/blob/main/reports/final/resultados.md">reports/final/resultados.md</a>.</p>`;
+};
+const load = f => fetch(f).then(r => { if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`); return r.json(); });
 
-fetch("resultados.json").then(r => r.json()).then(rows => {
-  const full = rows.filter(r => r.config === "full");
-  const best = full.reduce((a, b) => (b.success_rate > a.success_rate ? b : a));
-  const small = full.filter(r => r.size === "1,7B" && r.agent === "único")
-                    .reduce((a, b) => (b.success_rate > a.success_rate ? b : a));
+const CONFIG_LABEL = {full: "completo", no_auditor: "sin auditor", no_playbook: "sin playbook", flat_memory: "memoria plana"};
+// Order and title of the groups of the results table.
+const GROUPS = [
+  ["Agente único · 1,7B", r => r.agent === "único" && r.size === "1,7B"],
+  ["Agente único · 27B", r => r.agent === "único" && r.size !== "1,7B"],
+  ["CodeAct (agente de código) · 1,7B", r => r.agent === "CodeAct"],
+  ["Multiagente (planificador y sintetizador 27B)", r => r.agent === "multi"],
+];
+
+Promise.all([load("resultados.json"), load("repeticiones.json")]).then(([rows, reps]) => {
+  // Headline figures: all passes pooled, so one lucky pass does not set them.
+  const pooled = r => [r.correct / r.n, `${r.correct}/${r.n} en ${r.passes.length} pasadas`];
+  const big = reps.find(r => r.system === "Qwen3.8-27B");
+  const small = reps.filter(r => !r.system.includes("27B"))
+                    .reduce((a, b) => (b.correct / b.n > a.correct / a.n ? b : a));
+  const [bigRate, bigNote] = pooled(big), [smallRate, smallNote] = pooled(small);
   document.getElementById("kpis").innerHTML = [
-    [pct(best.success_rate), `mejor sistema: ${best.brain}${best.agent === "único" ? "" : " (" + best.agent + ")"}`],
-    [pct(small.success_rate), `mejor 1,7B: ${small.brain}`],
+    [pct(bigRate), `Qwen3.8-27B sin entrenar (${bigNote})`],
+    [pct(smallRate), `mejor 1,7B: ${small.system} (${smallNote})`],
     auditKpi(rows),
   ].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${esc(s)}</span></div>`).join("");
+
+  // One pass per system; the repeated passes go to their own table.
+  const full = rows.filter(r => r.config === "full" && !/pasada/.test(r.brain));
   const head = "<tr><th>Agente</th><th>Cerebro</th><th>Éxito</th><th>N</th><th>IC 95 %</th><th>Pasos</th><th>Tokens</th><th>s/tarea</th><th>c€/tarea</th></tr>";
-  document.getElementById("results").innerHTML = head + full.map(r => {
+  const line = r => {
     const [lo, hi] = wilson(r.correct, r.n);
-    return `<tr class="${r === best ? "hl" : ""}"><td>${esc(r.agent)}</td><td>${esc(r.brain)}</td><td>${pct(r.success_rate)}</td><td>${r.correct}/${r.n}</td>` +
+    return `<tr><td>${esc(r.agent)}</td><td>${esc(r.brain)}</td><td>${pct(r.success_rate)}</td><td>${r.correct}/${r.n}</td>` +
       `<td>${Math.round(100 * lo)}–${Math.round(100 * hi)} %</td><td>${fmt(r.mean_steps)}</td><td>${fmt(r.mean_tokens, 0)}</td>` +
       `<td>${fmt(r.mean_seconds)}</td><td>${fmt(r.cost_eur == null ? null : 100 * r.cost_eur, 2)}</td></tr>`;
+  };
+  document.getElementById("results").innerHTML = head + GROUPS.map(([title, test]) => {
+    const group = full.filter(test);
+    return group.length ? `<tr class="group"><td colspan="9">${esc(title)}</td></tr>` + group.map(line).join("") : "";
   }).join("");
-  const configs = ["full", "no_auditor", "no_playbook", "flat_memory"];
+
+  document.getElementById("repeats").innerHTML =
+    "<tr><th>Sistema</th><th>Pasadas</th><th>Total</th><th>Éxito</th><th>IC 95 %</th></tr>" +
+    reps.map(r => `<tr><td>${esc(r.system)}</td><td>${r.passes.map(([k, n]) => `${k}/${n}`).join(" · ")}</td>` +
+      `<td>${r.correct}/${r.n}</td><td>${pct(r.correct / r.n)}</td>` +
+      `<td>${Math.round(100 * r.wilson_95[0])}–${Math.round(100 * r.wilson_95[1])} %</td></tr>`).join("");
+
+  const configs = Object.keys(CONFIG_LABEL);
   const by = {};
   rows.filter(r => r.agent === "único").forEach(r => { (by[r.brain] ??= {})[r.config] = r; });
   document.getElementById("ablations").innerHTML =
-    "<tr><th>Cerebro</th>" + configs.map(c => `<th>${c}</th>`).join("") + "</tr>" +
+    "<tr><th>Cerebro</th>" + configs.map(c => `<th>${CONFIG_LABEL[c]}</th>`).join("") + "</tr>" +
     Object.entries(by).filter(([, c]) => Object.keys(c).length > 1).map(([b, c]) =>
       `<tr><td>${esc(b)}</td>` + configs.map(k => `<td>${c[k] ? c[k].correct + "/" + c[k].n : "—"}</td>`).join("") + "</tr>").join("");
-});
+}).catch(failed("kpis"));
 
 function auditKpi(rows) {
   const big = c => rows.find(r => r.agent === "único" && r.brain === "Qwen3.8-27B" && r.config === c);
@@ -207,17 +294,23 @@ function wilson(k, n, z = 1.96) {
   return [(c - m) / d, (c + m) / d];
 }
 
-fetch("ejemplo.json").then(r => r.json()).then(e => {
+load("ejemplo.json").then(e => {
+  document.getElementById("example-id").textContent = e.id;
   const steps = e.steps.map((s, i) => {
+    const obs = String(s.observation ?? "");
+    const kind = obs.startsWith("AUDIT REJECTED") ? "reject" : obs.startsWith("Audit passed") ? "pass" : "";
+    const who = kind === "reject" ? " · el auditor rechaza la respuesta" : kind === "pass" ? " · el auditor la aprueba" : "";
+    // Cut before escaping: cutting after could split an entity such as &amp;.
     const a = s.action ? `${s.action.name}(${JSON.stringify(s.action.arguments ?? {})})` : "(sin acción)";
-    return `<div class="step"><div class="tag">Paso ${i + 1} · ${esc(a).slice(0, 160)}</div>` +
-      (s.thought ? `<p>${esc(s.thought)}</p>` : "") + `<pre>${esc(s.observation)}</pre></div>`;
+    return `<div class="step ${kind}"><div class="tag">Paso ${i + 1} · ${esc(cut(a, 160))}${who}</div>` +
+      (s.thought ? `<p><span class="who">Pensamiento:</span> ${esc(cut(s.thought, 600))}</p>` : "") +
+      `<pre>${esc(obs)}</pre></div>`;
   }).join("");
   document.getElementById("example").innerHTML =
     `<div class="task"><b>Tarea.</b> ${esc(e.task)}</div><div class="steps">${steps}</div>` +
     `<h3>Respuesta (aprobada por el auditor)</h3><div class="answer">${esc(e.final_answer)}</div>` +
     `<p class="note">${e.n_steps} pasos · ${e.tokens_used.toLocaleString("es-ES")} tokens · ${fmt(e.seconds)} s · check ${e.correct ? "superado" : "no superado"}</p>`;
-});
+}).catch(failed("example"));
 </script>
 </body>
 </html>
