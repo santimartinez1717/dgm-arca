@@ -61,7 +61,7 @@ categorías y McNemar) en [`reports/final/resultados.md`](reports/final/resultad
 | Qwen3-1.7B base | 6/24 | 12–45 % | 0,26 |
 | 1,7B GRPO 2 (fase 1) | 2/24 | 2–26 % | 0,36 |
 | 1,7B + SFT con trazas del agente | 7/24 | 15–49 % | 0,46 |
-| **Qwen3.8-27B** (sin entrenar) | **21/24** (2.ª pasada: 18) | 69–96 % | 2,37 |
+| **Qwen3.8-27B** (sin entrenar) | **21/24** (4 pasadas: 82/96) | 69–96 % | 2,37 |
 | Qwen3.8-27B thinking | 22/24 | 74–98 % | 5,09 |
 | CodeAct · 1,7B base | 0/24 | 0–14 % | 2,72 |
 | Multiagente · 27B (sintetizador con 6 pasos) | 22/24 | 74–98 % | 2,58 |

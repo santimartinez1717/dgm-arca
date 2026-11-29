@@ -102,8 +102,9 @@ categoría y con McNemar, en `reports/final/resultados.md`.*
 El 1,7B falla al **copiar** datos entre pasos y al encadenar cuatro o cinco tools, no al calcular,
 porque eso lo hace el motor. A cambio, el 27B cuesta unas 5 veces más por tarea (2,4 frente a
 0,5 céntimos, cota superior) y ocupa media H200 frente a 1/7. Pensar no le añade nada (22 frente
-a 21, p = 1) y duplica el tiempo. **El ruido es grande**: una segunda pasada idéntica del 27B da
-18/24 (p = 0,375 entre las dos). Con 24 tareas, diferencias de 3 no significan nada.
+a 21, p = 1) y duplica el tiempo. **El ruido es grande, así que repetimos**: cuatro pasadas idénticas del 27B dan 21, 18, 21 y 22
+(82/96, 85 %, IC 77–91 %); tres del 1,7B con trazas, 19/69 (28 %, IC 18–39 %); tres del 1,7B base,
+14/72 (19 %). Con una pasada, diferencias de 3 tareas no significan nada.
 
 **Entrenar para el formato equivocado empeora el agente.** El GRPO 2 de la fase 1 (47 % en
 problemas sueltos) baja al 8 % dentro del bucle: aprendió a responder sin tools. Un SFT con
@@ -151,8 +152,8 @@ doble de tokens.
 
 **Limitaciones.**
 
-- **El banco es pequeño.** Con 24 tareas, dos pasadas idénticas del 27B dan 21 y 18: ninguna
-  ablación es significativa. Hacen falta más tareas, y varias pasadas por sistema.
+- **El banco es pequeño.** Con 24 tareas, cuatro pasadas idénticas del 27B van de 18 a 22: ninguna
+  ablación de una sola pasada es significativa. Hacen falta más tareas.
 - **El motor tiene huecos.** Cubre la normativa estatal y unas pocas CCAA. `irpf_rental` sigue
   siendo el punto débil del 1,7B (2/50).
 - **Las palancas dependen del playbook.** Hay que curarlas a mano.

@@ -3449,3 +3449,35 @@ pasos en vez de 3) y `bash scripts/final/eval_multi.sh rlm 6` (6 pasos por ejecu
 - Con el 1,7B, que el 27B planifique es la mejor configuración con un modelo pequeño ejecutando
   (12/24), aunque cuesta más que el 27B solo, porque el 27B interviene igualmente. Tendría sentido
   si los ejecutores fueran locales y el 27B solo planificara: trabajo futuro.
+
+---
+
+### 2026-11-29 · Proyecto final · Pasadas repetidas: el ruido del banco
+
+**Qué queríamos saber.** Cuánto cambia el éxito entre dos ejecuciones idénticas. Dos pasadas del
+27B habían dado 21 y 18, y las ablaciones se movían en ese mismo rango.
+
+**Qué hicimos.** `scripts/final/eval_repeticiones.sh` y `eval_repeticiones2.sh`: 9 procesos a la
+vez (~45 GB de GPU; el 27B en el servicio central), configuración completa, sin cambiar nada.
+Tabla en `reports/final/resultados.md`, sección «Repeticiones». A las 22:00 se congeló lo que
+había: tres pasadas quedaron a medias y se cuentan con su N.
+
+**Qué pasó.**
+
+| Sistema | Pasadas | Total | IC 95 % |
+|---|---|---|---|
+| 1,7B base | 6 · 4 · 4 de 24 | 14/72 (19 %) | 12–30 % |
+| 1,7B SFT con trazas (#18) | 7/24 · 6/21 · 6/24 | 19/69 (28 %) | 18–39 % |
+| **Qwen3.8-27B** | 21 · 18 · 21 · 22 de 24 | **82/96 (85 %)** | 77–91 % |
+| 27B thinking | 22/24 · 6/9 | 28/33 (85 %) | 69–93 % |
+| Multi 27B (sintetizador con 6 pasos) | 22/24 · 20/23 | 42/47 (89 %) | 77–95 % |
+| Multi: el 27B planifica, el 1,7B ejecuta (6 pasos) | 12/24 · 2/11 | 14/35 (40 %) | 26–56 % |
+
+**Qué concluimos.**
+- El 18/24 de la 2.ª pasada del 27B era la pasada baja: entre pasadas, el ruido es de unas 4 tareas.
+- La conclusión principal aguanta con los intervalos agregados: 27B 77–91 % frente al 1,7B
+  entrenado 18–39 %, sin solaparse. El #18 sigue por encima de base (28 % frente a 19 %), pero los
+  intervalos se solapan.
+- El 12/24 del multiagente con el 1,7B fue optimista: la 2.ª pasada va 2/11. Hay que tratarlo como
+  «entre el 26 y el 56 %», no como 50 %.
+- Thinking y multiagente con el 27B: iguales al 27B solo dentro del ruido.

@@ -167,7 +167,7 @@ motor · el RAG descubre palancas, 56 % de acierto.
 ### 13 · Ablaciones (1:10)
 **Se ve:** la tabla de ablaciones.
 
-> ¿Qué aporta cada pieza? Quitamos el auditor, el playbook y el expediente anclado. Con el 27B, quitar el playbook lo deja igual (21) y quitar el expediente lo baja a 18. Pero cuidado: repetimos la evaluación completa del 27B sin cambiar nada y salió 18. Con 24 tareas, el ruido es de unas tres tareas, así que ninguna ablación es significativa, y lo decimos así. La medida que sí es nítida es la del auditor: sin él, el 27B acierta casi lo mismo, pero 21 de sus 24 respuestas llevan alguna cifra que ninguna herramienta calculó, restas y sumas hechas de cabeza. Con el auditor, una.
+> ¿Qué aporta cada pieza? Quitamos el auditor, el playbook y el expediente anclado. Con el 27B, quitar el playbook lo deja igual (21) y quitar el expediente lo baja a 18. Pero cuidado: repetimos la evaluación completa del 27B cuatro veces sin cambiar nada y salió 21, 18, 21 y 22. Con 24 tareas, el ruido es de unas tres tareas, así que ninguna ablación es significativa, y lo decimos así. La medida que sí es nítida es la del auditor: sin él, el 27B acierta casi lo mismo, pero 21 de sus 24 respuestas llevan alguna cifra que ninguna herramienta calculó, restas y sumas hechas de cabeza. Con el auditor, una.
 > Y una cosa que conviene decir claro: el auditor **no está para subir el éxito**. Está para que
 > ninguna cifra entregada salga del modelo. Sin auditor, los modelos pequeños entregan cifras
 > que ninguna herramienta calculó.

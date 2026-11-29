@@ -68,12 +68,12 @@ Pasadas idénticas del mismo sistema: la diferencia entre ellas es el ruido de m
 
 | Sistema | Pasadas | Total | IC 95 % del total |
 |---|---|---|---|
-| Qwen3-1.7B base | 6/24 · 1/2 | 7/26 (27 %) | 14–46 % |
-| 1,7B SFT con trazas del agente (#18) | 7/24 · 0/2 | 7/26 (27 %) | 14–46 % |
-| Qwen3.8-27B | 21/24 · 18/24 · 3/3 · 2/2 | 44/53 (83 %) | 71–91 % |
-| Qwen3.8-27B thinking | 22/24 | 22/24 (92 %) | 74–98 % |
-| Multi · 27B (sintetizador 6 pasos) | 22/24 · 1/1 | 23/25 (92 %) | 75–98 % |
-| Multi · 27B planifica, 1,7B #18 ejecuta (6 pasos) | 12/24 | 12/24 (50 %) | 31–69 % |
+| Qwen3-1.7B base | 6/24 · 4/24 · 4/24 | 14/72 (19 %) | 12–30 % |
+| 1,7B SFT con trazas del agente (#18) | 7/24 · 6/21 · 6/24 | 19/69 (28 %) | 18–39 % |
+| Qwen3.8-27B | 21/24 · 18/24 · 21/24 · 22/24 | 82/96 (85 %) | 77–91 % |
+| Qwen3.8-27B thinking | 22/24 · 6/9 | 28/33 (85 %) | 69–93 % |
+| Multi · 27B (sintetizador 6 pasos) | 22/24 · 20/23 | 42/47 (89 %) | 77–95 % |
+| Multi · 27B planifica, 1,7B #18 ejecuta (6 pasos) | 12/24 · 2/11 | 14/35 (40 %) | 26–56 % |
 
 ## McNemar exacto (mismas tareas, full)
 
