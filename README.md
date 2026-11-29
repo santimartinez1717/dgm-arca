@@ -16,6 +16,12 @@ puedo hacer legalmente para que me salga mejor?* Le pegas una lista de pisos y t
   frente al RDL 29/2026, una rebaja de la renta, rehabilitar antes de alquilar, cuánto ofrecer;
 - qué parece un atajo y es fraude, para advertirte.
 
+![Demo: el visor de trazas resolviendo una tarea del IRPF](docs/fase4/demo.gif)
+
+*El visor de trazas (`agent/ui.py`) con el cerebro `rlm`. Un contrato de 2023 conserva la
+reducción del 60 % del IRPF: el agente guarda el piso, el motor calcula la cuota (696,42 €) y el
+auditor aprueba la respuesta porque cada cifra sale de una herramienta.*
+
 ## La idea
 
 **El modelo decide qué mirar; el motor pone todos los números; el auditor no deja pasar ninguno
