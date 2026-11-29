@@ -157,8 +157,8 @@ motor · el RAG descubre palancas, 56 % de acierto.
 
 > Este es el resultado principal. En el eje horizontal, el coste en tokens; en el vertical, el
 > éxito. Los modelos de 1,7B se quedan entre el 8 y el 29 %. El mejor es el que entrenamos con
-> trazas del propio agente: {{RLM18}}. El **27B sin entrenar** llega al **{{BIG}}**, con McNemar
-> p = {{P_BIG}} frente al mejor 1,7B. A cambio, cuesta {{COSTE_RATIO}} veces más por tarea.
+> trazas del propio agente: 7 de 24, un 29 %. El **27B sin entrenar** llega al **88 %, 21 de 24**, con McNemar
+> p = 0,001 frente al mejor 1,7B. A cambio, cuesta unas cinco veces más por tarea.
 >
 > Hay una lección que no esperábamos: **entrenar para el formato equivocado empeora el agente**.
 > El GRPO de la fase 1 sube del 10 al 47 % en problemas sueltos, pero dentro del agente baja al
@@ -167,7 +167,7 @@ motor · el RAG descubre palancas, 56 % de acierto.
 ### 13 · Ablaciones (1:10)
 **Se ve:** la tabla de ablaciones.
 
-> ¿Qué aporta cada pieza? Quitamos el auditor, el playbook y el expediente anclado. {{ABLACIONES}}
+> ¿Qué aporta cada pieza? Quitamos el auditor, el playbook y el expediente anclado. Con el 27B, quitar el playbook lo deja igual (21) y quitar el expediente lo baja a 18. Pero cuidado: repetimos la evaluación completa del 27B sin cambiar nada y salió 18. Con 24 tareas, el ruido es de unas tres tareas, así que ninguna ablación es significativa, y lo decimos así. La medida que sí es nítida es la del auditor: sin él, el 27B acierta casi lo mismo, pero 21 de sus 24 respuestas llevan alguna cifra que ninguna herramienta calculó, restas y sumas hechas de cabeza. Con el auditor, una.
 > Y una cosa que conviene decir claro: el auditor **no está para subir el éxito**. Está para que
 > ninguna cifra entregada salga del modelo. Sin auditor, los modelos pequeños entregan cifras
 > que ninguna herramienta calculó.
@@ -175,7 +175,7 @@ motor · el RAG descubre palancas, 56 % de acierto.
 ### 14 · Agente único frente a multiagente (1:10)
 **Se ve:** las filas «único» y «multi» de la tabla, con tokens y segundos.
 
-> {{MULTI}} El planificador del 27B a veces divide una tarea que no hacía falta dividir: en el
+> ¿Y el multiagente? Con el 27B en todos los roles saca 17 de 24, menos que el agente único, y con el doble de tokens. Mirando los fallos, cinco de siete eran del sintetizador: en vez de redactar, volvía a llamar herramientas y se quedaba sin sus tres pasos. Con seis pasos, ⟦S6_SPEECH⟧. Con el 1,7B de ejecutor, 7 de 24: igual que solo. La conclusión es que estas tareas son de un solo hilo y repartirlas no ayuda. El planificador del 27B a veces divide una tarea que no hacía falta dividir: en el
 > cribado lanzó tres subagentes que repitieron el mismo cálculo. Y descubrimos un límite del
 > auditor: con el 1,7B de ejecutor, la respuesta afirmó que pasaban pisos que la herramienta
 > había descartado. Los números existían en la observación, así que el auditor la dejó pasar.
