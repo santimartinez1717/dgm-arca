@@ -187,16 +187,148 @@ class HFBrain:
         return text, int(prompt_tokens), int(new_tokens.shape[0])
 
 
+def _call_text(name: str, arguments: Any) -> str:
+    if isinstance(arguments, str):
+        try:
+            arguments = json.loads(arguments)
+        except json.JSONDecodeError:
+            pass
+    body = json.dumps({"name": name, "arguments": arguments}, ensure_ascii=False)
+    return f"<tool_call>\n{body}\n</tool_call>"
+
+
+def to_openai_messages(messages: list[dict[str, Any]]) -> list[dict]:
+    """The loop's history in the OpenAI format a vLLM server with a tool parser expects.
+
+    The loop keeps tool calls as dicts without ids and observations as ``role="tool"`` in the
+    same order: each observation gets the id of the call it answers. An observation with no
+    call left to answer (the memory summarised it away) goes as a user turn.
+    """
+    out: list[dict] = []
+    pending: list[str] = []
+    for i, message in enumerate(messages):
+        role, content = message["role"], message.get("content") or ""
+        if role == "assistant" and message.get("tool_calls"):
+            calls = []
+            for j, call in enumerate(message["tool_calls"]):
+                arguments = call["function"]["arguments"]
+                if not isinstance(arguments, str):
+                    arguments = json.dumps(arguments, ensure_ascii=False)
+                calls.append(
+                    {
+                        "id": f"call_{i}_{j}",
+                        "type": "function",
+                        "function": {"name": call["function"]["name"], "arguments": arguments},
+                    }
+                )
+            pending = [c["id"] for c in calls]
+            out.append({"role": "assistant", "content": content or None, "tool_calls": calls})
+        elif role == "tool":
+            if pending:
+                out.append({"role": "tool", "tool_call_id": pending.pop(0), "content": content})
+            else:
+                out.append(
+                    {"role": "user", "content": f"<tool_response>\n{content}\n</tool_response>"}
+                )
+        else:
+            pending = []
+            out.append({"role": role, "content": content})
+    return out
+
+
+@dataclass
+class EndpointBrain:
+    """A model behind an OpenAI-compatible server: the course's Qwen3.8-27B-FP8 service.
+
+    The server parses the model's tool calls itself (vLLM's tool parser) and returns them as
+    structured ``tool_calls``; they are written back as ``<tool_call>`` text so the loop parses
+    them like the local brains'.
+    """
+
+    url: str
+    model: str
+    api_key: str = ""
+    enable_thinking: bool = False
+    max_new_tokens: int = 2048
+    timeout_s: float = 300.0
+    label: str = "big"
+    latencies: list[float] = field(default_factory=list)
+
+    @property
+    def name(self) -> str:
+        return f"{self.model} @ {self.label}" + (" (thinking)" if self.enable_thinking else "")
+
+    def count_tokens(self, text: str) -> int:
+        return len(text) // 4
+
+    def payload(self, messages: list[dict[str, Any]], tools: list[dict] | None) -> dict:
+        return {
+            "model": self.model,
+            "messages": to_openai_messages(messages),
+            **({"tools": tools} if tools else {}),
+            "max_tokens": self.max_new_tokens,
+            "temperature": 0.0,
+            "chat_template_kwargs": {"enable_thinking": self.enable_thinking},
+        }
+
+    def generate(
+        self, messages: list[dict[str, Any]], tools: list[dict] | None
+    ) -> tuple[str, int, int]:
+        import time
+
+        import httpx
+
+        headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
+        started = time.perf_counter()
+        reply = httpx.post(
+            f"{self.url.rstrip('/')}/chat/completions",
+            json=self.payload(messages, tools),
+            headers=headers,
+            timeout=self.timeout_s,
+        )
+        reply.raise_for_status()
+        self.latencies.append(time.perf_counter() - started)
+        return parse_completion(reply.json())
+
+
+def parse_completion(body: dict) -> tuple[str, int, int]:
+    """Text (thinking, content and tool calls), prompt tokens and completion tokens."""
+    message = body["choices"][0]["message"]
+    text = message.get("content") or ""
+    reasoning = message.get("reasoning_content") or message.get("reasoning")
+    if reasoning:
+        text = f"<think>{reasoning}</think>\n{text}"
+    for call in message.get("tool_calls") or []:
+        text += "\n" + _call_text(call["function"]["name"], call["function"]["arguments"])
+    usage = body.get("usage") or {}
+    return text, int(usage.get("prompt_tokens", 0)), int(usage.get("completion_tokens", 0))
+
+
 def _env_int(name: str, default: int) -> int:
     return int(os.environ.get(name, default))
 
 
-def brains_from_env() -> dict[str, HFBrain]:
-    """The three brains of the spec: one Qwen3-1.7B, adapter and thinking per brain."""
+def brains_from_env() -> dict[str, Brain]:
+    """The three brains of the spec (one Qwen3-1.7B, adapter and thinking per brain), plus
+    ``big`` and ``big_thinking`` when ``UMBRAL_BIG_URL`` points at the course's 27B service."""
     model = os.environ.get("ARCA_AGENT_MODEL", "Qwen/Qwen3-1.7B")
     adapter = os.environ.get("ARCA_AGENT_RLM_ADAPTER") or os.environ.get("ARCA_RLM_ADAPTER", "")
     max_new = _env_int("ARCA_AGENT_MAX_NEW_TOKENS", 1024)
+    big: dict[str, Brain] = {}
+    if url := os.environ.get("UMBRAL_BIG_URL"):
+        common = {
+            "url": url,
+            "model": os.environ.get("UMBRAL_BIG_MODEL", "Qwen3.8-27B-FP8"),
+            "api_key": os.environ.get("UMBRAL_BIG_KEY", ""),
+        }
+        big = {
+            "big": EndpointBrain(**common, max_new_tokens=max_new * 2),
+            "big_thinking": EndpointBrain(
+                **common, enable_thinking=True, max_new_tokens=8192, label="big_thinking"
+            ),
+        }
     return {
+        **big,
         "base": HFBrain(model, max_new_tokens=max_new),
         "rlm": HFBrain(model, adapter_path=adapter or None, max_new_tokens=max_new),
         "thinking": HFBrain(
