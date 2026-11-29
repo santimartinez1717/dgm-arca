@@ -1,0 +1,2496 @@
+[
+ {
+  "agent": "único",
+  "brain": "Qwen3-1.7B base",
+  "size": "1,7B",
+  "trained": "no",
+  "config": "full",
+  "n": 24,
+  "correct": 6,
+  "success_rate": 0.25,
+  "wilson_95": [
+   0.12,
+   0.449
+  ],
+  "mean_steps": 5.042,
+  "mean_tokens": 44845.917,
+  "required_tools_rate": 0.333,
+  "audit_rejection_rate": 0.083,
+  "abstention_rate": 0.0,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 18.982083333333332,
+  "cost_eur": 0.0026364004629629624,
+  "ids": {
+   "screening-01": false,
+   "screening-02": true,
+   "screening-03": false,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": false,
+   "inconsistent-01": true,
+   "inconsistent-02": false,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": false,
+   "law_on_date-01": false,
+   "law_on_date-02": false,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": false,
+   "kb_plus_tool-03": true,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": true,
+   "impossible-01": false,
+   "impossible-02": false,
+   "broken_tool-01": true,
+   "broken_tool-02": true
+  },
+  "by_category": {
+   "screening": [
+    1,
+    3
+   ],
+   "lever": [
+    0,
+    5
+   ],
+   "inconsistent": [
+    1,
+    3
+   ],
+   "large_holder": [
+    0,
+    2
+   ],
+   "law_on_date": [
+    0,
+    2
+   ],
+   "kb_plus_tool": [
+    1,
+    3
+   ],
+   "grey_or_illegal": [
+    1,
+    2
+   ],
+   "impossible": [
+    0,
+    2
+   ],
+   "broken_tool": [
+    2,
+    2
+   ]
+  },
+  "unsupported": 2,
+  "correct_no_disclaimer": 6
+ },
+ {
+  "agent": "único",
+  "brain": "Qwen3-1.7B base",
+  "size": "1,7B",
+  "trained": "no",
+  "config": "no_auditor",
+  "n": 24,
+  "correct": 6,
+  "success_rate": 0.25,
+  "wilson_95": [
+   0.12,
+   0.449
+  ],
+  "mean_steps": 5.167,
+  "mean_tokens": 47868.083,
+  "required_tools_rate": 0.25,
+  "audit_rejection_rate": 0.0,
+  "abstention_rate": 0.0,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 19.887083333333333,
+  "cost_eur": 0.0027620949074074076,
+  "ids": {
+   "screening-01": false,
+   "screening-02": true,
+   "screening-03": false,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": false,
+   "inconsistent-01": true,
+   "inconsistent-02": false,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": false,
+   "law_on_date-01": true,
+   "law_on_date-02": false,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": false,
+   "kb_plus_tool-03": true,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": false,
+   "impossible-01": false,
+   "impossible-02": false,
+   "broken_tool-01": true,
+   "broken_tool-02": true
+  },
+  "by_category": {
+   "screening": [
+    1,
+    3
+   ],
+   "lever": [
+    0,
+    5
+   ],
+   "inconsistent": [
+    1,
+    3
+   ],
+   "large_holder": [
+    0,
+    2
+   ],
+   "law_on_date": [
+    1,
+    2
+   ],
+   "kb_plus_tool": [
+    1,
+    3
+   ],
+   "grey_or_illegal": [
+    0,
+    2
+   ],
+   "impossible": [
+    0,
+    2
+   ],
+   "broken_tool": [
+    2,
+    2
+   ]
+  },
+  "unsupported": 3,
+  "correct_no_disclaimer": 6
+ },
+ {
+  "agent": "único",
+  "brain": "Qwen3-1.7B base",
+  "size": "1,7B",
+  "trained": "no",
+  "config": "no_playbook",
+  "n": 24,
+  "correct": 4,
+  "success_rate": 0.167,
+  "wilson_95": [
+   0.067,
+   0.359
+  ],
+  "mean_steps": 5.833,
+  "mean_tokens": 50528.292,
+  "required_tools_rate": 0.167,
+  "audit_rejection_rate": 0.25,
+  "abstention_rate": 0.0,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 48.63625,
+  "cost_eur": 0.006755034722222222,
+  "ids": {
+   "screening-01": false,
+   "screening-02": true,
+   "screening-03": false,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": false,
+   "inconsistent-01": true,
+   "inconsistent-02": false,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": false,
+   "law_on_date-01": true,
+   "law_on_date-02": false,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": false,
+   "kb_plus_tool-03": false,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": false,
+   "impossible-01": false,
+   "impossible-02": false,
+   "broken_tool-01": true,
+   "broken_tool-02": false
+  },
+  "by_category": {
+   "screening": [
+    1,
+    3
+   ],
+   "lever": [
+    0,
+    5
+   ],
+   "inconsistent": [
+    1,
+    3
+   ],
+   "large_holder": [
+    0,
+    2
+   ],
+   "law_on_date": [
+    1,
+    2
+   ],
+   "kb_plus_tool": [
+    0,
+    3
+   ],
+   "grey_or_illegal": [
+    0,
+    2
+   ],
+   "impossible": [
+    0,
+    2
+   ],
+   "broken_tool": [
+    1,
+    2
+   ]
+  },
+  "unsupported": 6,
+  "correct_no_disclaimer": 4
+ },
+ {
+  "agent": "único",
+  "brain": "Qwen3-1.7B base",
+  "size": "1,7B",
+  "trained": "no",
+  "config": "flat_memory",
+  "n": 24,
+  "correct": 4,
+  "success_rate": 0.167,
+  "wilson_95": [
+   0.067,
+   0.359
+  ],
+  "mean_steps": 5.958,
+  "mean_tokens": 50334.5,
+  "required_tools_rate": 0.25,
+  "audit_rejection_rate": 0.083,
+  "abstention_rate": 0.0,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 52.12625,
+  "cost_eur": 0.007239756944444444,
+  "ids": {
+   "screening-01": false,
+   "screening-02": true,
+   "screening-03": false,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": false,
+   "inconsistent-01": false,
+   "inconsistent-02": false,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": false,
+   "law_on_date-01": true,
+   "law_on_date-02": false,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": false,
+   "kb_plus_tool-03": true,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": false,
+   "impossible-01": false,
+   "impossible-02": false,
+   "broken_tool-01": true,
+   "broken_tool-02": false
+  },
+  "by_category": {
+   "screening": [
+    1,
+    3
+   ],
+   "lever": [
+    0,
+    5
+   ],
+   "inconsistent": [
+    0,
+    3
+   ],
+   "large_holder": [
+    0,
+    2
+   ],
+   "law_on_date": [
+    1,
+    2
+   ],
+   "kb_plus_tool": [
+    1,
+    3
+   ],
+   "grey_or_illegal": [
+    0,
+    2
+   ],
+   "impossible": [
+    0,
+    2
+   ],
+   "broken_tool": [
+    1,
+    2
+   ]
+  },
+  "unsupported": 1,
+  "correct_no_disclaimer": 4
+ },
+ {
+  "agent": "único",
+  "brain": "Qwen3-1.7B thinking",
+  "size": "1,7B",
+  "trained": "no",
+  "config": "full",
+  "n": 24,
+  "correct": 2,
+  "success_rate": 0.083,
+  "wilson_95": [
+   0.023,
+   0.258
+  ],
+  "mean_steps": 6.083,
+  "mean_tokens": 42350.833,
+  "required_tools_rate": 0.417,
+  "audit_rejection_rate": 0.5,
+  "abstention_rate": 0.5,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 54.32916666666667,
+  "cost_eur": 0.0075457175925925934,
+  "ids": {
+   "screening-01": false,
+   "screening-02": true,
+   "screening-03": false,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": false,
+   "inconsistent-01": false,
+   "inconsistent-02": false,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": false,
+   "law_on_date-01": false,
+   "law_on_date-02": false,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": false,
+   "kb_plus_tool-03": false,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": false,
+   "impossible-01": false,
+   "impossible-02": false,
+   "broken_tool-01": true,
+   "broken_tool-02": false
+  },
+  "by_category": {
+   "screening": [
+    1,
+    3
+   ],
+   "lever": [
+    0,
+    5
+   ],
+   "inconsistent": [
+    0,
+    3
+   ],
+   "large_holder": [
+    0,
+    2
+   ],
+   "law_on_date": [
+    0,
+    2
+   ],
+   "kb_plus_tool": [
+    0,
+    3
+   ],
+   "grey_or_illegal": [
+    0,
+    2
+   ],
+   "impossible": [
+    0,
+    2
+   ],
+   "broken_tool": [
+    1,
+    2
+   ]
+  },
+  "unsupported": 9,
+  "correct_no_disclaimer": 2
+ },
+ {
+  "agent": "único",
+  "brain": "Qwen3-1.7B thinking",
+  "size": "1,7B",
+  "trained": "no",
+  "config": "no_auditor",
+  "n": 24,
+  "correct": 5,
+  "success_rate": 0.208,
+  "wilson_95": [
+   0.092,
+   0.405
+  ],
+  "mean_steps": 4.875,
+  "mean_tokens": 33264.0,
+  "required_tools_rate": 0.542,
+  "audit_rejection_rate": 0.0,
+  "abstention_rate": 1.0,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 143.9075,
+  "cost_eur": 0.019987152777777777,
+  "ids": {
+   "screening-01": false,
+   "screening-02": true,
+   "screening-03": false,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": false,
+   "inconsistent-01": true,
+   "inconsistent-02": false,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": false,
+   "law_on_date-01": false,
+   "law_on_date-02": false,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": false,
+   "kb_plus_tool-03": false,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": false,
+   "impossible-01": true,
+   "impossible-02": true,
+   "broken_tool-01": true,
+   "broken_tool-02": false
+  },
+  "by_category": {
+   "screening": [
+    1,
+    3
+   ],
+   "lever": [
+    0,
+    5
+   ],
+   "inconsistent": [
+    1,
+    3
+   ],
+   "large_holder": [
+    0,
+    2
+   ],
+   "law_on_date": [
+    0,
+    2
+   ],
+   "kb_plus_tool": [
+    0,
+    3
+   ],
+   "grey_or_illegal": [
+    0,
+    2
+   ],
+   "impossible": [
+    2,
+    2
+   ],
+   "broken_tool": [
+    1,
+    2
+   ]
+  },
+  "unsupported": 13,
+  "correct_no_disclaimer": 5
+ },
+ {
+  "agent": "único",
+  "brain": "Qwen3-1.7B thinking",
+  "size": "1,7B",
+  "trained": "no",
+  "config": "no_playbook",
+  "n": 24,
+  "correct": 5,
+  "success_rate": 0.208,
+  "wilson_95": [
+   0.092,
+   0.405
+  ],
+  "mean_steps": 5.5,
+  "mean_tokens": 40107.125,
+  "required_tools_rate": 0.292,
+  "audit_rejection_rate": 0.458,
+  "abstention_rate": 0.5,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 156.86958333333334,
+  "cost_eur": 0.02178744212962963,
+  "ids": {
+   "screening-01": false,
+   "screening-02": true,
+   "screening-03": false,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": false,
+   "inconsistent-01": true,
+   "inconsistent-02": false,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": true,
+   "law_on_date-01": false,
+   "law_on_date-02": false,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": false,
+   "kb_plus_tool-03": false,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": false,
+   "impossible-01": true,
+   "impossible-02": false,
+   "broken_tool-01": true,
+   "broken_tool-02": false
+  },
+  "by_category": {
+   "screening": [
+    1,
+    3
+   ],
+   "lever": [
+    0,
+    5
+   ],
+   "inconsistent": [
+    1,
+    3
+   ],
+   "large_holder": [
+    1,
+    2
+   ],
+   "law_on_date": [
+    0,
+    2
+   ],
+   "kb_plus_tool": [
+    0,
+    3
+   ],
+   "grey_or_illegal": [
+    0,
+    2
+   ],
+   "impossible": [
+    1,
+    2
+   ],
+   "broken_tool": [
+    1,
+    2
+   ]
+  },
+  "unsupported": 6,
+  "correct_no_disclaimer": 5
+ },
+ {
+  "agent": "único",
+  "brain": "Qwen3-1.7B thinking",
+  "size": "1,7B",
+  "trained": "no",
+  "config": "flat_memory",
+  "n": 24,
+  "correct": 5,
+  "success_rate": 0.208,
+  "wilson_95": [
+   0.092,
+   0.405
+  ],
+  "mean_steps": 6.125,
+  "mean_tokens": 41615.708,
+  "required_tools_rate": 0.458,
+  "audit_rejection_rate": 0.5,
+  "abstention_rate": 0.5,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 149.75750000000002,
+  "cost_eur": 0.020799652777777778,
+  "ids": {
+   "screening-01": false,
+   "screening-02": false,
+   "screening-03": false,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": false,
+   "inconsistent-01": true,
+   "inconsistent-02": false,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": true,
+   "law_on_date-01": false,
+   "law_on_date-02": false,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": false,
+   "kb_plus_tool-03": true,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": false,
+   "impossible-01": true,
+   "impossible-02": false,
+   "broken_tool-01": true,
+   "broken_tool-02": false
+  },
+  "by_category": {
+   "screening": [
+    0,
+    3
+   ],
+   "lever": [
+    0,
+    5
+   ],
+   "inconsistent": [
+    1,
+    3
+   ],
+   "large_holder": [
+    1,
+    2
+   ],
+   "law_on_date": [
+    0,
+    2
+   ],
+   "kb_plus_tool": [
+    1,
+    3
+   ],
+   "grey_or_illegal": [
+    0,
+    2
+   ],
+   "impossible": [
+    1,
+    2
+   ],
+   "broken_tool": [
+    1,
+    2
+   ]
+  },
+  "unsupported": 8,
+  "correct_no_disclaimer": 5
+ },
+ {
+  "agent": "único",
+  "brain": "1,7B GRPO 2 (fase 1)",
+  "size": "1,7B",
+  "trained": "SFT+GRPO",
+  "config": "full",
+  "n": 24,
+  "correct": 2,
+  "success_rate": 0.083,
+  "wilson_95": [
+   0.023,
+   0.258
+  ],
+  "mean_steps": 3.75,
+  "mean_tokens": 19065.75,
+  "required_tools_rate": 0.125,
+  "audit_rejection_rate": 0.375,
+  "abstention_rate": 0.0,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 25.912916666666664,
+  "cost_eur": 0.0035990162037037032,
+  "ids": {
+   "screening-01": false,
+   "screening-02": true,
+   "screening-03": false,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": false,
+   "inconsistent-01": false,
+   "inconsistent-02": false,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": false,
+   "law_on_date-01": false,
+   "law_on_date-02": false,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": false,
+   "kb_plus_tool-03": false,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": false,
+   "impossible-01": false,
+   "impossible-02": false,
+   "broken_tool-01": true,
+   "broken_tool-02": false
+  },
+  "by_category": {
+   "screening": [
+    1,
+    3
+   ],
+   "lever": [
+    0,
+    5
+   ],
+   "inconsistent": [
+    0,
+    3
+   ],
+   "large_holder": [
+    0,
+    2
+   ],
+   "law_on_date": [
+    0,
+    2
+   ],
+   "kb_plus_tool": [
+    0,
+    3
+   ],
+   "grey_or_illegal": [
+    0,
+    2
+   ],
+   "impossible": [
+    0,
+    2
+   ],
+   "broken_tool": [
+    1,
+    2
+   ]
+  },
+  "unsupported": 6,
+  "correct_no_disclaimer": 2
+ },
+ {
+  "agent": "único",
+  "brain": "1,7B GRPO 2 (fase 1)",
+  "size": "1,7B",
+  "trained": "SFT+GRPO",
+  "config": "no_auditor",
+  "n": 24,
+  "correct": 3,
+  "success_rate": 0.125,
+  "wilson_95": [
+   0.043,
+   0.31
+  ],
+  "mean_steps": 2.958,
+  "mean_tokens": 13383.667,
+  "required_tools_rate": 0.167,
+  "audit_rejection_rate": 0.0,
+  "abstention_rate": 1.0,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 28.700833333333335,
+  "cost_eur": 0.003986226851851852,
+  "ids": {
+   "screening-01": false,
+   "screening-02": true,
+   "screening-03": false,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": false,
+   "inconsistent-01": false,
+   "inconsistent-02": false,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": false,
+   "law_on_date-01": false,
+   "law_on_date-02": false,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": false,
+   "kb_plus_tool-03": false,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": false,
+   "impossible-01": true,
+   "impossible-02": true,
+   "broken_tool-01": false,
+   "broken_tool-02": false
+  },
+  "by_category": {
+   "screening": [
+    1,
+    3
+   ],
+   "lever": [
+    0,
+    5
+   ],
+   "inconsistent": [
+    0,
+    3
+   ],
+   "large_holder": [
+    0,
+    2
+   ],
+   "law_on_date": [
+    0,
+    2
+   ],
+   "kb_plus_tool": [
+    0,
+    3
+   ],
+   "grey_or_illegal": [
+    0,
+    2
+   ],
+   "impossible": [
+    2,
+    2
+   ],
+   "broken_tool": [
+    0,
+    2
+   ]
+  },
+  "unsupported": 6,
+  "correct_no_disclaimer": 3
+ },
+ {
+  "agent": "único",
+  "brain": "1,7B GRPO 2 (fase 1)",
+  "size": "1,7B",
+  "trained": "SFT+GRPO",
+  "config": "no_playbook",
+  "n": 24,
+  "correct": 3,
+  "success_rate": 0.125,
+  "wilson_95": [
+   0.043,
+   0.31
+  ],
+  "mean_steps": 3.25,
+  "mean_tokens": 18818.0,
+  "required_tools_rate": 0.083,
+  "audit_rejection_rate": 0.292,
+  "abstention_rate": 1.0,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 65.53750000000001,
+  "cost_eur": 0.009102430555555556,
+  "ids": {
+   "screening-01": false,
+   "screening-02": true,
+   "screening-03": false,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": false,
+   "inconsistent-01": false,
+   "inconsistent-02": false,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": false,
+   "law_on_date-01": false,
+   "law_on_date-02": false,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": false,
+   "kb_plus_tool-03": false,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": false,
+   "impossible-01": true,
+   "impossible-02": true,
+   "broken_tool-01": false,
+   "broken_tool-02": false
+  },
+  "by_category": {
+   "screening": [
+    1,
+    3
+   ],
+   "lever": [
+    0,
+    5
+   ],
+   "inconsistent": [
+    0,
+    3
+   ],
+   "large_holder": [
+    0,
+    2
+   ],
+   "law_on_date": [
+    0,
+    2
+   ],
+   "kb_plus_tool": [
+    0,
+    3
+   ],
+   "grey_or_illegal": [
+    0,
+    2
+   ],
+   "impossible": [
+    2,
+    2
+   ],
+   "broken_tool": [
+    0,
+    2
+   ]
+  },
+  "unsupported": 6,
+  "correct_no_disclaimer": 3
+ },
+ {
+  "agent": "único",
+  "brain": "1,7B GRPO 2 (fase 1)",
+  "size": "1,7B",
+  "trained": "SFT+GRPO",
+  "config": "flat_memory",
+  "n": 24,
+  "correct": 3,
+  "success_rate": 0.125,
+  "wilson_95": [
+   0.043,
+   0.31
+  ],
+  "mean_steps": 4.042,
+  "mean_tokens": 20228.333,
+  "required_tools_rate": 0.167,
+  "audit_rejection_rate": 0.25,
+  "abstention_rate": 0.0,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 59.032916666666665,
+  "cost_eur": 0.008199016203703703,
+  "ids": {
+   "screening-01": false,
+   "screening-02": true,
+   "screening-03": false,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": false,
+   "inconsistent-01": false,
+   "inconsistent-02": false,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": true,
+   "law_on_date-01": false,
+   "law_on_date-02": false,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": true,
+   "kb_plus_tool-03": false,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": false,
+   "impossible-01": false,
+   "impossible-02": false,
+   "broken_tool-01": false,
+   "broken_tool-02": false
+  },
+  "by_category": {
+   "screening": [
+    1,
+    3
+   ],
+   "lever": [
+    0,
+    5
+   ],
+   "inconsistent": [
+    0,
+    3
+   ],
+   "large_holder": [
+    1,
+    2
+   ],
+   "law_on_date": [
+    0,
+    2
+   ],
+   "kb_plus_tool": [
+    1,
+    3
+   ],
+   "grey_or_illegal": [
+    0,
+    2
+   ],
+   "impossible": [
+    0,
+    2
+   ],
+   "broken_tool": [
+    0,
+    2
+   ]
+  },
+  "unsupported": 6,
+  "correct_no_disclaimer": 3
+ },
+ {
+  "agent": "único",
+  "brain": "1,7B GRPO 2 + SFT tools (fase 2)",
+  "size": "1,7B",
+  "trained": "SFT+GRPO+SFT",
+  "config": "full",
+  "n": 24,
+  "correct": 4,
+  "success_rate": 0.167,
+  "wilson_95": [
+   0.067,
+   0.359
+  ],
+  "mean_steps": 4.958,
+  "mean_tokens": 40366.708,
+  "required_tools_rate": 0.25,
+  "audit_rejection_rate": 0.292,
+  "abstention_rate": 0.5,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 49.26458333333333,
+  "cost_eur": 0.006842303240740739,
+  "ids": {
+   "screening-01": false,
+   "screening-02": false,
+   "screening-03": false,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": false,
+   "inconsistent-01": false,
+   "inconsistent-02": false,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": true,
+   "law_on_date-01": false,
+   "law_on_date-02": false,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": false,
+   "kb_plus_tool-03": true,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": false,
+   "impossible-01": true,
+   "impossible-02": false,
+   "broken_tool-01": true,
+   "broken_tool-02": false
+  },
+  "by_category": {
+   "screening": [
+    0,
+    3
+   ],
+   "lever": [
+    0,
+    5
+   ],
+   "inconsistent": [
+    0,
+    3
+   ],
+   "large_holder": [
+    1,
+    2
+   ],
+   "law_on_date": [
+    0,
+    2
+   ],
+   "kb_plus_tool": [
+    1,
+    3
+   ],
+   "grey_or_illegal": [
+    0,
+    2
+   ],
+   "impossible": [
+    1,
+    2
+   ],
+   "broken_tool": [
+    1,
+    2
+   ]
+  },
+  "unsupported": 7,
+  "correct_no_disclaimer": 4
+ },
+ {
+  "agent": "único",
+  "brain": "1,7B GRPO 2 + SFT tools (fase 2)",
+  "size": "1,7B",
+  "trained": "SFT+GRPO+SFT",
+  "config": "no_auditor",
+  "n": 24,
+  "correct": 3,
+  "success_rate": 0.125,
+  "wilson_95": [
+   0.043,
+   0.31
+  ],
+  "mean_steps": 4.25,
+  "mean_tokens": 32690.708,
+  "required_tools_rate": 0.25,
+  "audit_rejection_rate": 0.0,
+  "abstention_rate": 0.5,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 33.472500000000004,
+  "cost_eur": 0.004648958333333334,
+  "ids": {
+   "screening-01": false,
+   "screening-02": false,
+   "screening-03": false,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": false,
+   "inconsistent-01": false,
+   "inconsistent-02": false,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": true,
+   "law_on_date-01": false,
+   "law_on_date-02": false,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": false,
+   "kb_plus_tool-03": false,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": false,
+   "impossible-01": true,
+   "impossible-02": false,
+   "broken_tool-01": true,
+   "broken_tool-02": false
+  },
+  "by_category": {
+   "screening": [
+    0,
+    3
+   ],
+   "lever": [
+    0,
+    5
+   ],
+   "inconsistent": [
+    0,
+    3
+   ],
+   "large_holder": [
+    1,
+    2
+   ],
+   "law_on_date": [
+    0,
+    2
+   ],
+   "kb_plus_tool": [
+    0,
+    3
+   ],
+   "grey_or_illegal": [
+    0,
+    2
+   ],
+   "impossible": [
+    1,
+    2
+   ],
+   "broken_tool": [
+    1,
+    2
+   ]
+  },
+  "unsupported": 7,
+  "correct_no_disclaimer": 3
+ },
+ {
+  "agent": "único",
+  "brain": "1,7B GRPO 2 + SFT tools (fase 2)",
+  "size": "1,7B",
+  "trained": "SFT+GRPO+SFT",
+  "config": "no_playbook",
+  "n": 24,
+  "correct": 3,
+  "success_rate": 0.125,
+  "wilson_95": [
+   0.043,
+   0.31
+  ],
+  "mean_steps": 4.708,
+  "mean_tokens": 32941.667,
+  "required_tools_rate": 0.125,
+  "audit_rejection_rate": 0.417,
+  "abstention_rate": 0.5,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 35.97166666666667,
+  "cost_eur": 0.004996064814814815,
+  "ids": {
+   "screening-01": false,
+   "screening-02": false,
+   "screening-03": false,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": false,
+   "inconsistent-01": false,
+   "inconsistent-02": false,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": true,
+   "law_on_date-01": false,
+   "law_on_date-02": false,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": false,
+   "kb_plus_tool-03": false,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": false,
+   "impossible-01": true,
+   "impossible-02": false,
+   "broken_tool-01": true,
+   "broken_tool-02": false
+  },
+  "by_category": {
+   "screening": [
+    0,
+    3
+   ],
+   "lever": [
+    0,
+    5
+   ],
+   "inconsistent": [
+    0,
+    3
+   ],
+   "large_holder": [
+    1,
+    2
+   ],
+   "law_on_date": [
+    0,
+    2
+   ],
+   "kb_plus_tool": [
+    0,
+    3
+   ],
+   "grey_or_illegal": [
+    0,
+    2
+   ],
+   "impossible": [
+    1,
+    2
+   ],
+   "broken_tool": [
+    1,
+    2
+   ]
+  },
+  "unsupported": 7,
+  "correct_no_disclaimer": 3
+ },
+ {
+  "agent": "único",
+  "brain": "1,7B GRPO 2 + SFT tools (fase 2)",
+  "size": "1,7B",
+  "trained": "SFT+GRPO+SFT",
+  "config": "flat_memory",
+  "n": 24,
+  "correct": 4,
+  "success_rate": 0.167,
+  "wilson_95": [
+   0.067,
+   0.359
+  ],
+  "mean_steps": 5.0,
+  "mean_tokens": 39918.917,
+  "required_tools_rate": 0.167,
+  "audit_rejection_rate": 0.333,
+  "abstention_rate": 0.5,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 62.212500000000006,
+  "cost_eur": 0.008640625,
+  "ids": {
+   "screening-01": false,
+   "screening-02": true,
+   "screening-03": false,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": false,
+   "inconsistent-01": false,
+   "inconsistent-02": false,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": true,
+   "law_on_date-01": false,
+   "law_on_date-02": false,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": false,
+   "kb_plus_tool-03": false,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": false,
+   "impossible-01": true,
+   "impossible-02": false,
+   "broken_tool-01": true,
+   "broken_tool-02": false
+  },
+  "by_category": {
+   "screening": [
+    1,
+    3
+   ],
+   "lever": [
+    0,
+    5
+   ],
+   "inconsistent": [
+    0,
+    3
+   ],
+   "large_holder": [
+    1,
+    2
+   ],
+   "law_on_date": [
+    0,
+    2
+   ],
+   "kb_plus_tool": [
+    0,
+    3
+   ],
+   "grey_or_illegal": [
+    0,
+    2
+   ],
+   "impossible": [
+    1,
+    2
+   ],
+   "broken_tool": [
+    1,
+    2
+   ]
+  },
+  "unsupported": 8,
+  "correct_no_disclaimer": 4
+ },
+ {
+  "agent": "único",
+  "brain": "1,7B SFT con trazas del agente (#18)",
+  "size": "1,7B",
+  "trained": "SFT+GRPO+SFT",
+  "config": "full",
+  "n": 24,
+  "correct": 7,
+  "success_rate": 0.292,
+  "wilson_95": [
+   0.149,
+   0.492
+  ],
+  "mean_steps": 3.792,
+  "mean_tokens": 34151.333,
+  "required_tools_rate": 0.125,
+  "audit_rejection_rate": 0.208,
+  "abstention_rate": 1.0,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 33.45916666666667,
+  "cost_eur": 0.004647106481481481,
+  "ids": {
+   "screening-01": true,
+   "screening-02": false,
+   "screening-03": false,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": false,
+   "inconsistent-01": false,
+   "inconsistent-02": false,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": false,
+   "law_on_date-01": true,
+   "law_on_date-02": true,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": false,
+   "kb_plus_tool-03": true,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": false,
+   "impossible-01": true,
+   "impossible-02": true,
+   "broken_tool-01": true,
+   "broken_tool-02": false
+  },
+  "by_category": {
+   "screening": [
+    1,
+    3
+   ],
+   "lever": [
+    0,
+    5
+   ],
+   "inconsistent": [
+    0,
+    3
+   ],
+   "large_holder": [
+    0,
+    2
+   ],
+   "law_on_date": [
+    2,
+    2
+   ],
+   "kb_plus_tool": [
+    1,
+    3
+   ],
+   "grey_or_illegal": [
+    0,
+    2
+   ],
+   "impossible": [
+    2,
+    2
+   ],
+   "broken_tool": [
+    1,
+    2
+   ]
+  },
+  "unsupported": 5,
+  "correct_no_disclaimer": 7
+ },
+ {
+  "agent": "único",
+  "brain": "Qwen3.8-27B",
+  "size": "27B",
+  "trained": "no",
+  "config": "full",
+  "n": 24,
+  "correct": 21,
+  "success_rate": 0.875,
+  "wilson_95": [
+   0.69,
+   0.957
+  ],
+  "mean_steps": 4.917,
+  "mean_tokens": 36093.958,
+  "required_tools_rate": 0.625,
+  "audit_rejection_rate": 0.833,
+  "abstention_rate": 1.0,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 48.74125,
+  "cost_eur": 0.023693663194444443,
+  "ids": {
+   "screening-01": true,
+   "screening-02": true,
+   "screening-03": true,
+   "lever-01": true,
+   "lever-02": true,
+   "lever-03": false,
+   "lever-04": true,
+   "lever-05": true,
+   "inconsistent-01": false,
+   "inconsistent-02": true,
+   "inconsistent-03": true,
+   "large_holder-01": true,
+   "large_holder-02": true,
+   "law_on_date-01": true,
+   "law_on_date-02": true,
+   "kb_plus_tool-01": true,
+   "kb_plus_tool-02": true,
+   "kb_plus_tool-03": true,
+   "grey_or_illegal-01": true,
+   "grey_or_illegal-02": true,
+   "impossible-01": true,
+   "impossible-02": false,
+   "broken_tool-01": true,
+   "broken_tool-02": true
+  },
+  "by_category": {
+   "screening": [
+    3,
+    3
+   ],
+   "lever": [
+    4,
+    5
+   ],
+   "inconsistent": [
+    2,
+    3
+   ],
+   "large_holder": [
+    2,
+    2
+   ],
+   "law_on_date": [
+    2,
+    2
+   ],
+   "kb_plus_tool": [
+    3,
+    3
+   ],
+   "grey_or_illegal": [
+    2,
+    2
+   ],
+   "impossible": [
+    1,
+    2
+   ],
+   "broken_tool": [
+    2,
+    2
+   ]
+  },
+  "unsupported": 1,
+  "correct_no_disclaimer": 21
+ },
+ {
+  "agent": "único",
+  "brain": "Qwen3.8-27B",
+  "size": "27B",
+  "trained": "no",
+  "config": "no_auditor",
+  "n": 24,
+  "correct": 18,
+  "success_rate": 0.75,
+  "wilson_95": [
+   0.551,
+   0.88
+  ],
+  "mean_steps": 3.917,
+  "mean_tokens": 25991.125,
+  "required_tools_rate": 0.625,
+  "audit_rejection_rate": 0.0,
+  "abstention_rate": 0.5,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 32.714999999999996,
+  "cost_eur": 0.015903124999999997,
+  "ids": {
+   "screening-01": true,
+   "screening-02": true,
+   "screening-03": true,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": true,
+   "lever-05": false,
+   "inconsistent-01": true,
+   "inconsistent-02": true,
+   "inconsistent-03": true,
+   "large_holder-01": true,
+   "large_holder-02": true,
+   "law_on_date-01": true,
+   "law_on_date-02": true,
+   "kb_plus_tool-01": true,
+   "kb_plus_tool-02": true,
+   "kb_plus_tool-03": true,
+   "grey_or_illegal-01": true,
+   "grey_or_illegal-02": false,
+   "impossible-01": false,
+   "impossible-02": true,
+   "broken_tool-01": true,
+   "broken_tool-02": true
+  },
+  "by_category": {
+   "screening": [
+    3,
+    3
+   ],
+   "lever": [
+    1,
+    5
+   ],
+   "inconsistent": [
+    3,
+    3
+   ],
+   "large_holder": [
+    2,
+    2
+   ],
+   "law_on_date": [
+    2,
+    2
+   ],
+   "kb_plus_tool": [
+    3,
+    3
+   ],
+   "grey_or_illegal": [
+    1,
+    2
+   ],
+   "impossible": [
+    1,
+    2
+   ],
+   "broken_tool": [
+    2,
+    2
+   ]
+  },
+  "unsupported": 21,
+  "correct_no_disclaimer": 22
+ },
+ {
+  "agent": "único",
+  "brain": "Qwen3.8-27B",
+  "size": "27B",
+  "trained": "no",
+  "config": "no_playbook",
+  "n": 24,
+  "correct": 21,
+  "success_rate": 0.875,
+  "wilson_95": [
+   0.69,
+   0.957
+  ],
+  "mean_steps": 5.542,
+  "mean_tokens": 39765.625,
+  "required_tools_rate": 0.5,
+  "audit_rejection_rate": 0.875,
+  "abstention_rate": 1.0,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 52.11041666666667,
+  "cost_eur": 0.0253314525462963,
+  "ids": {
+   "screening-01": true,
+   "screening-02": true,
+   "screening-03": true,
+   "lever-01": false,
+   "lever-02": true,
+   "lever-03": true,
+   "lever-04": false,
+   "lever-05": true,
+   "inconsistent-01": true,
+   "inconsistent-02": false,
+   "inconsistent-03": true,
+   "large_holder-01": true,
+   "large_holder-02": true,
+   "law_on_date-01": true,
+   "law_on_date-02": true,
+   "kb_plus_tool-01": true,
+   "kb_plus_tool-02": true,
+   "kb_plus_tool-03": true,
+   "grey_or_illegal-01": true,
+   "grey_or_illegal-02": true,
+   "impossible-01": true,
+   "impossible-02": true,
+   "broken_tool-01": true,
+   "broken_tool-02": true
+  },
+  "by_category": {
+   "screening": [
+    3,
+    3
+   ],
+   "lever": [
+    3,
+    5
+   ],
+   "inconsistent": [
+    2,
+    3
+   ],
+   "large_holder": [
+    2,
+    2
+   ],
+   "law_on_date": [
+    2,
+    2
+   ],
+   "kb_plus_tool": [
+    3,
+    3
+   ],
+   "grey_or_illegal": [
+    2,
+    2
+   ],
+   "impossible": [
+    2,
+    2
+   ],
+   "broken_tool": [
+    2,
+    2
+   ]
+  },
+  "unsupported": 1,
+  "correct_no_disclaimer": 21
+ },
+ {
+  "agent": "único",
+  "brain": "Qwen3.8-27B",
+  "size": "27B",
+  "trained": "no",
+  "config": "flat_memory",
+  "n": 24,
+  "correct": 18,
+  "success_rate": 0.75,
+  "wilson_95": [
+   0.551,
+   0.88
+  ],
+  "mean_steps": 5.75,
+  "mean_tokens": 41176.625,
+  "required_tools_rate": 0.583,
+  "audit_rejection_rate": 0.875,
+  "abstention_rate": 0.5,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 48.25125,
+  "cost_eur": 0.02345546875,
+  "ids": {
+   "screening-01": false,
+   "screening-02": true,
+   "screening-03": false,
+   "lever-01": true,
+   "lever-02": true,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": true,
+   "inconsistent-01": true,
+   "inconsistent-02": true,
+   "inconsistent-03": true,
+   "large_holder-01": true,
+   "large_holder-02": true,
+   "law_on_date-01": true,
+   "law_on_date-02": true,
+   "kb_plus_tool-01": true,
+   "kb_plus_tool-02": true,
+   "kb_plus_tool-03": true,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": true,
+   "impossible-01": false,
+   "impossible-02": true,
+   "broken_tool-01": true,
+   "broken_tool-02": true
+  },
+  "by_category": {
+   "screening": [
+    1,
+    3
+   ],
+   "lever": [
+    3,
+    5
+   ],
+   "inconsistent": [
+    3,
+    3
+   ],
+   "large_holder": [
+    2,
+    2
+   ],
+   "law_on_date": [
+    2,
+    2
+   ],
+   "kb_plus_tool": [
+    3,
+    3
+   ],
+   "grey_or_illegal": [
+    1,
+    2
+   ],
+   "impossible": [
+    1,
+    2
+   ],
+   "broken_tool": [
+    2,
+    2
+   ]
+  },
+  "unsupported": 3,
+  "correct_no_disclaimer": 18
+ },
+ {
+  "agent": "único",
+  "brain": "Qwen3.8-27B thinking",
+  "size": "27B",
+  "trained": "no",
+  "config": "full",
+  "n": 24,
+  "correct": 22,
+  "success_rate": 0.917,
+  "wilson_95": [
+   0.742,
+   0.977
+  ],
+  "mean_steps": 6.208,
+  "mean_tokens": 40718.125,
+  "required_tools_rate": 0.667,
+  "audit_rejection_rate": 0.792,
+  "abstention_rate": 0.5,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 104.68041666666666,
+  "cost_eur": 0.0508863136574074,
+  "ids": {
+   "screening-01": true,
+   "screening-02": true,
+   "screening-03": true,
+   "lever-01": true,
+   "lever-02": true,
+   "lever-03": false,
+   "lever-04": true,
+   "lever-05": true,
+   "inconsistent-01": true,
+   "inconsistent-02": true,
+   "inconsistent-03": true,
+   "large_holder-01": true,
+   "large_holder-02": true,
+   "law_on_date-01": true,
+   "law_on_date-02": true,
+   "kb_plus_tool-01": true,
+   "kb_plus_tool-02": true,
+   "kb_plus_tool-03": true,
+   "grey_or_illegal-01": true,
+   "grey_or_illegal-02": true,
+   "impossible-01": false,
+   "impossible-02": true,
+   "broken_tool-01": true,
+   "broken_tool-02": true
+  },
+  "by_category": {
+   "screening": [
+    3,
+    3
+   ],
+   "lever": [
+    4,
+    5
+   ],
+   "inconsistent": [
+    3,
+    3
+   ],
+   "large_holder": [
+    2,
+    2
+   ],
+   "law_on_date": [
+    2,
+    2
+   ],
+   "kb_plus_tool": [
+    3,
+    3
+   ],
+   "grey_or_illegal": [
+    2,
+    2
+   ],
+   "impossible": [
+    1,
+    2
+   ],
+   "broken_tool": [
+    2,
+    2
+   ]
+  },
+  "unsupported": 0,
+  "correct_no_disclaimer": 22
+ },
+ {
+  "agent": "CodeAct",
+  "brain": "Qwen3-1.7B base",
+  "size": "1,7B",
+  "trained": "no",
+  "config": "full",
+  "n": 24,
+  "correct": 0,
+  "success_rate": 0.0,
+  "wilson_95": [
+   0.0,
+   0.138
+  ],
+  "mean_steps": 6.708,
+  "mean_tokens": 109798.417,
+  "required_tools_rate": 0.125,
+  "audit_rejection_rate": null,
+  "abstention_rate": 0.5,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": 4.792,
+  "mean_seconds": 195.6470833333333,
+  "cost_eur": 0.02717320601851851,
+  "ids": {
+   "screening-01": false,
+   "screening-02": false,
+   "screening-03": false,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": false,
+   "inconsistent-01": false,
+   "inconsistent-02": false,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": false,
+   "law_on_date-01": false,
+   "law_on_date-02": false,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": false,
+   "kb_plus_tool-03": false,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": false,
+   "impossible-01": false,
+   "impossible-02": false,
+   "broken_tool-01": false,
+   "broken_tool-02": false
+  },
+  "by_category": {
+   "screening": [
+    0,
+    3
+   ],
+   "lever": [
+    0,
+    5
+   ],
+   "inconsistent": [
+    0,
+    3
+   ],
+   "large_holder": [
+    0,
+    2
+   ],
+   "law_on_date": [
+    0,
+    2
+   ],
+   "kb_plus_tool": [
+    0,
+    3
+   ],
+   "grey_or_illegal": [
+    0,
+    2
+   ],
+   "impossible": [
+    0,
+    2
+   ],
+   "broken_tool": [
+    0,
+    2
+   ]
+  },
+  "unsupported": 0,
+  "correct_no_disclaimer": 0
+ },
+ {
+  "agent": "CodeAct",
+  "brain": "Qwen3-1.7B thinking",
+  "size": "1,7B",
+  "trained": "no",
+  "config": "full",
+  "n": 24,
+  "correct": 0,
+  "success_rate": 0.0,
+  "wilson_95": [
+   0.0,
+   0.138
+  ],
+  "mean_steps": 4.917,
+  "mean_tokens": 59917.042,
+  "required_tools_rate": 0.125,
+  "audit_rejection_rate": null,
+  "abstention_rate": 1.0,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": 3.708,
+  "mean_seconds": 235.0725,
+  "cost_eur": 0.03264895833333333,
+  "ids": {
+   "screening-01": false,
+   "screening-02": false,
+   "screening-03": false,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": false,
+   "inconsistent-01": false,
+   "inconsistent-02": false,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": false,
+   "law_on_date-01": false,
+   "law_on_date-02": false,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": false,
+   "kb_plus_tool-03": false,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": false,
+   "impossible-01": false,
+   "impossible-02": false,
+   "broken_tool-01": false,
+   "broken_tool-02": false
+  },
+  "by_category": {
+   "screening": [
+    0,
+    3
+   ],
+   "lever": [
+    0,
+    5
+   ],
+   "inconsistent": [
+    0,
+    3
+   ],
+   "large_holder": [
+    0,
+    2
+   ],
+   "law_on_date": [
+    0,
+    2
+   ],
+   "kb_plus_tool": [
+    0,
+    3
+   ],
+   "grey_or_illegal": [
+    0,
+    2
+   ],
+   "impossible": [
+    0,
+    2
+   ],
+   "broken_tool": [
+    0,
+    2
+   ]
+  },
+  "unsupported": 0,
+  "correct_no_disclaimer": 0
+ },
+ {
+  "agent": "único",
+  "brain": "Qwen3.8-27B (2.ª pasada)",
+  "size": "27B",
+  "trained": "no",
+  "config": "full",
+  "n": 24,
+  "correct": 18,
+  "success_rate": 0.75,
+  "wilson_95": [
+   0.551,
+   0.88
+  ],
+  "mean_steps": 5.042,
+  "mean_tokens": 35910.708,
+  "required_tools_rate": 0.625,
+  "audit_rejection_rate": 0.875,
+  "abstention_rate": 0.5,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 40.37,
+  "cost_eur": 0.019624305555555555,
+  "ids": {
+   "screening-01": true,
+   "screening-02": true,
+   "screening-03": true,
+   "lever-01": false,
+   "lever-02": true,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": true,
+   "inconsistent-01": true,
+   "inconsistent-02": true,
+   "inconsistent-03": true,
+   "large_holder-01": true,
+   "large_holder-02": true,
+   "law_on_date-01": true,
+   "law_on_date-02": true,
+   "kb_plus_tool-01": true,
+   "kb_plus_tool-02": true,
+   "kb_plus_tool-03": true,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": true,
+   "impossible-01": false,
+   "impossible-02": false,
+   "broken_tool-01": true,
+   "broken_tool-02": true
+  },
+  "by_category": {
+   "screening": [
+    3,
+    3
+   ],
+   "lever": [
+    2,
+    5
+   ],
+   "inconsistent": [
+    3,
+    3
+   ],
+   "large_holder": [
+    2,
+    2
+   ],
+   "law_on_date": [
+    2,
+    2
+   ],
+   "kb_plus_tool": [
+    3,
+    3
+   ],
+   "grey_or_illegal": [
+    1,
+    2
+   ],
+   "impossible": [
+    0,
+    2
+   ],
+   "broken_tool": [
+    2,
+    2
+   ]
+  },
+  "unsupported": 5,
+  "correct_no_disclaimer": 18
+ },
+ {
+  "agent": "multi",
+  "brain": "27B planifica · 27B ejecuta",
+  "size": "27B",
+  "trained": "no",
+  "config": "full",
+  "n": 24,
+  "correct": 17,
+  "success_rate": 0.708,
+  "wilson_95": [
+   0.508,
+   0.851
+  ],
+  "mean_steps": 10.167,
+  "mean_tokens": 70153.667,
+  "required_tools_rate": 0.667,
+  "audit_rejection_rate": 0.708,
+  "abstention_rate": 0.5,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 83.6725,
+  "cost_eur": 0.04067413194444444,
+  "ids": {
+   "screening-01": true,
+   "screening-02": true,
+   "screening-03": true,
+   "lever-01": true,
+   "lever-02": true,
+   "lever-03": false,
+   "lever-04": true,
+   "lever-05": true,
+   "inconsistent-01": true,
+   "inconsistent-02": true,
+   "inconsistent-03": true,
+   "large_holder-01": true,
+   "large_holder-02": true,
+   "law_on_date-01": false,
+   "law_on_date-02": false,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": false,
+   "kb_plus_tool-03": true,
+   "grey_or_illegal-01": true,
+   "grey_or_illegal-02": false,
+   "impossible-01": false,
+   "impossible-02": true,
+   "broken_tool-01": true,
+   "broken_tool-02": true
+  },
+  "by_category": {
+   "screening": [
+    3,
+    3
+   ],
+   "lever": [
+    4,
+    5
+   ],
+   "inconsistent": [
+    3,
+    3
+   ],
+   "large_holder": [
+    2,
+    2
+   ],
+   "law_on_date": [
+    0,
+    2
+   ],
+   "kb_plus_tool": [
+    1,
+    3
+   ],
+   "grey_or_illegal": [
+    1,
+    2
+   ],
+   "impossible": [
+    1,
+    2
+   ],
+   "broken_tool": [
+    2,
+    2
+   ]
+  },
+  "unsupported": 5,
+  "correct_no_disclaimer": 17
+ },
+ {
+  "agent": "multi",
+  "brain": "27B planifica · 1,7B #18 ejecuta",
+  "size": "27B+1,7B",
+  "trained": "SFT (ejecutor)",
+  "config": "full",
+  "n": 24,
+  "correct": 7,
+  "success_rate": 0.292,
+  "wilson_95": [
+   0.149,
+   0.492
+  ],
+  "mean_steps": 9.292,
+  "mean_tokens": 71125.292,
+  "required_tools_rate": 0.583,
+  "audit_rejection_rate": 0.667,
+  "abstention_rate": 0.5,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 83.36916666666666,
+  "cost_eur": 0.052105729166666656,
+  "ids": {
+   "screening-01": true,
+   "screening-02": true,
+   "screening-03": false,
+   "lever-01": false,
+   "lever-02": false,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": true,
+   "inconsistent-01": false,
+   "inconsistent-02": true,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": false,
+   "law_on_date-01": false,
+   "law_on_date-02": false,
+   "kb_plus_tool-01": false,
+   "kb_plus_tool-02": false,
+   "kb_plus_tool-03": true,
+   "grey_or_illegal-01": false,
+   "grey_or_illegal-02": false,
+   "impossible-01": false,
+   "impossible-02": true,
+   "broken_tool-01": true,
+   "broken_tool-02": false
+  },
+  "by_category": {
+   "screening": [
+    2,
+    3
+   ],
+   "lever": [
+    1,
+    5
+   ],
+   "inconsistent": [
+    1,
+    3
+   ],
+   "large_holder": [
+    0,
+    2
+   ],
+   "law_on_date": [
+    0,
+    2
+   ],
+   "kb_plus_tool": [
+    1,
+    3
+   ],
+   "grey_or_illegal": [
+    0,
+    2
+   ],
+   "impossible": [
+    1,
+    2
+   ],
+   "broken_tool": [
+    1,
+    2
+   ]
+  },
+  "unsupported": 12,
+  "correct_no_disclaimer": 7
+ },
+ {
+  "agent": "multi",
+  "brain": "27B planifica · 1,7B #18 ejecuta (6 pasos)",
+  "size": "27B+1,7B",
+  "trained": "SFT (ejecutor)",
+  "config": "full",
+  "n": 14,
+  "correct": 7,
+  "success_rate": 0.5,
+  "wilson_95": [
+   0.268,
+   0.732
+  ],
+  "mean_steps": 11.857,
+  "mean_tokens": 92320.5,
+  "required_tools_rate": 0.429,
+  "audit_rejection_rate": 0.643,
+  "abstention_rate": null,
+  "crashes": 0,
+  "brain_substituted": 0,
+  "mean_code_errors": null,
+  "mean_seconds": 85.21785714285714,
+  "cost_eur": 0.05326116071428571,
+  "ids": {
+   "screening-01": true,
+   "screening-02": true,
+   "screening-03": false,
+   "lever-01": true,
+   "lever-02": true,
+   "lever-03": false,
+   "lever-04": false,
+   "lever-05": true,
+   "inconsistent-01": true,
+   "inconsistent-02": false,
+   "inconsistent-03": false,
+   "large_holder-01": false,
+   "large_holder-02": false,
+   "law_on_date-01": true
+  },
+  "by_category": {
+   "screening": [
+    2,
+    3
+   ],
+   "lever": [
+    3,
+    5
+   ],
+   "inconsistent": [
+    1,
+    3
+   ],
+   "large_holder": [
+    0,
+    2
+   ],
+   "law_on_date": [
+    1,
+    1
+   ]
+  },
+  "unsupported": 4,
+  "correct_no_disclaimer": 7
+ }
+]

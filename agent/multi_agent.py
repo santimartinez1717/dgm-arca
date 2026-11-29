@@ -28,7 +28,8 @@ from agent.react_agent import ReActAgent
 log = logging.getLogger(__name__)
 
 MAX_SUBTASKS = 3
-SYNTH_STEPS = 3
+# Steps of the synthesiser (UMBRAL_SYNTH_STEPS): 3 was too few, see EXPERIMENTS.md 29/11.
+SYNTH_STEPS = int(os.environ.get("UMBRAL_SYNTH_STEPS", "3"))
 
 PLAN_PROMPT = (
     "You are the planner of Umbral, a team of agents that analyses Spanish rental property "
@@ -72,6 +73,12 @@ def parse_plan(text: str, task: str, limit: int = MAX_SUBTASKS) -> list[str]:
 @dataclass
 class MultiAgent(ReActAgent):
     planner_brain: str = os.environ.get("UMBRAL_PLANNER_BRAIN", "big")
+    # Steps per executor; by default the run's budget is split among them.
+    executor_steps: int | None = (
+        int(os.environ["UMBRAL_EXECUTOR_STEPS"])
+        if os.environ.get("UMBRAL_EXECUTOR_STEPS")
+        else None
+    )
 
     def plan(self, task: str) -> tuple[list[str], int]:
         """Subtasks and the tokens the planner used."""
@@ -102,7 +109,7 @@ class MultiAgent(ReActAgent):
             # Nothing to split: one executor answers, as the single agent would.
             parts = [super().run(task, max_steps, brain, session, confirm)]
             return merge(parts, parts[0], subtasks, plan_tokens, self.planner_brain, brain)
-        per_executor = max(3, max_steps // n)
+        per_executor = self.executor_steps or max(3, max_steps // n)
         parts = []
         for i, sub in enumerate(subtasks, 1):
             prompt = EXECUTOR_TASK.format(task=task, i=i, n=n, sub=sub)

@@ -78,11 +78,54 @@ expediente anclado (solo historial).
 
 ## 4. Resultados y análisis
 
-{{TABLA_CEREBROS}}
+| Agente · cerebro | Entrenado | Éxito | IC 95 % | Tokens | s/tarea | c€/tarea |
+|---|---|---|---|---|---|---|
+| Único · Qwen3-1.7B base | no | 6/24 | 12–45 % | 44.846 | 19 | 0,26 |
+| Único · 1,7B GRPO 2 (fase 1) | SFT+GRPO | 2/24 | 2–26 % | 19.066 | 26 | 0,36 |
+| Único · 1,7B + SFT con trazas del agente | SFT+GRPO+SFT | 7/24 | 15–49 % | 34.151 | 34 | 0,46 |
+| Único · Qwen3.8-27B | no | **21/24** | 69–96 % | 36.094 | 49 | 2,37 |
+| Único · Qwen3.8-27B thinking | no | ⟦BT⟧ | ⟦BT_IC⟧ | ⟦BT_TOK⟧ | ⟦BT_S⟧ | ⟦BT_C⟧ |
+| CodeAct · Qwen3-1.7B base | no | 0/24 | 0–14 % | 109.798 | 196 | 2,72 |
+| Multi · 27B planifica y ejecuta | no | ⟦MB⟧ | ⟦MB_IC⟧ | ⟦MB_TOK⟧ | ⟦MB_S⟧ | ⟦MB_C⟧ |
+| Multi · 27B planifica, 1,7B ejecuta | SFT (ejecutor) | ⟦MR⟧ | ⟦MR_IC⟧ | ⟦MR_TOK⟧ | ⟦MR_S⟧ | ⟦MR_C⟧ |
+
+*Configuración completa. c€: céntimos de euro por tarea con el modelo de coste de la sección 3.
+Tabla completa (11 sistemas, por categoría y con McNemar) en `reports/final/resultados.md`.*
 
 ![Éxito frente a coste](pareto.png)
 
-{{ANALISIS}}
+**Escalar gana a entrenar, y por mucho.** El 27B sin entrenar resuelve 21 de 24 tareas, y el
+mejor 1,7B, 7 (McNemar 15 a 1, p = 0,001). La diferencia está en las tareas largas: palancas 4/5
+frente a 0/5, y cribado 3/3. El 1,7B falla al **copiar** datos entre pasos y al encadenar cuatro o
+cinco tools, no al calcular, porque eso lo hace el motor. A cambio, el 27B cuesta unas 5 veces más
+por tarea (2,4 frente a 0,5 céntimos, cota superior) y ocupa media H200 frente a 1/7. Pensar no
+añade nada al 27B (⟦BT⟧) y duplica el tiempo.
+
+**Entrenar para el formato equivocado empeora el agente.** El GRPO 2 de la fase 1 (47 % en
+problemas sueltos) baja al 8 % dentro del bucle: aprendió a responder sin tools. Un SFT con 343
+trazas del propio agente que pasaron el check lo sube al 29 %, el mejor 1,7B, aunque sin
+diferencia significativa con base (6/24).
+
+**El auditor no sube el éxito: garantiza la procedencia de las cifras.** Varios checks exigen el
+aviso «consulte a un asesor», que añade el auditor. Sin ese requisito, el 27B sin auditor acierta
+22/24 (con auditor, 21/24). Pero **entrega 21 de 24 respuestas con alguna cifra que ninguna
+herramienta calculó**, como diferencias o sumas hechas «de cabeza» («0,41 puntos», «26.500 €»).
+Con el auditor queda 1 de 24, que además se marca como no aprobada. Es la propiedad que
+buscábamos: cualquier número entregado se puede rastrear hasta el motor.
+
+**Ablaciones.** Con el 27B, quitar el expediente anclado baja de 21 a 18: en el cribado de 15
+pisos se agotan los pasos releyendo datos. Quitar el playbook lo deja en 21 (el 27B encuentra
+las palancas con `what_if` y el corpus). Con el 1,7B, quitar el playbook o el expediente baja
+base de 6 a 4. Ninguna diferencia es significativa: ⟦R2⟧.
+
+**Multiagente: más coste por la misma tasa.** ⟦MULTI⟧ El planificador divide tareas que no hacía
+falta dividir: en el cribado lanzó tres ejecutores que repitieron el mismo `screen_properties`.
+Con el 1,7B como ejecutor, repartir 10 pasos entre tres deja 3 por ejecutor, que no le bastan.
+⟦STEPS6⟧ Y encontramos el límite del auditor: un ejecutor 1,7B afirmó que pasaban pisos que la
+herramienta había descartado. Las cifras existían en la observación, y el auditor lo dejó pasar.
+
+**CodeAct no se sostiene a 1,7B:** 0/24, con unos cuatro errores de Python por tarea y más del
+doble de tokens.
 
 ## 5. Escalabilidad y limitaciones
 

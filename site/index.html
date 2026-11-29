@@ -138,6 +138,8 @@
   <div class="tablewrap"><table id="ablations"></table></div>
   <h3>Lo que aprendimos</h3>
   <ul class="decisions" id="findings">
+    <li><b>Escalar gana a entrenar.</b> El Qwen3.8-27B sin entrenar resuelve 21 de 24 tareas; el mejor 1,7B, 7 (McNemar p = 0,001). Cuesta unas 5 veces más por tarea y ocupa media H200.</li>
+    <li><b>El auditor no sube el éxito: garantiza la procedencia.</b> Sin él, el 27B acierta casi lo mismo, pero entrega 21 de 24 respuestas con alguna cifra calculada «de cabeza». Con él, 1.</li>
     <li><b>Entrenar para el formato correcto importa más que entrenar.</b> El GRPO de la fase 1 empeora al agente (2/24): aprendió a responder sin tools. Un SFT con trazas del propio agente lo recupera (7/24).</li>
     <li><b>CodeAct no funciona a 1,7B:</b> 0/24 frente a 6/24 del agente JSON (McNemar p = 0,031), con unos cuatro errores de Python por tarea.</li>
     <li><b>El auditor no busca subir el éxito:</b> garantiza que ninguna cifra entregada salga del modelo.</li>
@@ -171,7 +173,7 @@ fetch("resultados.json").then(r => r.json()).then(rows => {
   document.getElementById("kpis").innerHTML = [
     [pct(best.success_rate), `mejor sistema: ${best.brain}${best.agent === "único" ? "" : " (" + best.agent + ")"}`],
     [pct(small.success_rate), `mejor 1,7B: ${small.brain}`],
-    ["0", "cifras entregadas sin salir de una herramienta (con auditor)"],
+    auditKpi(rows),
   ].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${esc(s)}</span></div>`).join("");
   const head = "<tr><th>Agente</th><th>Cerebro</th><th>Éxito</th><th>N</th><th>IC 95 %</th><th>Pasos</th><th>Tokens</th><th>s/tarea</th><th>c€/tarea</th></tr>";
   document.getElementById("results").innerHTML = head + full.map(r => {
@@ -188,6 +190,14 @@ fetch("resultados.json").then(r => r.json()).then(rows => {
     Object.entries(by).filter(([, c]) => Object.keys(c).length > 1).map(([b, c]) =>
       `<tr><td>${esc(b)}</td>` + configs.map(k => `<td>${c[k] ? c[k].correct + "/" + c[k].n : "—"}</td>`).join("") + "</tr>").join("");
 });
+
+function auditKpi(rows) {
+  const big = c => rows.find(r => r.agent === "único" && r.brain === "Qwen3.8-27B" && r.config === c);
+  const on = big("full"), off = big("no_auditor");
+  if (!on || !off) return ["—", "respuestas con cifras sin respaldo"];
+  return [`${off.unsupported} → ${on.unsupported}`,
+    `respuestas del 27B (de ${on.n}) con alguna cifra que ninguna herramienta calculó: sin auditor → con auditor`];
+}
 
 function wilson(k, n, z = 1.96) {
   if (!n) return [0, 0];
