@@ -462,7 +462,7 @@ def plot(entries: list[dict], path: Path) -> None:
     # Categorical slots 1-3 of the reference palette (dataviz skill), one per architecture.
     colors = {"único": "#257de0", "CodeAct": "#f47230", "multi": "#00b894"}
     names = {"único": "agente único", "CodeAct": "CodeAct", "multi": "multiagente"}
-    fig, ax = plt.subplots(figsize=(7.5, 3.7), dpi=200)
+    fig, ax = plt.subplots(figsize=(7.5, 3.1), dpi=200)
     front = pareto_front(
         [
             (100 * e["cost_eur"], 100 * e["success_rate"])
