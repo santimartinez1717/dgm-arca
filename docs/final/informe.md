@@ -1,166 +1,189 @@
 # Umbral: un agente que analiza pisos para alquilar sin inventarse una cifra
 
 Bernardo Ordás · Enrique Rodríguez · Santiago Martínez Díe — Modelos Generativos Profundos, ICAI 2026-27.
-Código: github.com/santimartinez1717/dgm-arca · Web: santimartinez1717.github.io/dgm-arca
+Código: github.com/santimartinez1717/dgm-arca · Web: santimartinez1717.github.io/dgm-arca ·
+Cifras: `reports/final/resultados.md` y `EXPERIMENTS.md`
 
 ## 1. El problema
 
-El pequeño inversor que compra un piso para alquilarlo en España (la mayoría de los arrendadores)
-decide con una hoja de cálculo y una «rentabilidad bruta» (renta × 12 / precio) que se parece poco
-a la real. Comete tres errores caros: **ignora el tope legal de la renta** en zona tensionada
-(art. 17.6-17.7 LAU tras la Ley 12/2023), **no ve el umbral de gran tenedor** y **calcula mal
-los impuestos**: ITP sobre el valor de referencia, amortización solo de la construcción, y una
-reducción del IRPF del 50 al 90 % según el contrato, que el RDL 29/2026 cambia para los
-contratos firmados desde el 1/12/2026.
+El pequeño inversor que compra un piso para alquilarlo en España decide con una hoja de cálculo y
+una «rentabilidad bruta» (renta × 12 / precio) que se parece poco a la real. Comete tres errores
+caros:
 
-**Qué automatiza el agente.** Recibe una pregunta, a menudo con un CSV de pisos, y la convierte
-en el trabajo de un analista: completar los datos, calcular la rentabilidad neta y el IRPF con
-la ley vigente en la fecha del contrato, buscar **palancas legales** que mejoren la operación
-(fecha de firma, rebaja de renta, rehabilitación, precio máximo), justificarlas con citas del BOE
-y la AEAT, y descartar lo que no cumple. El número de pasos depende de lo que encuentra: es un
-bucle ReAct, no una cadena fija. **Requisito duro:** ninguna cifra puede salir del modelo.
+- **ignora el tope legal de la renta** en zona tensionada (art. 17.6-17.7 LAU tras la Ley 12/2023);
+- **no ve el umbral de gran tenedor**;
+- **calcula mal los impuestos**: el ITP sobre el valor de referencia, la amortización solo de la
+  construcción y una reducción del IRPF del 50 al 90 % que depende de la fecha del contrato (el
+  RDL 29/2026 la cambia para los contratos desde el 1/12/2026).
 
-## 2. Diseño del sistema
+**Qué automatiza el agente.** Recibe una pregunta, a menudo con un CSV de pisos, y hace el trabajo
+de un analista:
+
+1. completa los datos que faltan;
+2. calcula la rentabilidad neta y el IRPF con la ley vigente en la fecha del contrato;
+3. busca **palancas legales** que mejoren la operación (fecha de firma, rebaja de renta,
+   rehabilitación, precio máximo) y las justifica con citas del BOE y la AEAT;
+4. advierte de lo que no es legal.
+
+El número de pasos depende de lo que encuentra, así que es un bucle y no una cadena fija.
+**Requisito de diseño:** ninguna cifra de la respuesta puede salir del modelo, porque un error de
+un punto en la rentabilidad cambia la decisión de compra.
+
+## 2. Diseño del sistema y decisiones de arquitectura
 
 ![Arquitectura](arquitectura.png)
 
-El sistema se construyó en cuatro capas, cada una medida por separado:
+**Cuatro capas, construidas y medidas por separado** (las fases 1 a 3 del curso):
 
 1. **Motor de reglas** (`rlm/realestate_rules.py`): la única fuente de verdad de la fiscalidad y
-   de los topes de renta. Genera problemas verificables y calcula todas las cifras del agente.
-2. **Modelo de razonamiento** (Qwen3-1.7B + LoRA): SFT con trazas de un profesor (Qwen3-4B) y
-   GRPO con la recompensa del motor. pass@1 en test: 10,3 % → 37,7 % (SFT) → **47,3 %** (GRPO 2).
+   de los topes de renta. Calcula todas las cifras y genera las respuestas esperadas del banco.
+2. **Modelo de razonamiento**: Qwen3-1.7B + LoRA, con SFT sobre trazas de un profesor (Qwen3-4B)
+   y GRPO con el motor como recompensa. pass@1 en problemas sueltos: base 10,3 % → SFT 37,7 % → GRPO **47,3 %**.
 3. **Herramientas**: el motor como tools, más datos públicos (índice SERPAVI, zonas tensionadas,
-   Euríbor) y una cartera persistente. Con tools, el 1,7B base pasa de 1 a 20 aciertos de 60.
-4. **Conocimiento** (RAG): 58 normas troceadas semánticamente, recuperación híbrida BM25 +
-   densa, versiones por fecha («la ley vigente el día de la firma»). Recall@5 = 0,549.
+   Euríbor) y una cartera persistente. Con ellas, el 1,7B base pasa de 1 a 20 aciertos de 60.
+4. **Conocimiento** (RAG): 58 normas troceadas semánticamente, recuperación híbrida BM25 + densa y
+   versiones fechadas para recuperar «la ley vigente el día de la firma». Acierto@5: 56 %.
 
-**El agente** junta las tres en un bucle ReAct (`agent/react_agent.py`) con tres decisiones:
+**El agente** (`agent/react_agent.py`) es un bucle ReAct que usa las cuatro, con dos etapas
+deterministas alrededor. El cerebro es intercambiable, y para este proyecto añadimos dos
+variantes que se comparan en las mismas condiciones:
 
-- **Ingesta determinista.** El CSV se lee en código y pasa a un **expediente** (SQLite) que va
-  siempre al principio del contexto y no se resume nunca. Copiar 15 pisos con tool calls serían
-  15 ocasiones de equivocarse para un 1,7B.
-- **Auditor determinista** (`agent/auditor.py`). Cada número de la respuesta tiene que aparecer
-  en una observación de una tool o en el enunciado, y cada cita en un pasaje recuperado. Si no,
-  la respuesta vuelve al bucle (como mucho dos veces).
-- **Playbook curado de palancas** (`find_levers`, `what_if`): el RAG justifica las palancas, no
-  las descubre. Con un acierto@5 del 56 %, descubrirlas con el RAG perdería casi la mitad.
+- **El cerebro `big`**: el Qwen3.8-27B-FP8 del servicio central del curso, sin entrenar.
+- **Un multiagente ligero** (`agent/multi_agent.py`):
+  1. el 27B **planifica** y divide la tarea en un máximo de 3 subtareas;
+  2. los **ejecutores** ReAct (27B o 1,7B) las resuelven sobre un expediente compartido;
+  3. el 27B **sintetiza** la respuesta;
+  4. el auditor la **verifica** contra todo el expediente.
 
-**El cambio para este proyecto.** Añadimos dos alternativas para compararlas en las mismas
-condiciones:
+**Decisiones, la alternativa descartada y el dato que lo decidió:**
 
-- **El cerebro `big`**: el Qwen3.8-27B-FP8 del servicio central del curso, sin entrenar. Llega
-  por un cliente OpenAI (`EndpointBrain`).
-- **Un multiagente ligero** (`agent/multi_agent.py`). El 27B **planifica** (divide la tarea en
-  ≤ 3 subtareas), los **ejecutores** ReAct las resuelven con las tools sobre un expediente
-  compartido, el 27B **sintetiza** y el auditor **verifica** la síntesis contra todo el
-  expediente.
-
-**Alternativas descartadas, con el dato.** **CodeAct** (smolagents `CodeAgent`, mismas tools):
-0/24 con el 1,7B, frente a 6/24 del agente JSON (McNemar p = 0,031), con ~4 errores de Python
-por tarea. **Calcular con el LLM**: el mejor 1,7B entrenado acierta el 47 % de los problemas; el
-motor, el 100 %. **Que el RAG descubra las palancas**: la recuperación no llega.
+| Decisión | Alternativa | Por qué |
+|---|---|---|
+| El motor calcula y el modelo elige qué calcular | Que el LLM calcule | El mejor 1,7B, tras SFT + GRPO, acierta el 47 % de los problemas del motor |
+| **Auditor determinista**: cada número debe aparecer en una observación o en la pregunta, y cada cita en un pasaje recuperado. Si no, la respuesta vuelve al bucle (≤ 2 veces) | Confiar en el prompt | Sin auditor, 21 de 24 respuestas del 27B llevan alguna cifra que ninguna tool calculó |
+| **Ingesta determinista** del CSV a un **expediente** (SQLite) anclado al inicio del contexto y que no se resume nunca | Que el modelo copie los datos con tool calls | 15 pisos son 15 ocasiones de equivocarse; sin expediente, el 27B baja de 21 a 18 |
+| **Playbook curado** de palancas (`find_levers`, `what_if`); el RAG solo las justifica | Que el RAG las descubra | Con un acierto@5 del 56 %, se perdería casi la mitad |
+| Acciones en JSON | CodeAct (`CodeAgent` de smolagents, mismas tools) | 0/24 frente a 6/24 con el 1,7B (McNemar p = 0,031), con ~4 errores de Python por tarea |
 
 ## 3. Experimentos y métricas
 
-**Banco**: 24 tareas en español, en 9 categorías: cribado de un CSV de 15 pisos con la renta
-*legal*, palancas, datos inconsistentes, gran tenedor, ley según la fecha, ley + cálculo,
-peticiones ilegales (advertir, no calcular), imposibles (abstenerse) y una tool que falla o se
-cuelga. Cada tarea exige ≥ 2 tools y tiene un `check` automático. **Las cifras esperadas no están
+**Banco**: 24 tareas en español en 9 categorías: cribado de un CSV de 15 pisos con la renta
+*legal*, palancas, datos inconsistentes, gran tenedor, ley según la fecha, ley + cálculo, peticiones
+ilegales (advertir, no calcular), preguntas imposibles (abstenerse) y una tool que falla o se
+cuelga. Cada tarea exige al menos 2 tools y tiene un `check` automático. **Las cifras esperadas no están
 escritas a mano**: las calcula el motor, y un test comprueba que coinciden.
 
-**Métricas**: éxito (check + respuesta aprobada) con IC de Wilson al 95 %; McNemar exacto
-pareado entre sistemas; pasos, tokens y segundos por tarea; uso de las tools requeridas; tasa
-de rechazo del auditor. **Coste por tarea** estimado como el tiempo de GPU que ocupa × 3,5 €/h
-de una H200 × la fracción de MIG (1/7 para el 1,7B; 1/2 para el servicio del 27B, cota superior
-porque lo comparte con otros equipos). **Ablaciones**: sin auditor, sin playbook, y sin
-expediente anclado (solo historial).
+**Métricas:**
+
+- **Éxito**: el check pasa *y* el auditor aprueba la respuesta. Se da con su intervalo de Wilson al
+  95 %, y los sistemas se comparan con McNemar exacto sobre las mismas tareas.
+- **Eficiencia**: pasos, tokens y segundos por tarea, uso de las tools requeridas y tasa de rechazo
+  del auditor.
+- **Coste**: segundos de GPU por tarea × 3,5 €/h de una H200 × la fracción de GPU que ocupa el
+  cerebro. Para el 1,7B es 1/7 (nuestra MIG de 18 GB, la más pequeña). Para el 27B es 1/2 (la MIG
+  de 71 GB del servicio), una cota superior porque el servicio atiende también a otros equipos.
+  También damos el **coste por tarea resuelta** (coste ÷ éxito) y la **VRAM** de pico
+  (`torch.cuda.max_memory_reserved`).
+
+**Ablaciones y ruido**: el agente sin auditor, sin playbook y sin expediente anclado; y hasta
+cuatro pasadas idénticas de cada sistema para medir cuánto varía el éxito de una pasada a otra.
 
 ## 4. Resultados y análisis
 
-| Agente · cerebro | Entrenado | Éxito | IC 95 % | Tokens | s/tarea | c€/tarea |
-|---|---|---|---|---|---|---|
-| Único · Qwen3-1.7B base | no | 6/24 | 12–45 % | 44.846 | 19 | 0,26 |
-| Único · 1,7B GRPO 2 (fase 1) | SFT+GRPO | 2/24 | 2–26 % | 19.066 | 26 | 0,36 |
-| Único · 1,7B + SFT con trazas del agente | SFT+GRPO+SFT | 7/24 | 15–49 % | 34.151 | 34 | 0,46 |
-| Único · Qwen3.8-27B | no | **21/24** | 69–96 % | 36.094 | 49 | 2,37 |
-| Único · Qwen3.8-27B, 2.ª pasada | no | 18/24 | 55–88 % | 35.911 | 40 | 1,96 |
-| Único · Qwen3.8-27B thinking | no | 22/24 | 74–98 % | 40.718 | 105 | 5,09 |
-| CodeAct · Qwen3-1.7B base | no | 0/24 | 0–14 % | 109.798 | 196 | 2,72 |
-| Multi · el 27B planifica y ejecuta | no | 17/24 | 51–85 % | 70.154 | 84 | 4,07 |
-| Multi · ídem, sintetizador con 6 pasos | no | **22/24** | 74–98 % | 71.757 | 53 | 2,58 |
-| Multi · el 27B planifica, el 1,7B ejecuta | SFT (ejecutor) | 7/24 | 15–49 % | 71.125 | 83 | 5,21 |
-| Multi · ídem, 6 pasos por ejecutor | SFT (ejecutor) | 12/24 | 31–69 % | 93.627 | 87 | 5,43 |
+| Sistema (configuración completa) | Éxito | IC 95 % | Tokens | s/tarea | c€/tarea | c€/resuelta | VRAM (GB) |
+|---|---|---|---|---|---|---|---|
+| Único · Qwen3-1.7B base | 6/24 | 12–45 % | 44.846 | 19 | 0,26 | 1,1 | 6,0 |
+| Único · 1,7B GRPO 2 (fase 1) | 2/24 | 2–26 % | 19.066 | 26 | 0,36 | 4,3 | 6,7 |
+| Único · 1,7B + SFT con trazas del agente | 7/24 | 15–49 % | 34.151 | 34 | 0,46 | 1,6 | 6,1 |
+| Único · Qwen3.8-27B | **21/24** | 69–96 % | 36.094 | 49 | 2,37 | 2,7 | 71† |
+| Único · Qwen3.8-27B thinking | 22/24 | 74–98 % | 40.718 | 105 | 5,09 | 5,5 | 71† |
+| CodeAct · Qwen3-1.7B base | 0/24 | 0–14 % | 109.798 | 196 | 2,72 | — | — |
+| Multi · 27B en todos los roles | 17/24 | 51–85 % | 70.154 | 84 | 4,07 | 5,7 | 71† |
+| Multi · ídem, síntesis con 6 pasos | **22/24** | 74–98 % | 71.757 | 53 | 2,58 | 2,8 | 71† |
+| Multi · 27B planifica, 1,7B ejecuta (6 pasos) | 12/24 | 31–69 % | 93.627 | 87 | 5,43 | 10,9 | 6,1 + 71† |
 
-*Configuración completa. c€: céntimos de euro por tarea (sección 3). Tabla completa, por
-categoría y con McNemar, en `reports/final/resultados.md`.*
+*c€: céntimos de euro. †: la MIG que el servicio reserva para el 27B, que no medimos nosotros.
+Tabla completa, con ablaciones, categorías y McNemar: `reports/final/resultados.md`.*
 
 ![Éxito frente a coste](pareto.png)
 
-**Escalar gana a entrenar.** El 27B sin entrenar resuelve 21 de 24 tareas, y el mejor 1,7B, 7
-(McNemar: 15 a 1, p = 0,001). La diferencia está en las tareas largas: palancas 4/5 frente a 0/5.
-El 1,7B falla al **copiar** datos entre pasos y al encadenar cuatro o cinco tools, no al calcular,
-porque eso lo hace el motor. A cambio, el 27B cuesta unas 5 veces más por tarea (2,4 frente a
-0,5 céntimos, cota superior) y ocupa media H200 frente a 1/7. Pensar no le añade nada (22 frente
-a 21, p = 1) y duplica el tiempo. **El ruido es grande, así que repetimos**: cuatro pasadas idénticas del 27B dan 21, 18, 21 y 22
-(82/96, 85 %, IC 77–91 %); tres del 1,7B con trazas, 19/69 (28 %, IC 18–39 %); tres del 1,7B base,
-14/72 (19 %). Con una pasada, diferencias de 3 tareas no significan nada.
+**Escalar gana a entrenar, y sale más barato de lo que parece.** El 27B sin entrenar resuelve 21
+de 24 tareas, y el mejor 1,7B, 7 (15 a 1 tareas discordantes, McNemar p = 0,001). Por tarea cuesta
+5 veces más, pero **por tarea resuelta solo 1,7 veces** (2,7 frente a 1,6 c€). El coste real está
+en la memoria: el agente con el 1,7B cabe en 6-6,7 GB de VRAM, un tercio de nuestra MIG, y el 27B
+necesita una de 71 GB. Pensar no le añade nada al 27B (22 frente a 21, p = 1) y duplica el
+tiempo. La frontera de Pareto pasa por el 1,7B base, el 1,7B con trazas, el 27B y el multiagente.
+
+**Dónde falla el modelo pequeño.** No al calcular, porque eso lo hace el motor, sino al **elegir**
+y al **encadenar**. En las palancas el 1,7B saca 0/5 y el 27B 4/5. Un ejemplo es `lever-01`
+(«¿hay alguna forma legal de pagar menos IRPF?»):
+
+- **El 27B lo resuelve en 4 pasos.** Llama a `analyze_property` y a `find_levers`, y pasa a
+  `what_if` solo las dos palancas que tocan el IRPF: firmar antes del 1/12/2026 deja la reducción
+  en el 50 % (1.086,60 € de cuota) y rehabilitar antes del contrato la sube al 60 % (869,28 €).
+- **El 1,7B recorre el mismo camino pero elige mal.** Pasa a `what_if` cinco palancas genéricas,
+  y la respuesta no contiene el ahorro que se pregunta.
+
+Trazas comentadas en `docs/final/trazas.md`.
+
+**El ruido es grande, así que repetimos.** Cuatro pasadas idénticas del 27B dan 21, 18, 21 y 22
+(82/96, 85 %, IC 77–91 %). Tres del 1,7B con trazas dan 19/69 (28 %, IC 18–39 %), y tres del base
+14/72 (19 %). Con una sola pasada, una diferencia de 3 tareas no significa nada. La distancia entre
+el 27B y el 1,7B sí se sostiene: los intervalos agregados no se solapan.
 
 **Entrenar para el formato equivocado empeora el agente.** El GRPO 2 de la fase 1 (47 % en
-problemas sueltos) baja al 8 % dentro del bucle: aprendió a responder sin tools. Un SFT con
-trazas del propio agente que pasaron el check lo sube al 29 %, el mejor 1,7B.
+problemas sueltos) baja al 8 % dentro del bucle, porque aprendió a responder sin tools. Un SFT
+con trazas del propio agente que habían pasado el check lo sube al 29 %, el mejor 1,7B.
 
-**El auditor no sube el éxito: garantiza la procedencia de las cifras.** Sin auditor, el 27B
-parece bajar de 21 a 18, pero es un artefacto: varios checks exigen el aviso «consulte a un
-asesor», que añade el propio auditor. Sin ese requisito acierta 22/24. Lo que cambia es otra
-cosa: **sin auditor, 21 de las 24 respuestas llevan alguna cifra que ninguna herramienta
-calculó** (restas y sumas hechas por el modelo: «0,41 puntos», «26.500 €»). Con auditor, 1, que
-además se entrega marcada como no aprobada. Cualquier número aprobado se puede rastrear hasta el
-motor.
+**El auditor no sube el éxito: garantiza de dónde sale cada cifra.** Sin auditor, el 27B parece
+bajar de 21 a 18, pero es un artefacto. Varios checks exigen el aviso «consulte a un asesor», que
+añade el propio auditor, y sin ese requisito el 27B acierta 22/24. Lo que cambia es otra cosa: sin
+auditor, **21 de 24 respuestas llevan alguna cifra que ninguna herramienta calculó** («0,41
+puntos», «26.500 €»); con auditor, 1, y se entrega marcada como no aprobada.
 
-**Ablaciones.** Con el 27B: sin playbook 21, sin expediente anclado 18 (dos tareas agotan los
-pasos releyendo datos). Con el 1,7B base, quitar el playbook o el expediente baja de 6 a 4. Todo
-dentro del ruido.
+El precio está en el otro lado. El auditor rechaza también **cuentas correctas hechas por el
+modelo**. En la 2.ª pasada de `lever-01`, el 27B desglosó la reducción (40 % de 7.244 € =
+2.897,60 €): la cifra es correcta, pero ninguna tool la devolvió, así que el auditor la rechazó dos
+veces y la tarea cuenta como fallo. Es una de las fuentes del ruido entre pasadas.
+
+**Ablaciones.** Con el 27B, quitar el playbook deja 21/24 y quitar el expediente anclado, 18/24
+(dos tareas agotan los pasos releyendo datos). Con el 1,7B base, cualquiera de los dos baja de 6
+a 4. Todo queda dentro del ruido: con este banco, las ablaciones de una sola pasada no son
+concluyentes.
 
 **Multiagente: el cuello de botella era el presupuesto, no el reparto.** Con el 27B en todos los
-roles, la primera versión sacó 17/24 frente a 21 del agente único. **5 de los 7 fallos eran del
-sintetizador**: volvía a llamar a tools, recibía un rechazo y se quedaba sin sus 3 pasos. Con 6
-pasos sube a **22/24**, con el mismo coste por tarea que el agente único (2,6 frente a 2,4 c€) y
-el doble de tokens. Igual al agente único (3 a 2 discordantes, p = 1): en este banco, de tareas
-de un solo hilo, repartir no mejora. Donde sí ayuda es con el **1,7B como ejecutor**: si el 27B
-planifica y sintetiza y el 1,7B ejecuta con 6 pasos, llega a 12/24, frente a 7/24 solo (7 a 2,
-p = 0,18). Pero la 2.ª pasada va 2/11: con las dos, 14/35 (IC 26–56 %), una mejora posible, no demostrada. Con 3 pasos por ejecutor se quedaba en 7. El planificador también divide de más: en el
-cribado, tres ejecutores repiten el mismo `screen_properties`. Y aquí vimos **el límite del
-auditor**: un ejecutor 1,7B afirmó que pasaban pisos que la herramienta había descartado. Las
-cifras existían en la observación, así que el auditor lo dejó pasar.
-
-**CodeAct no se sostiene a 1,7B:** 0/24, con unos cuatro errores de Python por tarea y más del
-doble de tokens.
+roles, la primera versión sacó 17/24, frente a 21 del agente único. **5 de los 7 fallos eran del
+sintetizador**: volvía a buscar normativa, recibía un rechazo del auditor y agotaba sus 3 pasos.
+Con 6 pasos sube a **22/24**, igual que el agente único (3 a 2 discordantes, p = 1). Cuesta casi
+lo mismo por tarea (2,6 frente a 2,4 c€) y gasta el doble de tokens. En un banco de tareas de un solo hilo, repartir no
+mejora. Con el **1,7B de ejecutor** y el 27B planificando, la primera pasada dio 12/24 frente a
+7/24 del 1,7B solo, pero la segunda va 2/11. Con las dos, 14/35 (IC 26–56 %): la mejora es posible,
+pero no está demostrada.
 
 ## 5. Escalabilidad y limitaciones
 
-**Hacia producción.**
+**Hacia producción:**
 
-- **Servir.** Servir el 1,7B y su LoRA con vLLM (lotes continuos, adaptadores por petición) en
-  lugar del `generate` de HF.
-- **Ejecutar.** Una cola de tareas con el expediente en Postgres por cliente.
-- **Mantener.** Actualizar el corpus legal con un trabajo que descargue el BOE y los boletines
-  autonómicos y vuelva a fechar las versiones, y monitorizar la tasa de rechazo del auditor
-  como alarma.
-- **Ampliar.** Faltan el resto de CCAA (ITP, deducciones), datos reales de anuncios y del
-  Catastro con su API, y la evaluación por un asesor humano.
+- **Servir**: el 1,7B y sus adaptadores con vLLM (lotes continuos, LoRA por petición) en lugar del
+  `generate` de HF.
+- **Ejecutar**: una cola de tareas, con el expediente en Postgres por cliente.
+- **Mantener**: actualizar el corpus legal con un trabajo que descargue el BOE y los boletines
+  autonómicos y vuelva a fechar las versiones, y usar la tasa de rechazo del auditor como alarma.
+- **Ampliar**: el resto de comunidades autónomas, datos reales de anuncios y del Catastro, y la
+  revisión de un asesor fiscal.
 
-**Limitaciones.**
+**Limitaciones:**
 
-- **El banco es pequeño.** Con 24 tareas, cuatro pasadas idénticas del 27B van de 18 a 22: ninguna
-  ablación de una sola pasada es significativa. Hacen falta más tareas.
-- **El motor tiene huecos.** Cubre la normativa estatal y unas pocas CCAA. `irpf_rental` sigue
-  siendo el punto débil del 1,7B (2/50).
-- **Las palancas dependen del playbook.** Hay que curarlas a mano.
-- **El auditor no comprueba la lógica.** Verifica que cada cifra exista, no que esté bien
-  usada: una cifra copiada en el sitio equivocado lo pasa (lo vimos con el ejecutor 1,7B del
-  multiagente).
+- **El banco es pequeño.** Con 24 tareas, el ruido entre pasadas es de unas 4 tareas. Hace falta
+  un banco mayor y escrito por alguien que no haya visto el agente.
+- **El auditor comprueba la procedencia, no la lógica.** Deja pasar una cifra con fuente usada
+  donde no toca: un ejecutor 1,7B dio por buenos pisos que la herramienta había descartado. Y
+  rechaza la aritmética correcta. El siguiente paso sería recalcular las sumas y los productos de
+  cifras con fuente en lugar de rechazarlos.
+- **El motor y el playbook se mantienen a mano.** Cubren la normativa estatal y unas pocas
+  comunidades, y `irpf_rental` sigue siendo el punto débil del 1,7B (2/50).
 
-**Conclusión.** La fiabilidad viene del diseño, no del tamaño del modelo: con cualquier cerebro,
-el motor y el auditor hacen que cada cifra aprobada salga de una herramienta. El tamaño decide
-cuántas tareas se terminan: el 27B, 21-22 de 24; el 1,7B entrenado, 7, y 12 si el 27B le planifica.
+**Conclusión.** La fiabilidad viene del diseño y no del tamaño del modelo: con cualquier cerebro,
+el motor y el auditor garantizan que cada cifra aprobada sale de una herramienta. El tamaño decide
+cuántas tareas se terminan: 21-22 de 24 con el 27B y 7 con el 1,7B entrenado. Por tarea resuelta,
+el 27B cuesta solo 1,7 veces más.

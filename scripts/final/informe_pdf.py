@@ -27,6 +27,8 @@ table { border-collapse: collapse; width: 100%; font-size: 7.4pt; margin: 3pt 0;
 th, td { border: 0.5pt solid #9aa5b1; padding: 1.5pt 3pt; text-align: right; }
 th { background: #eef2f6; }
 td:nth-child(1), td:nth-child(2), th:nth-child(1), th:nth-child(2) { text-align: left; }
+/* a three-column table is text (the decisions), not figures */
+td:nth-child(3):last-child, th:nth-child(3):last-child { text-align: left; }
 code { font-family: Courier; font-size: 7.8pt; }
 img { width: 100%; }
 """
