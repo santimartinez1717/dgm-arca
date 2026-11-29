@@ -3,7 +3,8 @@
 **Proyecto final de Modelos Generativos Profundos** (Máster en IA, ICAI, 2026-2027) · Bernardo
 Ordás, Enrique Rodríguez y Santiago Martínez Díe.
 
-**Web:** <https://santimartinez1717.github.io/dgm-arca/> · **Informe:** [PDF](docs/final/informe.pdf) ([fuente](docs/final/informe.md))
+**Web:** <https://santimartinez1717.github.io/dgm-arca/> · **Informe del proyecto final (3 págs.):** [PDF](docs/final/informe.pdf) ([fuente](docs/final/informe.md))
+· **Informe técnico de ARCA (10 págs.):** [PDF](docs/final/informe_tecnico.pdf) ([fuente](docs/final/informe_tecnico.md))
 · **Resultados:** [`reports/final/resultados.md`](reports/final/resultados.md) · **Cuaderno:** [`EXPERIMENTS.md`](EXPERIMENTS.md)
 
 Umbral responde a quien compra un piso para alquilarlo en España: *¿me sale a cuenta, y qué
