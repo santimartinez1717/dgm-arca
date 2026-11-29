@@ -1,0 +1,36 @@
+{
+ "runs": 300,
+ "pass_check": 142,
+ "pass_audit_first_time": 112,
+ "median_steps_of_passing": 4.0,
+ "accepted": 78,
+ "acceptance_rate": 0.26,
+ "per_category": {
+  "inconsistent": {
+   "runs": 60,
+   "check": 5,
+   "accepted": 1
+  },
+  "legal_rent": {
+   "runs": 60,
+   "check": 22,
+   "accepted": 6
+  },
+  "impossible": {
+   "runs": 23,
+   "check": 4,
+   "accepted": 4
+  },
+  "yield": {
+   "runs": 95,
+   "check": 95,
+   "accepted": 67
+  },
+  "cost": {
+   "runs": 62,
+   "check": 16,
+   "accepted": 0
+  }
+ },
+ "sft_examples": 268
+}

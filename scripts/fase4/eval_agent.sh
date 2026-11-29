@@ -6,6 +6,7 @@
 #   bash scripts/fase4/eval_agent.sh smoke   # 2 tasks, base, full: memory and time per task
 #   bash scripts/fase4/eval_agent.sh json    # 24 tasks × base rlm thinking × 4 configurations
 #   bash scripts/fase4/eval_agent.sh code    # 24 tasks × base thinking with the CodeAgent
+#   bash scripts/fase4/eval_agent.sh rlm_tools  # 24 tasks × rlm with grpo2_tools_lora × 4 configurations
 #
 # Launch it with nohup as the lanzar-dgx skill says, e.g.
 #   PYTHONUNBUFFERED=1 nohup bash scripts/fase4/eval_agent.sh json > logs/fase4_eval_json.log 2>&1 &
@@ -43,13 +44,23 @@ case "$stage" in
             --configs full no_auditor no_playbook flat_memory \
             --out reports/fase4/phase4_eval.json --traces-dir reports/fase4/trazas --resume
         ;;
+    rlm_tools)
+        # The phase-2 adapter that learned tool calls (GRPO 2 + tool-use SFT) as brain=rlm.
+        # A file of its own: its rows are also labelled "rlm" and must not mix with grpo2_lora.
+        export ARCA_AGENT_RLM_ADAPTER=rlm/weights/grpo2_tools_lora
+        [ -d "$ARCA_AGENT_RLM_ADAPTER" ] || { echo "missing $ARCA_AGENT_RLM_ADAPTER" >&2; exit 1; }
+        uv run python -m agent.evaluate --brains rlm \
+            --configs full no_auditor no_playbook flat_memory \
+            --out reports/fase4/phase4_eval_rlm_tools.json \
+            --traces-dir reports/fase4/trazas_rlm_tools --resume
+        ;;
     code)
         uv run python -m agent.evaluate --agent code --brains base thinking --configs full \
             --out reports/fase4/phase4_eval_code.json --traces-dir reports/fase4/trazas_code \
             --resume
         ;;
     *)
-        echo "unknown stage $stage: smoke | json | code" >&2
+        echo "unknown stage $stage: smoke | json | rlm_tools | code" >&2
         exit 2
         ;;
 esac

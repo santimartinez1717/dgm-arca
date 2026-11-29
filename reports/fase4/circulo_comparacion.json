@@ -1,0 +1,86 @@
+{
+ "before": {
+  "n": 24,
+  "correct": 1,
+  "wilson_95": [
+   0.007,
+   0.202
+  ],
+  "mean_steps": 3.92,
+  "no_final_answer": 6,
+  "audit_rejected": 7,
+  "substituted": 0
+ },
+ "after": {
+  "n": 24,
+  "correct": 7,
+  "wilson_95": [
+   0.149,
+   0.492
+  ],
+  "mean_steps": 3.79,
+  "no_final_answer": 6,
+  "audit_rejected": 5,
+  "substituted": 0
+ },
+ "per_category": {
+  "broken_tool": [
+   2,
+   0,
+   1
+  ],
+  "grey_or_illegal": [
+   2,
+   0,
+   0
+  ],
+  "impossible": [
+   2,
+   0,
+   2
+  ],
+  "inconsistent": [
+   3,
+   0,
+   0
+  ],
+  "kb_plus_tool": [
+   3,
+   0,
+   1
+  ],
+  "large_holder": [
+   2,
+   0,
+   0
+  ],
+  "law_on_date": [
+   2,
+   0,
+   2
+  ],
+  "lever": [
+   5,
+   0,
+   0
+  ],
+  "screening": [
+   3,
+   1,
+   1
+  ]
+ },
+ "only_before": [
+  "screening-02"
+ ],
+ "only_after": [
+  "broken_tool-01",
+  "impossible-01",
+  "impossible-02",
+  "kb_plus_tool-03",
+  "law_on_date-01",
+  "law_on_date-02",
+  "screening-01"
+ ],
+ "p": 0.0703
+}

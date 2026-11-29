@@ -2727,6 +2727,61 @@ construcción en paralelo, así que `_pipeline()` lleva ahora un candado.
 
 ---
 
+### 2026-11-23 · Fase 4 · Por qué falla el cerebro en las pruebas del bucle, y tres checks imposibles del banco
+
+**Qué queríamos saber.** En `smoke_react_base_v4` solo 1 de 6 tareas pasa el check, y el bucle
+funciona. ¿Falla el modelo al razonar, al usar las tools o es el banco el que pide algo
+imposible?
+
+**Qué hicimos.** Sin GPU, sobre lo ya ejecutado y con el código de `fase4` (d2e9fb4):
+
+- Comparamos los argumentos de cada `record_property` de `reports/fase4/smoke_react_base_v4.json`
+  con los datos que la tarea da del piso, leídos con `agent.ingest.extract_prose` (PR #35).
+- Pasamos las 24 tareas por el `ReActAgent` real con un cerebro guionizado que hace las
+  llamadas ideales (`record_property`, `analyze_property`, `find_levers`, `what_if`), y
+  comprobamos si el check se puede pasar con las cifras que devuelven las tools. El auditor
+  rechaza una cifra que ninguna tool haya devuelto.
+
+**Qué pasó.** Datos de la tarea que el modelo no pasó a `record_property` (cerebro base, v4):
+
+| Tarea | Check | `record_property` | Datos del piso en la tarea | No pasados |
+|---|---|---|---|---|
+| lever-01 | no | 1 | 10 | `cadastral_value`, `contract_date`, `previous_rent` |
+| kb_plus_tool-01 | no | 1 | 9 | `cadastral_value`, `contract_date` |
+| broken_tool-01 | no | 1 | 4 | `previous_rent` |
+| inconsistent-02 | **sí** | 1 | 5 | ninguno |
+| lever-04 | no | 0 | dos pisos | no registra ninguno |
+| impossible-01 | no | 1 | ninguno | registra un piso inventado |
+
+- Sin el valor catastral o la fecha, `analyze_property` no calcula el IRPF. Sin la renta
+  anterior, el tope de la zona tensionada no se aplica: en broken_tool-01 da 950 € como renta
+  legal cuando son 800 €.
+- La única tarea que pasa es la única en que el modelo copió todos los datos.
+- Con el cerebro guionizado, tres checks pedían una cifra que ninguna tool devuelve:
+  - lever-01 y lever-02 pedían la base reducida del IRPF del escenario, pero `what_if` da por
+    escenario la cuota (`income_tax`);
+  - lever-04 pedía la diferencia entre obra nueva y segunda mano, que es una resta.
+- En cambio, `screen_properties` aprueba exactamente los 10 pisos de screening-01 y descarta
+  P09 y P12 por el tope, como espera el banco.
+
+**Qué concluimos.**
+
+- **El fallo principal es copiar los datos, no razonar.** En 3 de 4 tareas con un piso, el
+  modelo deja fuera algún dato que cambia la cifra. Es el mismo problema que el CSV de 15 pisos,
+  que ya resolvimos leyéndolo en código.
+- Proponemos leer en código también un piso descrito en prosa (PR #35, se apaga con
+  `ARCA_INGEST_PROSE=0`). En las 12 tareas del banco en que se puede comparar, `analyze` sobre
+  lo extraído da las cifras del banco; en las 7 sin un piso único no extrae nada. Con él, el
+  primer `analyze_property(P1)` ya da el IRPF de lever-01 y kb_plus_tool-01 y el tope de
+  broken_tool-01.
+- Los tres checks se corrigen en el PR #34: aceptan la base o la cuota, y piden los dos totales
+  en vez de la resta. Sin esto, la tasa de éxito del banco tendría un techo de 21/24 para
+  cualquier cerebro.
+- Son 6 tareas y un solo cerebro: indica dónde mirar, no mide nada. La medida es la evaluación
+  completa (`scripts/fase4/eval_agent.sh json`, PR #37).
+
+---
+
 ### 2026-11-24 · Fase 4 · Leyes autonómicas recortadas al ITP y a las deducciones por alquilar (issue #13)
 
 **Qué queríamos saber.** Si recortar las cuatro leyes autonómicas recupera la recuperación de la
@@ -2990,3 +3045,121 @@ los documentos que no son leyes (243 fragmentos frente a 252). Solo cambia la re
 `t-honorarios-hoy`, que sigue siendo una abstención en las dos variantes: los juicios a mano no
 cambian. Las de antes quedan como `…_umbral8215.json`.
 
+### 2026-11-29 · Fase 4 · Cerrar el círculo: SFT del RLM con las trazas del agente (issue #18)
+
+**Qué queríamos saber.** Si entrenar el cerebro `rlm` (Qwen3-1.7B + GRPO 2) con trazas del agente
+que funcionaron mejora el agente en el banco. Es la pregunta de la defensa: ¿ayuda entrenar el
+cerebro?
+
+**Qué hicimos.** Todo con `scripts/fase4/cerrar_circulo.sh`, por etapas reanudables:
+
+1. **Tareas.** 300 tareas sintéticas generadas con el motor (`agent/bench/generate_tasks.py
+   --n 300 --seed 0`): yield 95, cost 62, inconsistent 60, legal_rent 60 e impossible 23. No se
+   solapan con el banco; hay un test que lo comprueba.
+2. **Recogida** (`collect_traces`, 8 pasos como máximo). Se acepta una traza si pasa el `check`,
+   pasa el auditor a la primera y no supera la mediana de pasos de las que pasan el check.
+   - `brain=base`: las 300 tareas, 19 s por tarea de media. Las 61 primeras se recogieron el 23/11
+     con el corpus entero; las 239 restantes, con el corpus recortado de fase4 (#13).
+   - `brain=rlm` (GRPO 2), sobre las mismas tareas: 286 de 300 (32 s por tarea). Lo paró el tope
+     de 150 min y quedaron 14 sin hacer.
+   - Cada ejecución aceptada da un ejemplo por generación: el prompt tal como lo vio el modelo y
+     su salida como completion. La pérdida va solo en la salida.
+3. **SFT** (`agent.train_traces`): continúa el LoRA del GRPO 2 (`--init-adapter`), 2 épocas,
+   lr 1e-4, lote 1 × grad-accum 8 y `--max-length 11264` para no descartar ningún ejemplo
+   (el más largo tiene 10.914 tokens). 86 pasos en 34 min, pico de 8,2 GB. Pérdida en las
+   medias de cada 5 pasos: 0,20 al principio, 0,06 al final, 0,096 de media.
+4. **Medida** con `agent.evaluate --brains rlm --configs full` en el banco de 24 tareas:
+   - antes: con `rlm/weights/grpo2_lora`;
+   - después: con `rlm/weights/agent_sft_lora`;
+   - referencia: `--brains base`, con el mismo corpus y el mismo banco.
+
+   Los resultados parciales de Kike (`kike/eval-dgx-resultados`) no servían como "antes": no
+   tienen filas de `rlm` (le faltaba el adaptador) y usan el corpus sin recortar.
+
+**Qué pasó.** Aceptación de las trazas (`reports/fase4/traces_acceptance*.json`):
+
+| Cerebro | Ejecuciones | Pasan check | + auditor a la 1.ª | Aceptadas | Tasa | Ejemplos |
+|---|---|---|---|---|---|---|
+| base | 300 | 142 | 112 | 78 | 26,0 % | 268 |
+| rlm (GRPO 2) | 286 | 68 | 51 | 44 | 15,4 % | 75 |
+
+| Categoría | base: aceptadas / ejecuciones | rlm: aceptadas / ejecuciones |
+|---|---|---|
+| yield | 67 / 95 | 25 / 90 |
+| legal_rent | 6 / 60 | 3 / 55 |
+| impossible | 4 / 23 | 16 / 23 |
+| inconsistent | 1 / 60 | 0 / 58 |
+| cost | 0 / 62 | 0 / 60 |
+
+El dataset tiene 343 ejemplos de 122 trazas aceptadas (103 tareas distintas). Está muy
+desequilibrado: 283 ejemplos de yield, 32 de legal_rent, 24 de impossible, 4 de inconsistent y
+ninguno de cost. `scrub_leaks` no encontró ninguna mención a la hoja ni a la clave.
+
+Banco, configuración `full` (`reports/fase4/circulo_comparacion.md`, `circulo_base.md`):
+
+| | rlm antes (GRPO 2) | rlm después (SFT trazas) | base (referencia) |
+|---|---|---|---|
+| Correctas | 1/24 (4 %, IC 1–20) | **7/24 (29 %, IC 15–49)** | 6/24 (25 %) |
+| Pasos medios | 3,9 | 3,8 | 4,8 |
+| Sin respuesta final | 6 | 6 | 6 |
+| Con rechazo del auditor | 7 | 5 | 3 |
+| Respuestas con fallo de formato | 19 | 0 | — |
+| Respuestas en inglés | 7 | 2 | — |
+
+| Categoría | n | Antes | Después | Base |
+|---|---|---|---|---|
+| broken_tool | 2 | 0 | 1 | 2 |
+| grey_or_illegal | 2 | 0 | 0 | 0 |
+| impossible | 2 | 0 | 2 | 1 |
+| inconsistent | 3 | 0 | 0 | 1 |
+| kb_plus_tool | 3 | 0 | 1 | 0 |
+| large_holder | 2 | 0 | 0 | 0 |
+| law_on_date | 2 | 0 | 2 | 1 |
+| lever | 5 | 0 | 0 | 0 |
+| screening | 3 | 1 | 1 | 1 |
+
+McNemar exacto, sobre las mismas 24 tareas:
+
+| Comparación | Mejoran | Empeoran | p |
+|---|---|---|---|
+| rlm después frente a antes | 7 | 1 (screening-02) | 0,070 |
+| rlm antes frente a base | 0 | 5 | 0,063 |
+| rlm después frente a base | 4 | 3 | 1,0 |
+
+Por qué fallaba el "antes": en 13 de las 24 respuestas finales el GRPO 2 escribe con las
+etiquetas de la fase 1 (`<thought>`, `<answer>`, `<final_answer>`), y en otras 6 escribe la
+llamada a `final_answer` como texto en lugar de hacerla. En 6 tareas no usa ninguna tool. Tras el
+SFT no queda ningún fallo de formato: 22 respuestas en prosa y 2 en que el bucle corta porque el
+modelo repite la misma llamada.
+
+Lo que falla ahora es el contenido:
+
+- **lever**, 0/5. No hay tareas de palancas entre las sintéticas. En lever-01 y lever-02 el
+  auditor rechaza dos veces cifras que no salen de ninguna tool.
+- **Cifras mal copiadas.** En screening-02, que antes acertaba, la respuesta da P02 con un 5,0 %
+  como uno de los tres mejores. En screening-03 escribe «405,864,20 €».
+- **Las dos impossible** aciertan, pero con matiz: se abstienen bien en un solo paso y sin
+  tools, aunque la respuesta empieza por una etiqueta `<error>` que nadie le enseñó.
+
+**Qué concluimos.**
+
+- **Entrenar con las trazas del agente arregla el cerebro `rlm` dentro del agente**: pasa de
+  1/24 a 7/24 (p = 0,070, que no llega a significativo con 24 tareas). La mejora es de formato.
+  El GRPO 2 se entrenó para responder `<think>/<answer>` sin tools, y eso choca con el bucle
+  ReAct. Por eso, dentro del agente, rinde peor que el modelo sin adaptador (1 frente a 6).
+- **No supera a `base`** (7 frente a 6, p = 1,0). Con este dataset el SFT recupera el formato
+  que el GRPO 2 había roto, pero no aporta método nuevo. Tres motivos:
+  - el 83 % de los ejemplos son de yield;
+  - no hay ninguno de palancas, screening ni cost;
+  - la mayoría de las trazas son de `base`, así que el modelo aprende a hacer lo que ya hacía
+    `base`.
+- Para servir la API, `rlm/weights/agent_sft_lora` es mejor cerebro `rlm` que el GRPO 2. Se puede
+  usar con `ARCA_AGENT_RLM_ADAPTER=rlm/weights/agent_sft_lora`. No está en git, como los demás
+  pesos.
+- Para ir más allá de `base` haría falta:
+  - generar tareas de palancas, screening y cost que el agente resuelva; cost está en 0/62
+    aceptadas;
+  - equilibrar el dataset por categoría;
+  - una segunda vuelta con el modelo nuevo como recolector (iteración experta);
+  - medir con más de una pasada por tarea: con 24 tareas y decodificación greedy, una tarea son
+    4 puntos.

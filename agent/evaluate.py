@@ -607,14 +607,22 @@ def main() -> None:
     parser.add_argument("--max-steps", type=int, default=10)
     parser.add_argument("--ids", nargs="+", help="only these task ids")
     parser.add_argument("--limit", type=int, help="only the first N tasks (smoke test)")
-    parser.add_argument("--out", default="reports/fase4/phase4_eval.json")
-    parser.add_argument("--traces-dir", default="reports/fase4/trazas")
+    # Default paths depend on --agent: a CodeAgent run must not overwrite the JSON agent's.
+    parser.add_argument("--out", help="default reports/fase4/phase4_eval[_code].json")
+    parser.add_argument("--traces-dir", help="default reports/fase4/trazas[_code]")
     parser.add_argument(
         "--resume",
         action="store_true",
         help="reuse the rows of <out>.partial.jsonl from a run that was cut and go on",
     )
     args = parser.parse_args()
+    if args.agent == "code" and set(args.configs) != {"full"}:
+        parser.error(
+            "--agent code only runs --configs full: the ablations are switches of our loop"
+        )
+    suffix = "" if args.agent == "json" else f"_{args.agent}"
+    args.out = args.out or f"reports/fase4/phase4_eval{suffix}.json"
+    args.traces_dir = args.traces_dir or f"reports/fase4/trazas{suffix}"
 
     if args.agent == "code":
         from agent.code_agent import CodeAgentRunner as Agent
