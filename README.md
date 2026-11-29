@@ -65,7 +65,7 @@ categorías y McNemar) en [`reports/final/resultados.md`](reports/final/resultad
 | Qwen3.8-27B thinking | 22/24 | 74–98 % | 5,09 |
 | CodeAct · 1,7B base | 0/24 | 0–14 % | 2,72 |
 | Multiagente · 27B (sintetizador con 6 pasos) | 22/24 | 74–98 % | 2,58 |
-| Multiagente · el 27B planifica, el 1,7B ejecuta | 12/24 | 31–69 % | 5,43 |
+| Multiagente · el 27B planifica, el 1,7B ejecuta | 12/24 (2 pasadas: 14/35) | 31–69 % | 5,43 |
 
 **Lo que aprendimos:**
 
@@ -74,8 +74,8 @@ categorías y McNemar) en [`reports/final/resultados.md`](reports/final/resultad
   problemas sueltos baja al 8 % dentro del bucle.
 - **El auditor no sube el éxito: garantiza la procedencia.** Sin él, 21 de 24 respuestas del 27B
   llevan alguna cifra que ninguna herramienta calculó; con él, 1.
-- **El multiagente no mejora al 27B solo** (22 frente a 21), pero que el 27B planifique sube al
-  1,7B de 7 a 12. Su primer fallo era el presupuesto del sintetizador, no el reparto.
+- **El multiagente no mejora al 27B solo** (22 frente a 21), y que el 27B planifique quizá ayude al
+  1,7B (12/24 en una pasada; 14/35 en dos). Su primer fallo era el presupuesto del sintetizador, no el reparto.
 
 ![Éxito frente a coste](reports/final/pareto.png)
 

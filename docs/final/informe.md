@@ -129,7 +129,7 @@ pasos sube a **22/24**, con el mismo coste por tarea que el agente único (2,6 f
 el doble de tokens. Igual al agente único (3 a 2 discordantes, p = 1): en este banco, de tareas
 de un solo hilo, repartir no mejora. Donde sí ayuda es con el **1,7B como ejecutor**: si el 27B
 planifica y sintetiza y el 1,7B ejecuta con 6 pasos, llega a 12/24, frente a 7/24 solo (7 a 2,
-p = 0,18). Con 3 pasos por ejecutor se quedaba en 7. El planificador también divide de más: en el
+p = 0,18). Pero la 2.ª pasada va 2/11: con las dos, 14/35 (IC 26–56 %), una mejora posible, no demostrada. Con 3 pasos por ejecutor se quedaba en 7. El planificador también divide de más: en el
 cribado, tres ejecutores repiten el mismo `screen_properties`. Y aquí vimos **el límite del
 auditor**: un ejecutor 1,7B afirmó que pasaban pisos que la herramienta había descartado. Las
 cifras existían en la observación, así que el auditor lo dejó pasar.
