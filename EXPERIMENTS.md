@@ -1945,6 +1945,165 @@ usuario no la había dado. Queríamos que la herramienta no obligue a inventarla
 
 ---
 
+### 2026-11-23 · Fase 2 · Banco v14: explicar el formato de llamada en el prompt no devuelve las llamadas al GRPO 2
+
+**Qué queríamos saber.**
+- Con la plantilla nativa de Qwen3, el adaptador GRPO 2 había perdido el formato de llamada
+  (v9: selección 27/40).
+- El prompt ReAct de la fase 4 explica el formato `<tool_call>` por escrito, igual que el
+  prompt de clase (`--prompt-style course`).
+- Queríamos saber si con ese prompt el GRPO 2 vuelve a llamar, y si entonces el cerebro `rlm`
+  de la fase 4 funcionaría sin reentrenar.
+
+**Qué hicimos.**
+- `bash scripts/fase2/fase2_bench_v14.sh` (c7f3d05), sobre los 40 casos.
+- Dos pasadas en paralelo en la MIG de 71 GB: GRPO 2 y modelo base, ambas con el prompt de
+  clase.
+- Informes: `reports/fase2/phase2_bench_{grpo2,base}_course_v14.json`.
+
+**Qué pasó.**
+
+| Modelo y prompt | Selección | Argumentos | Secuencia (10) | Llamadas falsas |
+|---|---|---|---|---|
+| Base, plantilla nativa (v13) | 40 | 33 | 5 | 0 |
+| Base, prompt de clase (v14) | 31 | 22 | 2 | 0 |
+| GRPO 2, plantilla nativa (v9) | 27 | 21 | 4 | 0 |
+| GRPO 2, prompt de clase (v14) | 15 | 11 | 0 | 0 |
+
+- **Con el prompt de clase, el GRPO 2 va a peor.** De sus 25 fallos de selección, en 24 no
+  escribe ningún `<tool_call>`: razona y calcula él mismo.
+- **El modelo base también pierde** 9 casos de selección y 11 de argumentos con el prompt de
+  clase. Qwen3 se post-entrenó para tool use con su plantilla nativa, que pone las
+  definiciones en su propio bloque.
+
+**Qué concluimos.**
+- No basta con el prompt: el GRPO 2 necesita volver a aprender a llamar. Por eso el SFT para
+  tool use (siguiente entrada).
+- **Para la fase 4:** el prompt ReAct de la plantilla del curso explica el formato como el
+  prompt de clase, y con él el modelo base ya pierde. Conviene medir el agente también con
+  la plantilla nativa.
+
+---
+
+### 2026-11-23 · Fase 2 · SFT para tool use: el GRPO 2 aprende a llamar, y cuándo hacerlo
+
+**Qué queríamos saber.**
+- En los 120 problemas del test, el modelo base con herramientas (51) y el GRPO 2 sin ellas
+  (54) aciertan problemas distintos: uno de los dos acierta 77.
+- Pero el GRPO 2 ha perdido el formato de llamada (v9: 27/40), y explicárselo en el prompt
+  no lo arregla (v14).
+- Es el reto "SFT para tool use" del enunciado: ¿se puede enseñar al GRPO 2 a llamar a las
+  herramientas donde ayudan y a razonar donde razona mejor, sin que olvide la fase 1?
+
+**Qué hicimos.**
+- **Datos** (`scripts/fase2/sft_tools_data.sh`), sobre 600 problemas de **train** de la
+  fase 1, 100 por familia y nunca del test:
+  - las conversaciones completas del modelo base con las herramientas
+    (`phase1_compare --save-messages`), tal como las sirve `/tools`;
+  - las trazas del GRPO 2 sin herramientas (`rlm.evaluate`).
+- **Selección** (`tool_use/build_sft_data.py`). Para cada problema, una sola solución
+  comprobada por el verificador:
+  - la conversación con herramientas si el base acertó;
+  - si no, el razonamiento del GRPO 2 si acertó él, puesto en el mismo prompt con las
+    herramientas a la vista;
+  - si no, nada.
+- **Ejemplos:** cada conversación se parte en un ejemplo por turno del asistente, así que la
+  pérdida nunca cae sobre un resultado de herramienta. Salen 656 ejemplos de 355 problemas.
+
+| Familia (de 99) | Con herramientas | Razonamiento GRPO 2 | Ninguno |
+|---|---|---|---|
+| acquisition_cost | 79 | 18 | 2 |
+| cash_on_cash | 23 | 8 | 68 |
+| irpf_rental | 40 | 1 | 58 |
+| legal_rent | 11 | 50 | 38 |
+| max_price | 6 | 43 | 50 |
+| net_yield | 35 | 41 | 23 |
+
+- **Entrenamiento** (`tool_use/train_sft_tools.py`). Seguimos entrenando el propio
+  `grpo2_lora` (LoRA r16), no uno nuevo, para que la API siga sirviendo un solo adaptador
+  sobre el modelo compartido:
+  - 2 épocas, lr 1e-4, lote efectivo 16 (2 × 8), `max_length` 8.192;
+  - las 10 definiciones ocupan ~4.800 tokens y, con 4.096, TRL descartaba todos los ejemplos;
+  - 82 pasos en 33 min, con 10,7 GB de pico en la MIG de 71 GB;
+  - resultado: `rlm/weights/grpo2_tools_lora`.
+- **Tres evaluaciones en paralelo** (`scripts/fase2/sft_tools_train_eval.sh`), 66 min.
+
+**Qué pasó.**
+
+*1. Los 120 problemas del test con herramientas* (`reports/fase2/phase2_vs_phase1_grpo2_tools.json`).
+Son los mismos de la sección 5 de `docs/fase2/fase2.md`.
+
+| Familia (20) | Base + herramientas | GRPO 2 | Alguno de los dos | **GRPO 2 + SFT, con herramientas** | Usa herramientas |
+|---|---|---|---|---|---|
+| acquisition_cost | 17 | 18 | 19 | **20** | 20 |
+| cash_on_cash | 2 | 3 | 5 | **9** | 8 |
+| irpf_rental | 12 | 1 | 13 | **11** | 13 |
+| legal_rent | 4 | 10 | 12 | 6 | 0 |
+| max_price | 6 | 8 | 11 | 7 | 0 |
+| net_yield | 10 | 14 | 17 | **18** | 3 |
+| **Total** | 51 | 54 | 77 | **71** | 44 |
+
+- **Gana a sus dos "padres".** Frente al GRPO 2, acierta 26 problemas que él falla y falla 9
+  que él acierta (McNemar exacto, p = 0,006). Frente al base con herramientas, 30 contra 10
+  (p = 0,002). Se queda a 6 del techo de 77.
+- **Ha aprendido cuándo llamar.** Usa herramientas en todos los de coste de compra y en 13
+  de 20 de IRPF, que es donde la regla vive en el código. En la renta legal y el precio
+  máximo no llama nunca: razona, como en sus datos.
+- **Supera al techo en cash_on_cash** (9 frente a 5): combina el razonamiento con la cuota
+  de `rental_returns`.
+- **Pierde en la renta legal y el precio máximo** frente al GRPO 2 solo (6 y 7 frente a 10 y
+  8).
+
+*2. El banco de herramientas* (40 casos, plantilla nativa;
+`reports/fase2/phase2_bench_grpo2_tools_v15.json`).
+
+| Modelo | Selección | Argumentos | Secuencia (10) | Llamadas falsas (8) |
+|---|---|---|---|---|
+| Base (v13, el que sirve `/tools`) | 40 | 33 | 5 | 0 |
+| GRPO 2 (v9) | 27 | 21 | 4 | 0 |
+| GRPO 2 + SFT (v15) | 31 | 28 | 3 | 1 |
+
+- **Recupera el formato a medias.** De sus 9 fallos de selección:
+  - en 6 razona en vez de llamar (`yield-02`, `irpf-01`, `chain-02`…): son preguntas de
+    usuario, no problemas de la fase 1, y el SFT solo vio problemas;
+  - en 2 elige otra herramienta;
+  - en 1 la llamada sale mal formada.
+- **Hace una llamada falsa** (`none-04`): llama a `get_portfolio` y `save_to_portfolio` en
+  una pregunta que no las necesita.
+
+*3. El test de la fase 1 sin herramientas* (300 problemas, 2.048 tokens;
+`reports/fase1/eval_grpo2_tools_2048.json`).
+
+| | pass@1 | Formato válido | Truncadas |
+|---|---|---|---|
+| GRPO 2 | 47,3 % | 94 % | 6 % |
+| GRPO 2 + SFT | 50,3 % | **63 %** | 14 % |
+
+- **El razonamiento no se pierde.** 41 problemas mejoran y 32 empeoran: no es una diferencia
+  significativa (p = 0,35). El precio máximo sube de 22 a 35 de 50.
+- **El formato sí se pierde.** Las trazas del SFT llevan el razonamiento como texto visible,
+  sin `<think>`, porque el bucle de herramientas genera con el pensamiento de Qwen3 apagado.
+  Con el prompt de la fase 1, el modelo deja a menudo de cerrar con `<think>…</think><answer>`.
+
+**Qué concluimos.**
+- **Para resolver problemas del dominio con herramientas, `grpo2_tools_lora` es el mejor
+  modelo que tenemos:** 71 de 120, frente a 54 del mejor de la fase 1 y 51 del base con
+  herramientas. Ha aprendido a llamar donde la regla está en el código y a razonar donde no.
+  Es la respuesta de la fase 2 a "¿sirve haber entrenado el modelo?".
+- **No sustituye a nadie en la API:**
+  - `/tools` sigue con el modelo base, que gana en el banco de preguntas de usuario (40 frente
+    a 31) y no hace llamadas falsas;
+  - `/reasoning` sigue con `grpo2_lora`, porque la rúbrica pide pensamiento y respuesta
+    separados, y el SFT baja el formato válido del 94 % al 63 %.
+- **Para la fase 4 es el candidato natural al cerebro `rlm`:** el agente resuelve tareas del
+  dominio, no preguntas de usuario. Se prueba con `ARCA_AGENT_RLM_ADAPTER=rlm/weights/grpo2_tools_lora`.
+- **Siguientes pasos, si hay tiempo:**
+  - añadir al SFT preguntas tipo banco, con sus llamadas correctas, para no perder selección
+    ni hacer llamadas falsas;
+  - conservar las etiquetas `<think>`, para no romper el formato de la fase 1.
+
+---
+
 ### 2026-11-22 · Fase 3 · Corpus descargado con un script
 
 **Qué queríamos saber.** Si el corpus de la propuesta (normativa del BOE, manual de la AEAT,
@@ -2230,6 +2389,210 @@ Auditoría del motor de reglas (versión del 15/09/2026 frente a la del 22/11/20
 
 ---
 
+### 2026-11-23 · Fase 3 · Enrutado por fecha en /rag y reranker (Qwen3-Reranker)
+
+**Qué queríamos saber.** Si `/rag` puede usar la ley de la fecha solo cuando la pregunta trae
+una, sin cambiar nada en las demás. Y cuánto sube la recuperación al reordenar los 20 primeros
+con un cross-encoder.
+
+**Qué hicimos.**
+- **Enrutado.** `RagPipeline.retrieve_dated` manda a las versiones de los artículos solo las
+  preguntas en que `question_date` encuentra una fecha; el resto va al índice normal. Activo por
+  defecto (`ARCA_RAG_TEMPORAL=0` lo apaga).
+  - Medido con `uv run python -m rag.eval_temporal --normal-gold`
+    (`reports/fase3/phase3_temporal_routing.json`).
+  - Probado de punta a punta con el `TestClient` de FastAPI en CPU, sobre el modelo compartido.
+- **Reranker.** Qwen3-Reranker-0.6B (`rag/rerank.py`): lee pregunta y pasaje juntos y puntúa
+  p(«yes»). Reordena los 20 primeros del híbrido.
+  - Probado con su instrucción genérica y con una de dominio.
+  - `uv run python -m rag.eval_rerank --device cpu`, 42 min en CPU porque la GPU la ocupaba la
+    API de la fase 2 (`reports/fase3/phase3_rerank.json`).
+
+**Qué pasó.**
+
+| 51 preguntas normales | Acierto@1 | Acierto@5 | Acierto@10 | MRR |
+|---|---|---|---|---|
+| Híbrido (`/rag` hasta ahora) | 29,4 % | 58,8 % | 72,5 % | 0,428 |
+| Enrutado por fecha | 29,4 % | 58,8 % | 72,5 % | 0,428 |
+| Todas las preguntas por las versiones | — | 60,8 % | — | 0,419 |
+| Híbrido + reranker, instrucción de dominio | 33,3 % | 66,7 % | 76,5 % | 0,469 |
+| **Híbrido + reranker, instrucción genérica** | **37,3 %** | **66,7 %** | **78,4 %** | **0,480** |
+
+- La respuesta está entre los 20 candidatos en el 82,4 % de las preguntas: es el techo del
+  reranker.
+- Con el reranker entran en los cinco primeros lau-11, aeat-04, itp-02, ibi-01, hip-01 y
+  zon-03, y salen irpf-03 y aeat-01. Mejora el puesto de 10 preguntas y empeora el de 9.
+- **En la API**, `«Firmé… el 1 de febrero de 2019…»` devuelve `law_date=2019-02-01`, cita
+  `lau-a9-v4` y responde tres años. «¿Puedo cobrarle al inquilino los honorarios de la
+  agencia?», más corta que lau-06, no recupera el art. 20 LAU y el modelo se abstiene.
+
+**Qué concluimos.**
+- **El enrutado es gratis.** Solo 2 de las 51 preguntas llevan fecha (rdl-01, aeat-03) y se
+  recuperan igual. Pasar todas por las versiones empata, así que su troceado por artículos no
+  es peor. Nos quedamos con el enrutado porque el índice normal es el que elegimos con el
+  conjunto dorado.
+- **El reranker es la mejora más grande de las probadas sobre el híbrido** (+8 puntos de
+  acierto@5, +0,05 de MRR). Como con los embeddings, la instrucción de dominio rinde menos que
+  la genérica.
+- **Pero es caro:** unos 25 s por pregunta en CPU y unos 1,2 GB más de GPU, que en la demo de
+  6 GB no caben con holgura. Queda como opción (`ARCA_RAG_RERANK=1`) y desactivado por defecto.
+
+---
+
+### 2026-11-23 · Fase 3 · Reescritura de la consulta: HyDE y varias consultas
+
+**Qué queríamos saber.** Si reescribir la pregunta antes de recuperar cierra el hueco de
+vocabulario entre el inversor y la ley («piso usado» frente a «segundas y ulteriores
+entregas»), que es la causa de varios fallos de recuperación.
+
+**Qué hicimos.** `uv run python -m rag.eval_rewrite` (`rag/rewrite.py`,
+`reports/fase3/phase3_rewrite.json`, con los textos generados), sobre el índice de `/rag`
+(semántico p90, híbrido λ = 0,2). Generador: Qwen3-1.7B sin pensamiento.
+- **HyDE:** el modelo escribe un párrafo «con el estilo de una ley o del manual de la AEAT» que
+  respondería a la pregunta. El denso busca con ese párrafo, y BM25 con pregunta + párrafo.
+- **Varias consultas:** tres reformulaciones con vocabulario técnico, más la original, fusionadas
+  con RRF.
+
+Empezó en CPU y se paró a la mitad por lento (`logs/fase3_rewrite_cpu_parado.log`); se repitió
+entero en la GPU.
+
+**Qué pasó.**
+
+| 51 preguntas | Acierto@1 | Acierto@5 | Acierto@10 | MRR | Mejora / empeora el puesto |
+|---|---|---|---|---|---|
+| Híbrido | 29,4 % | 58,8 % | 72,5 % | 0,428 | — |
+| HyDE | 31,4 % | 60,8 % | 74,5 % | 0,440 | 13 / 11 |
+| Varias consultas | 21,6 % | 49,0 % | 68,6 % | 0,333 | 7 / 17 |
+| HyDE + varias consultas | 23,5 % | 58,8 % | 72,5 % | 0,384 | — |
+
+- **HyDE no arregla las dos preguntas de IVA.** El párrafo hipotético habla de IVA en general
+  («depende de la naturaleza del contrato…»): el modelo no conoce el término de la ley, así que
+  no puede escribirlo.
+- **HyDE sí arregla irpf-01** (la amortización, que tapaba el caso práctico de la AEAT): pasa
+  del puesto >10 al 4.
+- **Las varias consultas cambian de tema.** «¿Puedo cobrarle al inquilino los honorarios de la
+  agencia?» genera «¿cómo se consideran los honorarios en relación con el IVA y el IRPF?», y la
+  fusión con RRF diluye la pregunta original.
+
+**Qué concluimos.**
+- **HyDE solo tiende el puente si el generador ya conoce las palabras de la ley.** Con un 1,7B
+  la ganancia es pequeña (+1 pregunta en el top-5, +0,012 de MRR) y con mucha variación
+  (13 mejoran, 11 empeoran). No compensa una generación más por pregunta. No va a `/rag`.
+- **Con un modelo pequeño, varias consultas es peor que ninguna:** las reformulaciones se alejan
+  de la pregunta.
+- **Para el hueco de vocabulario, lo que funcionó fue el reranker** (que lee pregunta y pasaje
+  juntos). El ajuste de embeddings, en marcha, es el otro candidato.
+
+---
+
+### 2026-11-23 · Fase 3 · Juez de fidelidad (Qwen3-4B), validado con juicios a mano, y prueba de /rag por HTTP
+
+**Qué queríamos saber.** Si un modelo juez puede sustituir la lectura a mano de las respuestas
+(la «coincidencia de cifras» no ve paráfrasis), y si `/rag` cumple por HTTP lo que mirará el
+corrector.
+
+**Qué hicimos.**
+- `uv run python -m rag.eval_judge temporal_fecha_think temporal_hoy_think base base_think rlm_think`
+  (`rag/judge.py`, `reports/fase3/phase3_judge_*.json`; 59 min con la GPU compartida).
+  - Qwen3-4B lee pregunta, referencia, pasajes y respuesta. Devuelve correcta, incorrecta,
+    abstiene o cortada, y si cada afirmación se apoya en un pasaje.
+  - Primero se validó con nuestros 34 juicios a mano de las respuestas con fecha
+    (`reports/fase3/phase3_manual_labels.json`).
+- `scripts/fase3/probar_rag.py http://localhost:8011` contra la API levantada en la DGX.
+
+**Qué pasó.** Validación del juez:
+
+| | Categoría exacta | Correcta o no |
+|---|---|---|
+| Por fecha, con pensamiento (17) | 12 (70,6 %) | 15 (17 si los 2 juicios ilegibles cuentan como «no correcta») |
+| Normal, con pensamiento (17) | 10 (58,8 %) | 14 |
+| **Total (34)** | **22 (64,7 %)** | **29 (85 %; 31 con la misma regla)** |
+
+- Las 12 respuestas que juzgamos correctas, el juez también.
+- Sus fallos van en una dirección: a las abstenciones y a las respuestas cortadas las llama
+  «incorrecta» (6 casos).
+- Es algo benévolo: dio por correctas una incorrecta, una abstención y una cortada.
+
+Juicio de las 57 respuestas de cada generador:
+
+| | Correctas | Incorrectas | Abstiene | Ilegibles | Fieles a los pasajes |
+|---|---|---|---|---|---|
+| Qwen3-1.7B | 34 | 17 | 5 | 1 | 60,7 % |
+| Qwen3-1.7B con pensamiento | 34 | 15 | 4 | 4 | 62,3 % |
+| Fase 1 (GRPO 2) con pensamiento | 32 | **25** | 0 | 0 | 56,1 % |
+
+`probar_rag.py`: **8 de 8**.
+- `/health` da la fase 3 lista y funcionan los tres retrievers.
+- Las citas están todas entre los fragmentos devueltos.
+- La pregunta de febrero de 2019 devuelve `law_date=2019-02-01` y «tres años».
+- Dice que no lo sabe con la pregunta del banco, respeta `top_k` y da 422 con un retriever
+  inválido.
+- Con `top_k=3`, la pregunta del IVA de vivienda nueva no recupera el art. 91 y el modelo se
+  abstiene: es el fallo de vocabulario conocido.
+
+**Qué concluimos.**
+- **El juez sirve de orientación, no de medida.** Distingue bien las respuestas correctas, pero
+  mezcla abstención con error y a veces es benévolo. Con 34 juicios de referencia no lo usamos
+  para cifras finas.
+- **Confirma la comparación de generadores.** El modelo de la fase 1 da 8-10 respuestas
+  incorrectas más que el base y es el menos fiel a los pasajes. El pensamiento no cambia el
+  número de correctas según el juez, aunque sí cuánto cita el fragmento relevante (21 frente a
+  15 de 30).
+- **`/rag` cumple por HTTP todo lo que mira el corrector.** El script queda para probar la
+  demo contra ngrok.
+
+---
+
+### 2026-11-23 · Fase 3 · Ajuste de Qwen3-Embedding con pares sintéticos
+
+**Qué queríamos saber.** Si ajustar el modelo de embeddings con pares pregunta-fragmento de
+nuestro dominio (la pérdida contrastiva de clase) mejora la recuperación, y en particular el hueco
+de vocabulario.
+
+**Qué hicimos.** `rag/finetune_embed.py`.
+- **Pares.** Qwen3-1.7B escribió, para 1.500 fragmentos elegidos al azar en el índice de `/rag`,
+  la pregunta que haría un inversor con palabras corrientes
+  (`reports/fase3/phase3_finetune_pairs.jsonl`). Se excluyeron los 209 fragmentos relevantes del
+  conjunto dorado y sus vecinos (±2), para no aprender el examen.
+- **Entrenamiento.** `MultipleNegativesRankingLoss` (negativos del propio lote), con la pregunta
+  embebida con la instrucción de consulta, como al recuperar. Una época, lotes de 16, 384 tokens.
+  El primer intento se quedó sin memoria: la GPU de 71 GB estaba compartida con las
+  evaluaciones de la fase 2 (`logs/fase3_finetune_oom.log`).
+- **Dos ejecuciones:**
+  - (a) los 1.500 pares, lr 2e-5;
+  - (b) como mucho 30 pares por documento (426 pares), lr 1e-5 (`--max-per-doc 30`).
+- **Evaluación.** Las 51 preguntas con el troceado de `/rag`, modelo original frente a ajustado
+  (`reports/fase3/phase3_finetune_eval{,_max30}.json`).
+
+**Qué pasó.**
+
+| 51 preguntas | Acierto@1 | Acierto@5 | Acierto@10 | MRR |
+|---|---|---|---|---|
+| Denso original | 29,4 % | 58,8 % | 72,5 % | 0,425 |
+| Denso, ajuste (a) 1.500 pares | 23,5 % | 45,1 % | 56,9 % | **0,346** |
+| Denso, ajuste (b) 426 equilibrados | 33,3 % | 56,9 % | 64,7 % | 0,425 |
+| Híbrido original | 29,4 % | 56,9 % | 72,5 % | 0,429 |
+| Híbrido, ajuste (a) | 25,5 % | 52,9 % | 56,9 % | 0,359 |
+| Híbrido, ajuste (b) | 35,3 % | 56,9 % | 68,6 % | 0,449 |
+
+- 708 de los 1.500 pares (47 %) y 1.395 (93 %) salen, respectivamente, de la LIRPF y su
+  reglamento y del BOE. Son preguntas sobre planes de pensiones, acciones o Canarias con un «al
+  alquilar una vivienda» añadido.
+- La pérdida final fue 0,18 en (a): el modelo aprendió los pares, no las preguntas reales.
+
+**Qué concluimos.**
+- **Al muestrear fragmentos al azar, los pares copian la distribución del corpus, no la de las
+  preguntas.** Nuestro corpus está lleno de distractores a propósito, y el ajuste (a) enseñó al
+  modelo a acercarlos a las preguntas de alquiler. Es el mismo efecto que la instrucción de
+  dominio.
+- **Equilibrando por documento ya no empeora, pero tampoco mejora de forma fiable.** Sube el
+  acierto@1 y baja el @10, y +0,02 de MRR del híbrido está dentro del ruido de 51 preguntas
+  (±0,06 en validación cruzada). No se adopta.
+- Para que valga la pena harían falta preguntas más realistas, de un modelo mayor o escritas por
+  nosotros, y más de las que caben en una tarde. El reranker da más mejora con menos riesgo.
+
+---
+
 ### 2026-11-23 · Fase 4 · Corpus ampliado con normativa autonómica, Sociedades y subastas (issue #13)
 
 **Qué queríamos saber.** Si añadir las fuentes que piden las palancas del playbook (issue #10)
@@ -2462,6 +2825,225 @@ siguen fuera del top 10.
 - Para usarlo en una máquina ya montada: `uv run python -m rag.download_corpus --only boe --force`.
   La primera carga reindexa (unos 5 min en GPU). La DGX que sirve la API para la evaluación del
   24/11 se queda con el corpus probado.
+
+---
+
+### 2026-11-29 · Fase 3 · Recuperación y reranker repetidos con el corpus ampliado (58 documentos, 59 preguntas)
+
+**Qué queríamos saber.** Si las conclusiones de la fase 3 (troceado, λ, instrucción, reranker),
+medidas el 23/11 con 52 documentos y 51 preguntas, siguen valiendo con el corpus que amplió
+Bernardo (leyes autonómicas recortadas, Sociedades, subastas) y sus 8 preguntas nuevas.
+
+**Qué hicimos.**
+- Corpus de `main` regenerado con `rag.download_corpus --only boe --force`. Hizo falta: con el
+  código nuevo de números de artículo, la LIVA recortada cambia.
+- `rag.evaluate --out reports/fase3/phase3_eval_corpus58.json`: 9 min en la MIG de 71 GB. Las
+  gráficas `phase3_semantic_distances.png` y `phase3_lambda.png` se rehacen con este corpus.
+- `rag.eval_rerank --out reports/fase3/phase3_rerank_corpus58.json`: 7 min en GPU.
+
+**Qué pasó.** Acierto@5 / MRR con las 59 preguntas:
+
+| Troceado | Fragmentos | BM25 | Denso | Híbrido (λ CV) | MRR CV |
+|---|---|---|---|---|---|
+| Recursivo 800/100 | 4.745 | 23,7 % / 0,132 | 42,4 % / 0,264 | 45,8 % / 0,281 (0,2) | 0,272 ± 0,052 |
+| Semántico p70 | 5.816 | 32,2 % / 0,194 | 59,3 % / 0,390 | 55,9 % / 0,417 (0,4) | 0,399 ± 0,057 |
+| Semántico p80 | 4.390 | 32,2 % / 0,173 | 52,5 % / 0,385 | 50,8 % / 0,406 (0,1) | 0,390 ± 0,057 |
+| **Semántico p90 (`/rag`)** | **3.126** | 33,9 % / 0,182 | 57,6 % / 0,403 | 55,9 % / 0,409 (0,1) | 0,396 ± 0,053 |
+| Semántico p95 | 2.580 | 32,2 % / 0,206 | 54,2 % / 0,345 | 54,2 % / 0,355 (0,1) | 0,342 ± 0,050 |
+
+El R@5 del híbrido p90 es 0,542 y el MRR 0,409: los mismos que midió Bernardo el 24/11. Su tabla
+da R@5 y esta da acierto@5; no son comparables entre sí.
+
+Instrucción de la consulta (denso, p90): ninguna 0,419, por defecto 0,403, genérica en español
+0,412, de dominio 0,342 (en español y en inglés) y equivocada 0,395. Las de dominio vuelven a
+llenar los cinco primeros de fragmentos del BOE (218 frente a 182).
+
+Reranker sobre los 20 primeros del híbrido λ = 0,2 (el de `/rag`):
+
+| | Acierto@1 | Acierto@5 | Acierto@10 | MRR |
+|---|---|---|---|---|
+| Híbrido | 25,4 % | 57,6 % | 67,8 % | 0,398 |
+| + reranker, instrucción de dominio | 28,8 % | 62,7 % | 72,9 % | 0,443 |
+| + reranker, instrucción genérica | 30,5 % | 62,7 % | 72,9 % | 0,431 |
+
+La respuesta está entre los 20 candidatos en el 76,3 % de las preguntas (el 82,4 % con el
+corpus anterior).
+
+**Qué concluimos.**
+- **Todo se mantiene.** El semántico sigue ganando al recursivo con claridad, y p70 y p90
+  siguen empatados dentro del ruido. λ entre 0 y 0,2 y la caída de la instrucción de dominio
+  también se reproducen. No cambia la configuración de `/rag`.
+- **El reranker sigue mejorando**, pero menos: +5 puntos de acierto@5 y +0,03-0,04 de MRR,
+  frente a +8 y +0,05. Ahora la instrucción de dominio queda por delante de la genérica, al
+  revés que el 23/11, con 0,012 de diferencia. Las dos están empatadas; la conclusión del 23/11
+  de que «la genérica gana» era ruido.
+
+---
+
+### 2026-11-29 · Fase 3 · Glosario de las palabras del inversor a las de la ley
+
+**Qué queríamos saber.** Si se puede cerrar el hueco de vocabulario («piso usado» frente a
+«segundas y ulteriores entregas de edificaciones»). Ni HyDE ni el ajuste de embeddings lo
+cerraron: el modelo no conoce los términos de la ley.
+
+**Qué hicimos.**
+- `rag/glossary.py`: 22 equivalencias generales del ámbito (inquilino → arrendatario,
+  honorarios de la agencia → gastos de gestión inmobiliaria, piso vacío → inmuebles
+  desocupados…). Si la pregunta contiene la expresión corriente, se añaden a la consulta los
+  términos legales. Lo ven BM25 y el denso; el generador sigue viendo la pregunta original.
+- `uv run python -m rag.eval_glossary` (`reports/fase3/phase3_glossary.json`), en tres grupos:
+  - las 51 preguntas de la fase 3. **Optimista: el glosario se escribió conociendo sus fallos;**
+  - las 8 de Bernardo, que no miramos al escribirlo;
+  - las 17 con fecha, recuperadas por fecha.
+
+**Qué pasó.** Acierto@5 / MRR, híbrido λ = 0,2:
+
+| | Sin glosario | Con glosario |
+|---|---|---|
+| 51 de la fase 3 | 58,8 % / 0,398 | 64,7 % / 0,426 |
+| 8 nuevas | 50,0 % / 0,396 | 50,0 % / 0,516 |
+| 17 con fecha | 58,8 % / 0,395 | **76,5 % / 0,550** |
+
+- **En las 51:** el glosario se activa en 45, mejora el puesto de 13 y empeora el de 8.
+  - Arregla iva-02, «piso usado», que pasa de no estar entre los 10 primeros al puesto 3, e
+    irpf-01, aeat-04 e itp-02, que tampoco aparecían.
+  - No arregla iva-01 ni iva-03.
+  - aeat-01 y aeat-02 salen de los 10 primeros: las entradas genéricas («alquiler →
+    arrendamiento de vivienda», «deducir → gastos deducibles») empujan hacia la ley y alejan
+    del manual.
+- **En las 8 nuevas** mejoran 2 (ccaa-03, del puesto 6 al 1; ccaa-05, del 2 al 1) y empeora 1
+  (lec-02, del 2 al 8).
+
+**Qué concluimos.**
+- **Es la primera técnica que cierra un hueco de vocabulario** (iva-02), y lo hace sin coste:
+  no genera nada.
+- **Lo activamos por defecto en `/rag`** (`ARCA_RAG_GLOSSARY=0` lo apaga): mejora el MRR en los
+  tres grupos y no baja el acierto@5 en ninguno.
+- **Pero la prueba independiente es débil.** Son 8 preguntas de temas (ITP autonómico, LEC) que
+  el glosario no trata. Las 17 con fecha también las escribimos nosotros, con las mismas
+  expresiones que tiene el glosario. Las ganancias de las 51 y de las 17 son optimistas.
+  Validarlo de verdad pediría preguntas nuevas, escritas por alguien que no haya visto el
+  glosario.
+
+---
+
+### 2026-11-29 · Fase 3 · Fechar también el manual de la AEAT, las resoluciones y los PDF
+
+**Qué queríamos saber.** Con el derecho en una fecha (opción 1), solo las leyes tenían versión:
+el Manual de Renta 2025 o una zona tensionada declarada en 2025 llegaban igual a una pregunta
+sobre 2019. ¿Cambia algo fecharlos?
+
+**Qué hicimos.**
+- `rag.temporal.document_validity` da a cada documento que no es ley su vigencia:
+  - Manual de Renta 2025: desde el 1/1/2025;
+  - zonas tensionadas: desde la fecha de la resolución, tres años (art. 18.2.d Ley 12/2023);
+  - SERPAVI: hasta que lo sustituye la siguiente resolución;
+  - IRAV: desde diciembre de 2024;
+  - folleto del BdE: siempre.
+- `DateFilteredRetriever` los filtra igual que las versiones de los artículos, y
+  `ARCA_RAG_DATE_STATIC_DOCS=0` lo desactiva.
+- Las 17 preguntas con fecha, con pensamiento (1.536 tokens), con el filtro y sin él, con el
+  corpus ampliado y sin glosario: `scripts/fase3/puntos_3_y_4.sh`,
+  `reports/fase3/phase3_generation_temporal_fecha_think_docs_{fechados,sin_fechar}.json`.
+- Las 34 respuestas se juzgaron a mano.
+
+**Qué pasó.**
+
+| | Cambiadas (10): correctas | Incorrectas | Abstiene / cortada | Controles (7): correctas |
+|---|---|---|---|---|
+| Documentos siempre visibles | 6 | 2 | 1 / 1 | 3 |
+| Documentos fechados | 6 | 3 | 0 / 1 | 3 |
+
+- Con el filtro, el manual de 2025 ya no aparece en las preguntas de 2019 y 2024 (reducción
+  del IRPF, ITP). Esas preguntas ya se acertaban con el artículo vigente.
+- Las del ITP de 2020 y 2023, sin el caso práctico de la AEAT, dejan de cortarse, pero siguen
+  mal: en la de 2023 el modelo copia la regla para cuando no hay valor de referencia.
+- Respecto al 23/11 (5 correctas de 10), sube a 6: garantia-2017 ahora se acierta. Es una sola
+  pregunta y cambió también el corpus: ruido.
+
+**Qué concluimos.**
+- **Fechar los documentos que no son leyes no tiene efecto medible en estas 17 preguntas.** Lo
+  dejamos activado porque es correcto por principio: evita citar un manual o una zona que no
+  existían en la fecha. Pero no lo vendemos como mejora.
+- Los fallos que quedan con fecha son del generador leyendo mal la versión correcta (ITP,
+  imputación de 2027, honorarios de 2021), no de la recuperación.
+
+---
+
+### 2026-11-29 · Fase 3 · Opción 2: un problema resuelto parecido en el prompt del modelo de la fase 1
+
+**Qué queríamos saber.** Si el RAG puede tapar los huecos que GRPO no cerró (la amortización en
+`irpf_rental`, la cuota en `cash_on_cash`, el IVA en obra nueva). Para eso, en vez de documentos,
+recupera una solución verificada de un problema parecido y la pone delante como ejemplo.
+
+**Qué hicimos.** `rag/case_memory.py`, `rag/eval_case_memory.py`,
+`reports/fase3/phase3_case_memory.json`.
+- **Memoria:** las 370 trazas verificadas del profesor (Qwen3-4B), completas y sin citar la hoja
+  ni la clave. Ninguno de los 300 problemas del test está en ella.
+- **Búsqueda:** Qwen3-Embedding con una instrucción de «problema que pide el mismo cálculo».
+- **Evaluación:** los 300 problemas del test con el modelo de la fase 1 (GRPO 2), 2.048 tokens,
+  greedy y el mismo verificador. Se compara pregunta a pregunta con
+  `reports/fase1/eval_grpo2_17b_2048.json`. 62 min en la MIG de 71 GB, lotes de 8.
+- Antes, una prueba con 24 problemas: 62,5 % frente a 50 %.
+
+**Qué pasó.** El problema recuperado es de la misma familia en el 100 % de los casos.
+
+| Familia | Con ejemplo | Sin ejemplo | Gana / pierde |
+|---|---|---|---|
+| legal_rent | 36 | 30 | 15 / 9 |
+| max_price | 24 | 22 | 9 / 7 |
+| net_yield | 35 | 34 | 9 / 8 |
+| cash_on_cash | 6 | 8 | 5 / 7 |
+| acquisition_cost | 40 | 46 | 2 / 8 |
+| irpf_rental | 1 | 2 | 1 / 2 |
+| **Total (300)** | **142 (47,3 %)** | **142 (47,3 %)** | 41 / 41, McNemar exacto p = 1 |
+
+En `irpf_rental`, el ejemplo sí cambia el procedimiento:
+
+| | Calcula la amortización | A menos del 1 % de la respuesta | Aciertos |
+|---|---|---|---|
+| Sin ejemplo | 41 / 50 | 4 / 50 | 2 |
+| Con ejemplo | **50 / 50** | **12 / 50** | 1 |
+
+Un fallo típico con ejemplo: plantea bien la amortización y la reducción, pero redondea la
+proporción de la construcción a 0,5087 y da 3.909,20 € en vez de 3.912,06 €. 12 de las 300
+respuestas se cortan.
+
+**Qué concluimos.**
+- **Un ejemplo resuelto no sube el pass@1:** cambia el resultado de 82 problemas, pero gana tantos
+  como pierde. La prueba de 24 problemas (+12,5 puntos) era ruido.
+- **Arregla el conocimiento, no la aritmética.** En el IRPF, el paso que faltaba (la
+  amortización) aparece en las 50 respuestas y las que quedan cerca se triplican. Pero el
+  verificador exige precisión al céntimo, y un 1,7B redondea por el camino.
+- **Respuesta a la pregunta «¿regla escrita o ejemplo resuelto?»:** ni una ni otra bastan a este
+  modelo si tiene que hacer las cuentas él. Lo que falta es justo lo que hace la calculadora de
+  la fase 2, y apunta a la fase 4: recuperar el procedimiento y delegar el cálculo.
+- **En `acquisition_cost` empeora** (8 pierden y 2 ganan). En 6 de los 8 fallos nuevos, la
+  diferencia es exactamente el ITP calculado sobre el precio en vez de sobre el valor de
+  referencia, que era mayor. El ejemplo es del mismo subtipo en los 8 (segunda mano u obra
+  nueva), así que no es mezclar ramas. Una explicación plausible, que no hemos comprobado, es
+  que el ejemplo recuperado tenga el precio por encima de la referencia y el modelo copie «ITP
+  sobre el precio». Si es así, habría que recuperar por la rama de la regla, no por el
+  parecido del texto.
+
+---
+
+### 2026-11-29 · Fase 3 · `/rag` usa el umbral evaluado con el corpus ampliado (0,8218)
+
+**Qué pasó.** Al preparar el paquete de la API vimos que `/rag` tenía 3.141 fragmentos, no los
+3.126 evaluados. Seguía con el umbral 0,8215, el p90 del corpus del 23/11, mientras que la
+evaluación con el corpus ampliado usa su propio p90, 0,8218.
+
+**Qué hicimos.** `RagConfig.semantic_threshold` pasa a 0,8218. Repetimos con él el glosario y el
+reranker, que se habían medido con el umbral anterior. Los informes de entonces quedan como
+`reports/fase3/phase3_{glossary,rerank_corpus58}_umbral8215.json`.
+
+**Qué concluimos.** Las cifras apenas cambian (híbrido 0,399 → 0,398; reranker genérico
+0,432 → 0,431; el resto, igual). Las tablas de las entradas anteriores y de `docs/fase3` dan ya las
+del umbral 0,8218. Las 17 preguntas con fecha también se repitieron, porque el cambio sí toca
+los documentos que no son leyes (243 fragmentos frente a 252). Solo cambia la respuesta de
+`t-honorarios-hoy`, que sigue siendo una abstención en las dos variantes: los juicios a mano no
+cambian. Las de antes quedan como `…_umbral8215.json`.
 
 ---
 

@@ -14,9 +14,13 @@ rlm/weights/*
 !rlm/weights/.gitkeep
 rlm/data/train*.jsonl
 rlm/data/sft_traces*
+# Tool-use SFT data and its generation runs: regenerate with scripts/fase2/sft_tools_data.sh
+rlm/data/sft_tools*.jsonl
+reports/fase2/sft_tools/
 rag/corpus/*
 !rag/corpus/.gitkeep
 rag/index/
+rag/weights/
 outputs/
 runs/
 wandb/

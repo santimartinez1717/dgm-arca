@@ -166,7 +166,7 @@ modelo base y lo dice en `model`; el resto de la API no cambia.
 
 `/rag` necesita el corpus (`rag/corpus/`) y los vectores ya calculados (`rag/index/`), que no
 están en git. Calcularlos en el portátil llevaría mucho tiempo, así que se copian de la DGX: el
-paquete es `~/clusters/dgx/rag_demo_fase3.tar.gz` (43 MB, preparado el 23/11). Santiago se lo
+paquete es `~/clusters/dgx/rag_demo_fase3.tar.gz` (47 MB, rehecho el 29/11 con el corpus ampliado de 58 documentos). Santiago se lo
 pasa junto con el adaptador, y se descomprime en la carpeta del repositorio:
 
 ```powershell
@@ -174,7 +174,7 @@ tar -xzf rag_demo_fase3.tar.gz
 dir rag\index
 ```
 
-Tienen que salir tres ficheros `.npy` (las frases, los 2.894 fragmentos y las 8.208 versiones
+Tienen que salir tres ficheros `.npy` (las frases, los 3.126 fragmentos y las 8.989 versiones
 de artículos). Si se rehace el corpus con `download_corpus`, el índice deja de coincidir y se
 recalcula al arrancar.
 

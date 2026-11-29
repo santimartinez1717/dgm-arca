@@ -1,0 +1,370 @@
+{
+ "original": {
+  "n": 51,
+  "sin_glosario": {
+   "hit@1": 0.2549019607843137,
+   "recall@1": 0.23529411764705882,
+   "hit@5": 0.5882352941176471,
+   "recall@5": 0.5686274509803921,
+   "hit@10": 0.6862745098039216,
+   "recall@10": 0.6862745098039216,
+   "mrr": 0.39779022720199186,
+   "n_questions": 51
+  },
+  "con_glosario": {
+   "hit@1": 0.29411764705882354,
+   "recall@1": 0.27450980392156865,
+   "hit@5": 0.6470588235294118,
+   "recall@5": 0.6143790849673202,
+   "hit@10": 0.7254901960784313,
+   "recall@10": 0.7124183006535947,
+   "mrr": 0.42553688141923435,
+   "n_questions": 51
+  },
+  "per_question": {
+   "lau-01": {
+    "sin": 4,
+    "con": 2,
+    "expandida": true
+   },
+   "lau-02": {
+    "sin": 2,
+    "con": 2,
+    "expandida": true
+   },
+   "lau-03": {
+    "sin": 2,
+    "con": 1,
+    "expandida": true
+   },
+   "lau-04": {
+    "sin": 1,
+    "con": 1,
+    "expandida": true
+   },
+   "lau-05": {
+    "sin": 2,
+    "con": 4,
+    "expandida": true
+   },
+   "lau-06": {
+    "sin": 4,
+    "con": 1,
+    "expandida": true
+   },
+   "lau-07": {
+    "sin": 1,
+    "con": 1,
+    "expandida": true
+   },
+   "lau-08": {
+    "sin": 1,
+    "con": 1,
+    "expandida": true
+   },
+   "lau-09": {
+    "sin": 5,
+    "con": 4,
+    "expandida": true
+   },
+   "lau-10": {
+    "sin": 1,
+    "con": 1,
+    "expandida": true
+   },
+   "lau-11": {
+    "sin": null,
+    "con": null,
+    "expandida": true
+   },
+   "lau-12": {
+    "sin": null,
+    "con": null,
+    "expandida": true
+   },
+   "viv-01": {
+    "sin": 2,
+    "con": 2,
+    "expandida": false
+   },
+   "viv-02": {
+    "sin": 1,
+    "con": 1,
+    "expandida": false
+   },
+   "viv-03": {
+    "sin": null,
+    "con": null,
+    "expandida": false
+   },
+   "rdl-01": {
+    "sin": 1,
+    "con": 2,
+    "expandida": true
+   },
+   "rdl-02": {
+    "sin": 1,
+    "con": 1,
+    "expandida": true
+   },
+   "rdl-03": {
+    "sin": 2,
+    "con": 4,
+    "expandida": true
+   },
+   "irpf-01": {
+    "sin": null,
+    "con": 4,
+    "expandida": true
+   },
+   "irpf-02": {
+    "sin": null,
+    "con": null,
+    "expandida": true
+   },
+   "irpf-03": {
+    "sin": 2,
+    "con": 10,
+    "expandida": true
+   },
+   "irpf-04": {
+    "sin": 1,
+    "con": 4,
+    "expandida": true
+   },
+   "irpf-05": {
+    "sin": null,
+    "con": null,
+    "expandida": true
+   },
+   "aeat-01": {
+    "sin": 2,
+    "con": null,
+    "expandida": true
+   },
+   "aeat-02": {
+    "sin": 5,
+    "con": null,
+    "expandida": true
+   },
+   "aeat-03": {
+    "sin": 1,
+    "con": 1,
+    "expandida": true
+   },
+   "aeat-04": {
+    "sin": null,
+    "con": 4,
+    "expandida": true
+   },
+   "aeat-05": {
+    "sin": 1,
+    "con": 1,
+    "expandida": true
+   },
+   "aeat-06": {
+    "sin": null,
+    "con": null,
+    "expandida": true
+   },
+   "aeat-07": {
+    "sin": 2,
+    "con": 2,
+    "expandida": false
+   },
+   "itp-01": {
+    "sin": 4,
+    "con": 1,
+    "expandida": true
+   },
+   "itp-02": {
+    "sin": null,
+    "con": 7,
+    "expandida": true
+   },
+   "iva-01": {
+    "sin": null,
+    "con": null,
+    "expandida": true
+   },
+   "iva-02": {
+    "sin": null,
+    "con": 3,
+    "expandida": true
+   },
+   "iva-03": {
+    "sin": null,
+    "con": null,
+    "expandida": true
+   },
+   "ibi-01": {
+    "sin": null,
+    "con": null,
+    "expandida": true
+   },
+   "ibi-02": {
+    "sin": 6,
+    "con": 1,
+    "expandida": true
+   },
+   "plus-01": {
+    "sin": 9,
+    "con": 5,
+    "expandida": true
+   },
+   "cat-01": {
+    "sin": 4,
+    "con": 4,
+    "expandida": true
+   },
+   "hip-01": {
+    "sin": 10,
+    "con": 6,
+    "expandida": true
+   },
+   "hip-02": {
+    "sin": 1,
+    "con": 1,
+    "expandida": true
+   },
+   "hip-03": {
+    "sin": 5,
+    "con": 5,
+    "expandida": true
+   },
+   "bde-01": {
+    "sin": 6,
+    "con": 3,
+    "expandida": true
+   },
+   "bde-02": {
+    "sin": 1,
+    "con": 1,
+    "expandida": true
+   },
+   "lph-01": {
+    "sin": 2,
+    "con": 2,
+    "expandida": true
+   },
+   "zon-01": {
+    "sin": 7,
+    "con": 7,
+    "expandida": false
+   },
+   "zon-02": {
+    "sin": null,
+    "con": null,
+    "expandida": false
+   },
+   "zon-03": {
+    "sin": null,
+    "con": null,
+    "expandida": true
+   },
+   "ser-01": {
+    "sin": null,
+    "con": null,
+    "expandida": true
+   },
+   "irav-01": {
+    "sin": 1,
+    "con": 1,
+    "expandida": true
+   },
+   "irav-02": {
+    "sin": 2,
+    "con": 3,
+    "expandida": true
+   }
+  }
+ },
+ "nuevas": {
+  "n": 8,
+  "sin_glosario": {
+   "hit@1": 0.25,
+   "recall@1": 0.25,
+   "hit@5": 0.5,
+   "recall@5": 0.5,
+   "hit@10": 0.625,
+   "recall@10": 0.625,
+   "mrr": 0.39583333333333337,
+   "n_questions": 8
+  },
+  "con_glosario": {
+   "hit@1": 0.5,
+   "recall@1": 0.5,
+   "hit@5": 0.5,
+   "recall@5": 0.5,
+   "hit@10": 0.625,
+   "recall@10": 0.625,
+   "mrr": 0.515625,
+   "n_questions": 8
+  },
+  "per_question": {
+   "ccaa-01": {
+    "sin": null,
+    "con": null,
+    "expandida": true
+   },
+   "ccaa-02": {
+    "sin": 1,
+    "con": 1,
+    "expandida": true
+   },
+   "ccaa-03": {
+    "sin": 6,
+    "con": 1,
+    "expandida": true
+   },
+   "ccaa-04": {
+    "sin": null,
+    "con": null,
+    "expandida": true
+   },
+   "ccaa-05": {
+    "sin": 2,
+    "con": 1,
+    "expandida": true
+   },
+   "lis-01": {
+    "sin": null,
+    "con": null,
+    "expandida": true
+   },
+   "lec-01": {
+    "sin": 1,
+    "con": 1,
+    "expandida": false
+   },
+   "lec-02": {
+    "sin": 2,
+    "con": 8,
+    "expandida": true
+   }
+  }
+ },
+ "fecha": {
+  "n": 17,
+  "sin_glosario": {
+   "hit@1": 0.23529411764705882,
+   "recall@1": 0.07058823529411765,
+   "hit@5": 0.5882352941176471,
+   "recall@5": 0.19999999999999998,
+   "hit@10": 0.7058823529411765,
+   "recall@10": 0.2784313725490196,
+   "mrr": 0.3946078431372549,
+   "n_questions": 17
+  },
+  "con_glosario": {
+   "hit@1": 0.35294117647058826,
+   "recall@1": 0.1049019607843137,
+   "hit@5": 0.7647058823529411,
+   "recall@5": 0.34705882352941175,
+   "hit@10": 0.8823529411764706,
+   "recall@10": 0.3764705882352941,
+   "mrr": 0.5500700280112045,
+   "n_questions": 17
+  }
+ }
+}

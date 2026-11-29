@@ -180,3 +180,110 @@ def test_pipeline_routes_only_dated_questions_to_the_law_versions():
     assert pipeline.temporal.calls == ["2017-07-01"]
     pipeline.temporal = None  # ARCA_RAG_TEMPORAL=0
     assert pipeline.retrieve_dated("¿fianza en 2017?", 2, "bm25")[1] is None
+
+
+def test_rerank_reorders_by_the_reranker_score():
+    from rag.rerank import format_pair, rerank
+
+    class FakeReranker:
+        def score(self, query, documents):
+            return [0.9 if "hipoteca" in d else 0.1 for d in documents]
+
+    hits = [Hit(c, 1.0) for c in CHUNKS]
+    out = rerank("¿y la hipoteca?", hits, FakeReranker(), top_k=2)
+    assert [h.chunk.id for h in out] == ["d-0001", "d-0000"] and out[0].score == 0.9
+    assert format_pair("q", "d", "i") == "<Instruct>: i\n<Query>: q\n<Document>: d"
+
+
+def test_query_rewriting_helpers():
+    from rag.rewrite import parse_queries, rrf
+
+    text = "1. ¿Está exenta de IVA la segunda entrega?\n- ¿Tributa por ITP la compraventa?\n\nok"
+    assert parse_queries(text) == [
+        "¿Está exenta de IVA la segunda entrega?",
+        "¿Tributa por ITP la compraventa?",
+    ]
+    a, b, c = CHUNKS
+    fused = rrf([[Hit(a, 1), Hit(b, 1)], [Hit(b, 1), Hit(c, 1)]], top_k=3)
+    assert [h.chunk.id for h in fused] == ["d-0001", "d-0000", "d-0002"]  # b is in both
+
+
+def test_pipeline_reranks_a_deeper_pool_when_enabled():
+    from rag.generate import RagConfig, RagPipeline
+
+    class FakeReranker:
+        def score(self, query, documents):
+            return [float("iva" in d) for d in documents]
+
+    pipeline = RagPipeline(RagConfig(rerank=True, rerank_pool=3))
+    pipeline.retrievers = {"bm25": BM25Retriever(CHUNKS)}
+    pipeline.temporal = None
+    pipeline.reranker = FakeReranker()
+    hits, _ = pipeline.retrieve_dated("¿fianza?", 1, "bm25")
+    assert [h.chunk.id for h in hits] == ["d-0002"]  # third by BM25, first after reranking
+
+
+def test_judge_prompt_and_parsing():
+    from rag.judge import UNANSWERABLE_REFERENCE, build_judge_prompt, parse_judgment
+
+    prompt = build_judge_prompt("¿fianza?", None, ["Una mensualidad."], "Una mensualidad [1].")
+    assert UNANSWERABLE_REFERENCE in prompt and "[1] Una mensualidad." in prompt
+    ok = parse_judgment('<think></think>{"veredicto": "Correcta", "fiel": true, "sin_apoyo": []}')
+    assert ok["verdict"] == "correcta" and ok["faithful"] is True
+    bad = parse_judgment("no sé")
+    assert bad["verdict"] is None and bad["faithful"] is None
+
+
+def test_finetune_pairs_exclude_the_gold_chunks_and_their_neighbours():
+    from rag.finetune_embed import candidate_chunks, excluded_chunks
+
+    chunks = [Chunk(f"d-{i:04d}", "d", "d.md", "x" * 300, i) for i in range(10)]
+    chunks += [Chunk("e-0000", "e", "e.md", "y" * 300, 0)]
+    gold = [{"relevant_chunk_ids": ["d-0005"]}]
+    excluded = excluded_chunks(chunks, gold)
+    assert excluded == {"d-0003", "d-0004", "d-0005", "d-0006", "d-0007"}
+    used = candidate_chunks(chunks, excluded, n=100)
+    assert {c.id for c in used} & excluded == set() and len(used) == 6
+
+
+def test_case_memory_keeps_only_clean_verified_traces(tmp_path):
+    import json
+
+    from rag.case_memory import build_case_prompt, load_cases
+
+    def write(name, rows):
+        (tmp_path / name).write_text("\n".join(json.dumps(r) for r in rows))
+
+    good = {"question": "q1", "trace": "t1", "family": "f", "verified": "True",
+            "truncated": "False", "mentions_rules": "False"}  # fmt: skip
+    write("sft_traces.jsonl", [good, good | {"question": "q2", "verified": "False"},
+                               good | {"question": "q3", "mentions_rules": "True"}])  # fmt: skip
+    write("sft_traces_priv_x.jsonl", [good | {"question": "q4"}])  # raw privileged: skipped
+    write("sft_traces_priv_x.rewritten.jsonl", [good | {"question": "q5"}])
+    assert sorted(c["question"] for c in load_cases(tmp_path)) == ["q1", "q5"]
+    prompt = build_case_prompt("nuevo", good)
+    assert prompt.index("q1") < prompt.index("t1") < prompt.index("nuevo")
+
+
+def test_glossary_expands_retrieval_but_not_the_question():
+    from rag.generate import RagConfig, RagPipeline
+    from rag.glossary import expand_query
+
+    assert "segundas y ulteriores entregas" in expand_query("¿IVA de un piso usado?")
+    assert expand_query("¿Cuánta fianza?") == "¿Cuánta fianza?"
+
+    seen = []
+
+    class Spy:
+        def search(self, query, top_k):
+            seen.append(query)
+            return []
+
+    pipeline = RagPipeline(RagConfig(glossary=True))
+    pipeline.retrievers = {"bm25": Spy()}
+    pipeline.temporal = None
+    pipeline.retrieve_dated("¿Puedo cobrar al inquilino?", 2, "bm25")
+    assert "arrendatario" in seen[-1]
+    pipeline.config.glossary = False
+    pipeline.retrieve_dated("¿Puedo cobrar al inquilino?", 2, "bm25")
+    assert seen[-1] == "¿Puedo cobrar al inquilino?"

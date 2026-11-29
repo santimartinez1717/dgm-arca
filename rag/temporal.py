@@ -258,6 +258,49 @@ def resolve_temporal(gold: list[dict], chunks: list[VersionedChunk], today: str)
 # ----------------------------------------------------------------------------- retrieval
 
 
+ALWAYS = [("0001-01-01", FAR_FUTURE)]
+
+
+def _title_date(title: str) -> date | None:
+    m = FULL_DATE.search(title)
+    return date(int(m[3]), MONTHS[m[2].lower()], int(m[1])) if m else None
+
+
+def document_validity(documents) -> dict[str, list[tuple[str, str]]]:
+    """When each non-law document of the corpus applies, by source path.
+
+    The BOE laws have article versions; the rest is dated here, so that a question about 2019
+    does not get the 2025 AEAT manual or a stressed zone declared in 2025:
+
+    * ``aeat/irpf2025-*``: the Renta 2025 manual describes tax year 2025: from 1 Jan 2025;
+    * stressed-zone resolutions: from the resolution's date, for three years (art. 18.2.d
+      Ley 12/2023); an erratum dates from the resolution it corrects (its title says which);
+    * SERPAVI resolutions: from their date until the next one replaces the system;
+    * the INE IRAV methodology: from December 2024; the BdE leaflet: always (generic advice).
+    """
+    out: dict[str, list[tuple[str, str]]] = {}
+    serpavi = []
+    for doc in documents:
+        source, title = doc.source, doc.text.split("\n", 1)[0]
+        when = _title_date(title)
+        if source.startswith("aeat/irpf2025-"):
+            out[source] = [("2025-01-01", FAR_FUTURE)]
+        elif source.startswith("boe_diario/zonas-tensionadas") and when:
+            end = date(when.year + 3, when.month, min(when.day, 28))
+            out[source] = [(when.isoformat(), end.isoformat())]
+        elif source.startswith("boe_diario/serpavi") and when:
+            serpavi.append((when.isoformat(), source))
+        elif source.startswith("pdf/ine-irav"):
+            out[source] = [("2024-12-01", FAR_FUTURE)]
+        elif not source.startswith("boe/"):
+            out[source] = ALWAYS
+    serpavi.sort()
+    for i, (start, source) in enumerate(serpavi):
+        end = serpavi[i + 1][0] if i + 1 < len(serpavi) else FAR_FUTURE
+        out[source] = [(start, end)]
+    return out
+
+
 class DateFilteredRetriever:
     """BM25, dense or hybrid over: the non-BOE chunks of the normal index (AEAT, resolutions,
     PDFs) plus the article versions in force on the question's date.
@@ -266,9 +309,19 @@ class DateFilteredRetriever:
     without one it uses ``today``. The date used is kept in ``last_date`` for the response.
     """
 
-    def __init__(self, static_chunks, static_dense, versions_dense, today: str, weight_bm25: float):
+    def __init__(
+        self,
+        static_chunks,
+        static_dense,
+        versions_dense,
+        today: str,
+        weight_bm25: float,
+        static_validity: dict[str, list[tuple[str, str]]] | None = None,
+    ):
         import numpy as np
 
+        # when each non-law document applies (document_validity); missing: always
+        self.static_validity = static_validity or {}
         self.static = [c for c in static_chunks if not c.source.startswith("boe/")]
         rows = [i for i, c in enumerate(static_chunks) if not c.source.startswith("boe/")]
         self.static_matrix = static_dense.matrix[rows]
@@ -280,11 +333,19 @@ class DateFilteredRetriever:
         self._np = np
         self.last_date = today
 
+    def static_in_force(self, chunk, on: str) -> bool:
+        spans = self.static_validity.get(chunk.source, ALWAYS)
+        return any(start <= on < end for start, end in spans)
+
     def candidates(self, on: str) -> tuple[list[Chunk], object]:
         np = self._np
-        mask = [c.in_force(on) for c in self.versions]
-        chunks = self.static + [c for c, keep in zip(self.versions, mask, strict=True) if keep]
-        matrix = np.vstack([self.static_matrix, self.versions_matrix[np.array(mask)]])
+        smask = [self.static_in_force(c, on) for c in self.static]
+        vmask = [c.in_force(on) for c in self.versions]
+        chunks = [c for c, keep in zip(self.static, smask, strict=True) if keep]
+        chunks += [c for c, keep in zip(self.versions, vmask, strict=True) if keep]
+        matrix = np.vstack(
+            [self.static_matrix[np.array(smask)], self.versions_matrix[np.array(vmask)]]
+        )
         return chunks, matrix
 
     def search(self, query: str, top_k: int = 5, mode: str = "hybrid", on: str | None = None):
