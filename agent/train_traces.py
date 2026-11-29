@@ -6,7 +6,9 @@ conversation) and the agent's raw output as the completion. TRL computes the los
 completion only. ``rlm/train_sft.py`` is not reused: it builds single-turn prompts for the
 phase-1 ``<think>/<answer>`` format, and here every example is one turn of a tool-using loop.
 
-An example longer than ``--max-length`` is dropped, not truncated: TRL cuts from the end, which
+The completions go through ``rlm.distill.scrub_leaks`` as in ``rlm/train_sft.py``, and one that
+still mentions the rule sheet or the key (``RULES_LEAK``) is dropped. An example longer than
+``--max-length`` is dropped, not truncated: TRL cuts from the end, which
 would remove the completion the loss is computed on. The memory settings are the ones that fit
 the 17 GB MIG for Qwen3-1.7B (CLAUDE.md): batch 1, gradient accumulation 8, checkpointing::
 
@@ -24,14 +26,20 @@ from pathlib import Path
 
 
 def load_examples(path: Path, tokenizer, max_length: int, seed: int = 0) -> tuple[list, dict]:
+    from rlm.distill import RULES_LEAK, scrub_leaks
+
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
-    kept, lengths = [], []
+    kept, lengths, scrubbed, leaks = [], [], 0, 0
     for r in rows:
-        n = len(tokenizer(r["prompt"] + r["completion"], add_special_tokens=False)["input_ids"])
+        completion = scrub_leaks(r["completion"])
+        scrubbed += completion != r["completion"]
+        if RULES_LEAK.search(completion):
+            leaks += 1
+            continue
+        n = len(tokenizer(r["prompt"] + completion, add_special_tokens=False)["input_ids"])
         lengths.append(n)
         if n <= max_length:
             # TRL appends the EOS token itself: drop the one collect_traces wrote.
-            completion = r["completion"]
             if tokenizer.eos_token and completion.endswith(tokenizer.eos_token):
                 completion = completion[: -len(tokenizer.eos_token)]
             kept.append({"prompt": r["prompt"], "completion": completion})
@@ -39,7 +47,9 @@ def load_examples(path: Path, tokenizer, max_length: int, seed: int = 0) -> tupl
     stats = {
         "examples": len(rows),
         "kept": len(kept),
-        "dropped_too_long": len(rows) - len(kept),
+        "scrubbed": scrubbed,
+        "dropped_leak": leaks,
+        "dropped_too_long": len(lengths) - len(kept),
         "max_tokens": max(lengths) if lengths else 0,
         "mean_tokens": round(sum(lengths) / len(lengths)) if lengths else 0,
         "runs": len({r["id"] for r in rows}),
