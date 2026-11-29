@@ -147,3 +147,13 @@ def test_a_failed_call_repeated_in_a_later_turn_says_so(registry):
     first, second = response.tool_calls
     assert not first.ok and "already made this exact call" not in first.error
     assert not second.ok and "already made this exact call" in second.error
+
+
+def test_the_loop_keeps_the_whole_conversation(registry):
+    # tool_use/build_sft_data.py trains on it: every turn, in order, ending with the answer.
+    model = ScriptedModel(call("add", a=2, b=3), "Son 5.")
+    loop = ToolLoop(model, registry)
+    loop.run("2+3")
+    roles = [m["role"] for m in loop.messages]
+    assert roles == ["system", "user", "assistant", "tool", "assistant"]
+    assert loop.messages[-1]["content"] == "Son 5."

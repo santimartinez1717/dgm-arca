@@ -306,7 +306,60 @@ usado para ajustar:
 
 Detalle en EXPERIMENTS.md.
 
-## 6. Limitaciones conocidas
+## 6. Reto: SFT para tool use sobre el modelo de la fase 1
+
+En la sección 5, el modelo base con herramientas y el GRPO 2 sin ellas sacaban casi lo mismo
+(51 y 54 de 120), pero acertaban problemas distintos: uno de los dos acertaba 77. El GRPO 2 no
+podía aprovechar las herramientas porque había perdido el formato de llamada (27/40 en el
+banco), y explicárselo en el prompt lo empeoraba (15/40). Por eso hicimos el reto del
+enunciado: un SFT que le enseña a llamar, y **cuándo**.
+
+- **Datos:** 600 problemas de **train** de la fase 1. Para cada uno, una sola solución
+  comprobada por el verificador:
+  - la conversación del modelo base con las herramientas, si acertó;
+  - si no, el razonamiento del GRPO 2, si acertó él;
+  - si no, ninguna.
+
+  Salen 355 problemas, de los que 194 vienen con herramientas (sobre todo coste de compra e
+  IRPF) y 161 con razonamiento (sobre todo renta legal y precio máximo). Datos con
+  [`build_sft_data.py`](../../tool_use/build_sft_data.py).
+- **La pérdida, solo en los turnos del modelo.** Cada conversación se parte en un ejemplo por
+  turno del asistente, para que el modelo no aprenda a escribir él los resultados de las
+  herramientas.
+- **Entrenamiento:** se sigue entrenando el propio adaptador GRPO 2
+  ([`train_sft_tools.py`](../../tool_use/train_sft_tools.py)), así que la API sigue
+  sirviendo un solo adaptador. Son 2 épocas, 33 minutos.
+
+| Sobre los 120 problemas, con herramientas | Aciertos |
+|---|---|
+| Base + herramientas | 51 |
+| GRPO 2, sin herramientas | 54 |
+| Alguno de los dos (techo) | 77 |
+| **GRPO 2 + SFT, con herramientas** | **71** |
+
+- **Gana a los dos de los que aprende:** McNemar exacto, p = 0,006 frente al GRPO 2 y
+  p = 0,002 frente al base.
+- **Llama donde la regla está en el código:** en todos los de coste de compra y en 13 de 20
+  de IRPF.
+- **Razona donde no lo está:** en la renta legal y el precio máximo no llama nunca.
+- **Sin herramientas mantiene el razonamiento de la fase 1:** 50,3 % frente a 47,3 % en su
+  test, sin diferencia significativa. Pero el formato `<think>…<answer>` solo es válido en el
+  63 % de las respuestas, frente al 94 %, porque las trazas del SFT llevan el razonamiento
+  como texto visible.
+- **En el banco de preguntas de usuario recupera el formato solo a medias:** 31/40 en
+  selección, frente a 27 del GRPO 2 y 40 del base, y hace una llamada innecesaria. Solo vio
+  problemas de la fase 1, y ante preguntas como "¿cuál es mi cash-on-cash?" a veces razona en
+  vez de llamar.
+
+**Dónde se usa cada modelo:**
+- `/tools` sigue con el modelo base, que es el mejor en el banco de preguntas de usuario.
+- `/reasoning` sigue con el GRPO 2, que conserva el formato que pide la rúbrica.
+- El adaptador nuevo es el candidato al cerebro `rlm` del agente de la fase 4, que resuelve
+  tareas del dominio: `ARCA_AGENT_RLM_ADAPTER=rlm/weights/grpo2_tools_lora`.
+
+Detalle por familia en EXPERIMENTS.md.
+
+## 7. Limitaciones conocidas
 
 - **La tabla de ITP se verificó a mano el 23/11/2026.**
   - Empezamos con una fuente secundaria (Gibobs), y 4 de sus 17 tipos estaban mal: Cantabria,
@@ -318,10 +371,10 @@ Detalle en EXPERIMENTS.md.
   - las declaraciones parciales se tratan por municipio, sin bajar a sección censal.
     `save_to_portfolio` no decide en esos casos: guarda la zona como desconocida y avisa de que
     hay que preguntar al usuario.
-- **Encadenado:** solo 1 o 2 de 6 casos dependientes salen bien (sección 4). El siguiente paso
-  sería un SFT con trazas que esperan al resultado. El enunciado lo propone como reto ("SFT
-  para tool use"), y además serviría para recuperar el formato de llamada del adaptador de la
-  fase 1.
+- **Encadenado:** solo 1 o 2 de 6 casos dependientes salen bien (sección 4). El SFT de la
+  sección 6 no lo ha arreglado: sus datos son problemas de una o dos llamadas independientes.
+  Haría falta añadir conversaciones que esperan al resultado de una herramienta para construir
+  la siguiente llamada.
 - **3 de 32 respuestas siguen saliendo en inglés** (`yield-03`, `cad-01`, `chain-03`).
 - **El IRPF no modela** el reparto entre varios inquilinos de edades distintas, el 80 % de la
   prórroga tácita ni el alquiler por habitaciones.

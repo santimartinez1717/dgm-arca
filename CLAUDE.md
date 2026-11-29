@@ -66,8 +66,9 @@ Para lanzar y vigilar procesos largos, usar la skill `lanzar-dgx`.
 - Memoria medida en la MIG de 17 GB (con 71 GB caben lotes mayores): destilación lotes de 2; SFT 1,7B con `--batch-size 2 --grad-accum
   8 --max-length 3328` (5,3 GB); GRPO con micro-lotes de 2 y sin atención de cuDNN (10,6 GB).
 - La GPU está libre solo si `pgrep -af "python -m (rlm|tool_use|rag|agent)|arca-api"` no
-  devuelve nada (la fase 2 corre como `python -m tool_use`, la 3 como `python -m rag` y la API
-  como `arca-api`; mirar solo `rlm` provocó un OOM el 18/11).
+  devuelve nada. Cada fase corre como `python -m <su carpeta>` y la API como `arca-api`; mirar
+  solo `rlm` provocó un OOM el 18/11, y mirar sin `rag` dejó arrancar la API encima de
+  `rag.eval_rewrite` el 23/11.
 
 ## EXPERIMENTS.md
 
