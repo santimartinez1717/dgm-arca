@@ -22,8 +22,10 @@ Ordás, Enrique Rodríguez y Santiago Martínez Díe.
 
 ![Demo](fase4/demo.gif)
 
-> ⟦pendiente⟧: el GIF se graba con el agente funcionando (issue #17): la tarea de los 15 pisos
-> y una palanca.
+*El visor de trazas (`agent/ui.py`) con el cerebro `rlm`. Un contrato firmado el 15/03/2023,
+antes de la Ley 12/2023, conserva la reducción del 60 % del IRPF. El agente guarda el piso,
+el motor calcula la cuota (696,42 €) y el auditor aprueba la respuesta porque cada cifra sale
+de una herramienta.*
 
 ## Cómo funciona
 
