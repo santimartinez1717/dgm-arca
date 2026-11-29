@@ -150,9 +150,17 @@ pasa Santiago: `adapter_config.json`, `adapter_model.safetensors`, `chat_templat
 dir rlm\weights\grpo2_lora
 ```
 
-Para el cerebro `rlm` de `/agent`, lo mismo con `rlm\weights\agent_sft_lora` (el GRPO 2 con SFT
-sobre trazas del agente, #18), que pasa Bernardo. Sin esa carpeta, `/agent` con `brain=rlm`
-responde con el modelo base y lo dice en `model`; el resto de la API no cambia.
+El cerebro `rlm` de `/agent` usa otro adaptador, `rlm\weights\agent_sft_lora` (el GRPO 2 con
+SFT sobre trazas del agente, #18). Está en un repositorio público de Hugging Face, sin token:
+
+```powershell
+uv run hf download berordas/umbral-qwen3-1.7b-agent-sft-lora --local-dir rlm/weights/agent_sft_lora
+```
+
+Sin `uv`, se bajan desde <https://huggingface.co/berordas/umbral-qwen3-1.7b-agent-sft-lora/tree/main>
+los mismos cinco ficheros a `rlm\weights\agent_sft_lora`. Al arrancar, el log tiene que decir
+`adapter rlm/weights/agent_sft_lora loaded`. Si no, `/agent` con `brain=rlm` responde con el
+modelo base y lo dice en `model`; el resto de la API no cambia.
 
 ### Paso 4 bis. El corpus y el índice de la fase 3
 

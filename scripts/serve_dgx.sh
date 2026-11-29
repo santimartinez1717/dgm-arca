@@ -43,8 +43,9 @@ if [ ! -f "$ARCA_RLM_ADAPTER/adapter_config.json" ] || [ ! -f "$ARCA_RLM_ADAPTER
     echo "Sin él, /reasoning no arranca y /agent con brain=rlm responde con el modelo base."
 fi
 if [ -z "${ARCA_AGENT_RLM_ADAPTER:-}" ]; then
-    echo "Aviso: no está rlm/weights/agent_sft_lora (te lo pasa Bernardo, docs/servir_api.md):"
-    echo "/agent con brain=rlm usará el GRPO 2, que dentro del bucle rompe el formato (1/24)."
+    echo "Aviso: no está rlm/weights/agent_sft_lora. Se baja con: uv run hf download \\"
+    echo "  berordas/umbral-qwen3-1.7b-agent-sft-lora --local-dir rlm/weights/agent_sft_lora"
+    echo "Sin él, /agent con brain=rlm usa el GRPO 2, que dentro del bucle rompe el formato (1/24)."
 elif [ ! -f "$ARCA_AGENT_RLM_ADAPTER/adapter_model.safetensors" ]; then
     echo "FALTA el adaptador del agente en $ARCA_AGENT_RLM_ADAPTER: /agent con brain=rlm responderá base."
 fi
