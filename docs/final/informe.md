@@ -1,8 +1,8 @@
 # Umbral: un agente que analiza pisos para alquilar sin inventarse una cifra
 
-Bernardo Ordás · Enrique Rodríguez · Santiago Martínez Díe — Modelos Generativos Profundos, ICAI 2026-27.
-Código: github.com/santimartinez1717/dgm-arca · Web: santimartinez1717.github.io/dgm-arca ·
-Cifras: `reports/final/resultados.md` y `EXPERIMENTS.md`
+**Bernardo Ordás · Enrique Rodríguez · Santiago Martínez Díe**  
+Modelos Generativos Profundos · ICAI · curso 2026-27  
+Código: github.com/santimartinez1717/dgm-arca  ·  Web: santimartinez1717.github.io/dgm-arca
 
 ## 1. El problema
 
