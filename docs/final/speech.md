@@ -172,11 +172,14 @@ motor · el RAG descubre palancas, 56 % de acierto.
 > Y una cosa que conviene decir claro: el auditor **no está para subir el éxito**. Está para que
 > ninguna cifra entregada salga del modelo. Sin auditor, los modelos pequeños entregan cifras
 > que ninguna herramienta calculó.
+> Y ojo: que el auditor apruebe no significa que la respuesta sea correcta. Del 1,7B pasan el
+> check solo el 40 % de las aprobadas; del 27B, el 94 %. Por eso una cascada (el pequeño primero
+> y el grande si el auditor rechaza) se queda en el 50 %: el auditor no sirve para enrutar.
 
 ### 14 · Agente único frente a multiagente (1:10)
 **Se ve:** las filas «único» y «multi» de la tabla, con tokens y segundos.
 
-> ¿Y el multiagente? Con el 27B en todos los roles saca 17 de 24, menos que el agente único, y con el doble de tokens. Mirando los fallos, cinco de siete eran del sintetizador: en vez de redactar, volvía a llamar herramientas y se quedaba sin sus tres pasos. Con seis pasos, 22 de 24: lo mismo que el agente único. Y donde sí ayuda repartir es con el modelo pequeño: si el 27B planifica y el 1,7B ejecuta con pasos suficientes, el 1,7B pasa de 7 a 12 de 24 en una pasada, aunque en la repetición va peor: es una mejora posible, no demostrada. La conclusión: con un modelo grande, estas tareas no necesitan repartirse; con uno pequeño, que el grande planifique sí ayuda. El planificador del 27B a veces divide una tarea que no hacía falta dividir: en el
+> ¿Y el multiagente? Con el 27B en todos los roles saca 17 de 24, menos que el agente único, y con el doble de tokens. Mirando los fallos, cinco de siete eran del sintetizador: en vez de redactar, volvía a llamar herramientas y se quedaba sin sus tres pasos. Con seis pasos, 22 de 24: lo mismo que el agente único. ¿Y con el modelo pequeño ejecutando? Si el 27B planifica y el 1,7B ejecuta con pasos suficientes, el 1,7B pasó de 7 a 12 de 24 en una pasada… y en la repetición sacó 5. Con las dos, lo mismo que el 1,7B solo: era ruido, y por eso repetimos cada medida. La conclusión: con un modelo grande, estas tareas no necesitan repartirse; con uno pequeño, que el grande planifique tampoco lo arregla: el 1,7B falla al ejecutar. El planificador del 27B a veces divide una tarea que no hacía falta dividir: en el
 > cribado lanzó tres subagentes que repitieron el mismo cálculo. Y descubrimos un límite del
 > auditor: con el 1,7B de ejecutor, la respuesta afirmó que pasaban pisos que la herramienta
 > había descartado. Los números existían en la observación, así que el auditor la dejó pasar.

@@ -102,7 +102,8 @@ cuatro pasadas idénticas de cada sistema para medir cuánto varía el éxito de
 | Multi · ídem, síntesis con 6 pasos | **22/24** | 74–98 % | 71.757 | 53 | 2,58 | 2,8 | 71† |
 | Multi · 27B planifica, 1,7B ejecuta (6 pasos) | 12/24 | 31–69 % | 93.627 | 87 | 5,43 | 10,9 | 6,1 + 71† |
 
-*c€: céntimos de euro. †: la MIG que el servicio reserva para el 27B, que no medimos nosotros.
+*Una pasada por sistema; el ruido entre pasadas se discute abajo. c€: céntimos de euro. †: la MIG que
+el servicio reserva para el 27B, que no medimos nosotros.
 Tabla completa, con ablaciones, categorías y McNemar: `reports/final/resultados.md`.*
 
 ![Éxito frente a coste](pareto.png)
@@ -127,7 +128,7 @@ y al **encadenar**. En las palancas el 1,7B saca 0/5 y el 27B 4/5. Un ejemplo es
 Trazas comentadas en `docs/final/trazas.md`.
 
 **El ruido es grande, así que repetimos.** Cuatro pasadas idénticas del 27B dan 21, 18, 21 y 22
-(82/96, 85 %, IC 77–91 %). Tres del 1,7B con trazas dan 19/69 (28 %, IC 18–39 %), y tres del base
+(82/96, 85 %, IC 77–91 %). Tres del 1,7B con trazas dan 22/72 (31 %, IC 21–42 %), y tres del base
 14/72 (19 %). Con una sola pasada, una diferencia de 3 tareas no significa nada. La distancia entre
 el 27B y el 1,7B sí se sostiene: los intervalos agregados no se solapan.
 
@@ -146,6 +147,13 @@ modelo**. En la 2.ª pasada de `lever-01`, el 27B desglosó la reducción (40 % 
 2.897,60 €): la cifra es correcta, pero ninguna tool la devolvió, así que el auditor la rechazó dos
 veces y la tarea cuenta como fallo. Es una de las fuentes del ruido entre pasadas.
 
+**¿Puede el auditor decidir cuándo escalar al 27B? No: aprobada no es lo mismo que correcta.**
+Simulamos una cascada con las pasadas ya hechas: responde el 1,7B #18 y, si el auditor no aprueba,
+la tarea pasa al 27B. Sale 36/72 (50 %), frente al 83 % del 27B solo: peor, y ahorra poco. De las
+respuestas aprobadas por el auditor, pasan el check el 40 % de las del 1,7B y el 94 % de las del
+27B. El auditor garantiza de dónde salen las cifras, no que la respuesta sea la correcta
+(`scripts/final/cascada.py`).
+
 **Ablaciones.** Con el 27B, quitar el playbook deja 21/24 y quitar el expediente anclado, 18/24
 (dos tareas agotan los pasos releyendo datos). Con el 1,7B base, cualquiera de los dos baja de 6
 a 4. Todo queda dentro del ruido: con este banco, las ablaciones de una sola pasada no son
@@ -156,9 +164,9 @@ roles, la primera versión sacó 17/24, frente a 21 del agente único. **5 de lo
 sintetizador**: volvía a buscar normativa, recibía un rechazo del auditor y agotaba sus 3 pasos.
 Con 6 pasos sube a **22/24**, igual que el agente único (3 a 2 discordantes, p = 1). Cuesta casi
 lo mismo por tarea (2,6 frente a 2,4 c€) y gasta el doble de tokens. En un banco de tareas de un solo hilo, repartir no
-mejora. Con el **1,7B de ejecutor** y el 27B planificando, la primera pasada dio 12/24 frente a
-7/24 del 1,7B solo, pero la segunda va 2/11. Con las dos, 14/35 (IC 26–56 %): la mejora es posible,
-pero no está demostrada.
+mejora. **Con el 1,7B de ejecutor tampoco**: con el 27B planificando, una pasada dio 12/24 y la
+repetición 5/24. Juntas, 17/48 (35 %, IC 23–50 %), lo mismo que el 1,7B solo (31 %). Sin repetir,
+habríamos dado por buena una mejora que era ruido: el 1,7B falla al ejecutar, no al planificar.
 
 ## 5. Escalabilidad y limitaciones
 
@@ -185,5 +193,5 @@ pero no está demostrada.
 
 **Conclusión.** La fiabilidad viene del diseño y no del tamaño del modelo: con cualquier cerebro,
 el motor y el auditor garantizan que cada cifra aprobada sale de una herramienta. El tamaño decide
-cuántas tareas se terminan: 21-22 de 24 con el 27B y 7 con el 1,7B entrenado. Por tarea resuelta,
-el 27B cuesta solo 1,7 veces más.
+cuántas tareas se terminan: 21-22 de 24 con el 27B y entre 6 y 9 con el 1,7B entrenado, también si
+el 27B le planifica. Por tarea resuelta, el 27B cuesta solo 1,7 veces más.
