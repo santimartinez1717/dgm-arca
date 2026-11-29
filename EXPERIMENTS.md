@@ -3481,3 +3481,9 @@ había: tres pasadas quedaron a medias y se cuentan con su N.
 - El 12/24 del multiagente con el 1,7B fue optimista: la 2.ª pasada va 2/11. Hay que tratarlo como
   «entre el 26 y el 56 %», no como 50 %.
 - Thinking y multiagente con el 27B: iguales al 27B solo dentro del ruido.
+
+**Actualización (22:18, todas las pasadas terminadas).** 1,7B #18: 7 · 9 · 6 de 24 = 22/72 (31 %,
+IC 21–42 %). 27B thinking: 22 · 18 = 40/48 (83 %). Multi 27B con 6 pasos de síntesis: 22 · 21 =
+43/48 (90 %). **Multi con el ejecutor 1,7B: 12 · 5 = 17/48 (35 %, IC 23–50 %), lo mismo que el 1,7B
+solo.** El 12/24 de la primera pasada era ruido: que el 27B planifique no arregla al 1,7B, que falla
+al ejecutar. El informe, el README y el guion lo dicen así.
