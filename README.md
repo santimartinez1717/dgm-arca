@@ -3,7 +3,7 @@
 **Proyecto final de Modelos Generativos Profundos** (Máster en IA, ICAI, 2026-2027) · Bernardo
 Ordás, Enrique Rodríguez y Santiago Martínez Díe.
 
-**Web:** <https://santimartinez1717.github.io/dgm-arca/> · **Informe:** [`docs/final/informe.md`](docs/final/informe.md)
+**Web:** <https://santimartinez1717.github.io/dgm-arca/> · **Informe:** [PDF](docs/final/informe.pdf) ([fuente](docs/final/informe.md))
 · **Resultados:** [`reports/final/resultados.md`](reports/final/resultados.md) · **Cuaderno:** [`EXPERIMENTS.md`](EXPERIMENTS.md)
 
 Umbral responde a quien compra un piso para alquilarlo en España: *¿me sale a cuenta, y qué
@@ -41,6 +41,54 @@ Y la arquitectura tiene tres variantes, medidas sobre el mismo banco:
 - **Multiagente ligero** (`agent/multi_agent.py`): el 27B planifica, los ejecutores ReAct
   resuelven las subtareas sobre un expediente compartido, el 27B sintetiza y el auditor verifica.
 
+<details>
+<summary>La arquitectura en detalle (mermaid, a partir de <code>docs/fase4/arquitectura.md</code>)</summary>
+
+```mermaid
+flowchart LR
+    U([Inversor]) -->|tarea + CSV de pisos| API["POST /agent<br/>api/app.py"]
+
+    subgraph F4["Agente (agent/)"]
+        direction TB
+        ING["0 · Ingesta determinista<br/>agent/ingest.py"] --> EXP[("Expediente<br/>SQLite por session_id<br/>agent/case_file.py")]
+        EXP -->|anclado al inicio del contexto| LOOP["1 · Bucle ReAct<br/>pensamiento → tool call → observación<br/>max_steps · timeout · bucles · tokens"]
+        LOOP -->|final_answer| AUD{"2 · Auditor determinista<br/>agent/auditor.py<br/>cifras de tools · citas recuperadas · aviso"}
+        AUD -->|rechazo ≤ 2| LOOP
+    end
+
+    subgraph MA["Variante multiagente (agent/multi_agent.py)"]
+        direction TB
+        PL["Planificador · 27B<br/>subtareas en JSON"] --> EJ["Ejecutores ReAct<br/>27B o 1,7B · mismo expediente"]
+        EJ --> SY["Sintetizador · 27B<br/>solo cifras del expediente"]
+    end
+
+    API --> ING
+    API -.->|--agent multi| PL
+    EJ -.-> LOOP
+    SY --> AUD
+    AUD -->|aprobada| R([AgentResponse<br/>traza · palancas · escenarios · auditoría])
+
+    subgraph CER["Cerebros intercambiables"]
+        B1["base · thinking<br/>Qwen3-1.7B en nuestra MIG"]
+        B2["rlm = 1,7B + LoRA<br/>GRPO 2 (fase 1) · SFT con trazas (#18)"]
+        B3["big · big_thinking<br/>Qwen3.8-27B-FP8, servicio del curso<br/>EndpointBrain, OpenAI nativo"]
+    end
+    LOOP <-->|brain| CER
+    PL & SY <--> B3
+
+    subgraph TOOLS["Herramientas"]
+        T1["analyze_property · screen_properties<br/>motor rlm/realestate_rules.py"]
+        T2["find_levers · what_if<br/>playbook agent/playbook/levers.yaml"]
+        T3["get_rent_reference · lookup_property<br/>get_market_rates · cartera<br/>(fase 2, tool_use/)"]
+        T4["search_knowledge_base<br/>RAG semántico, ley vigente en la fecha<br/>(fase 3, rag/)"]
+    end
+    LOOP <--> TOOLS
+    T1 & T2 -->|cifras| EXP
+    T4 -->|citas K1, K2…| EXP
+```
+
+</details>
+
 ## Las cuatro capas
 
 | Capa | Carpeta | Qué hay | Resultado |
@@ -69,7 +117,9 @@ categorías y McNemar) en [`reports/final/resultados.md`](reports/final/resultad
 
 **Lo que aprendimos:**
 
-- **Escalar gana a entrenar.** 21 frente a 7 (McNemar p = 0,001), por unas 5 veces el coste.
+- **Escalar gana a entrenar.** 21 frente a 7 (McNemar p = 0,001), por unas 5 veces el coste por
+  tarea; por tarea *resuelta*, solo 1,7 veces (2,7 frente a 1,6 c€). El agente con el 1,7B ocupa
+  6-6,7 GB de VRAM (pico medido), un tercio de nuestra MIG de 18 GB; el 27B necesita la de 71 GB.
 - **Entrenar para el formato equivocado empeora el agente.** El GRPO que sube del 10 al 47 % en
   problemas sueltos baja al 8 % dentro del bucle.
 - **El auditor no sube el éxito: garantiza la procedencia.** Sin él, 21 de 24 respuestas del 27B
