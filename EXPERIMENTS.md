@@ -3318,3 +3318,166 @@ Qué falla en el código:
   cifras. El CodeAgent no tiene auditor, y sin él no hay forma de saber de dónde sale un número.
 - Pendiente fuera de la evaluación: aplicar `ARCA_AGENT_TOKEN_BUDGET` también en
   `agent/code_agent.py`, para que la comparación de coste sea justa.
+
+---
+
+### 2026-11-29 · Proyecto final · El Qwen3.8-27B del servicio central como cerebro, frente al 1,7B entrenado
+
+**Qué queríamos saber.** El enunciado del proyecto final pide eficacia **y coste**. La pregunta:
+¿compensa entrenar un 1,7B (SFT + GRPO + SFT con trazas del agente, #18) o basta un modelo grande
+sin entrenar? Con el mismo bucle, las mismas tools, el mismo auditor y el mismo banco de 24 tareas;
+solo cambia el cerebro.
+
+**Qué hicimos.**
+- `EndpointBrain` (`agent/react_agent.py`): cliente OpenAI del vLLM del curso (`localhost:8001/v1`,
+  `qwen3.8-27b-fp8`). El servidor tiene el parser de tools activado y **se come las tool calls
+  escritas como texto**: la primera prueba devolvió `content: null` con 23 tokens generados. Por eso
+  se habla en formato nativo (`tools` en la petición, `tool_calls` con id, `role: tool`), y las
+  llamadas vuelven al bucle como `<tool_call>`.
+- `bash scripts/final/eval_big.sh big` (4 configuraciones en paralelo, ~20 min),
+  `CONFIGS=full bash scripts/final/eval_big.sh big_thinking`, y una 2.ª pasada idéntica de `big`
+  en `full` para medir el ruido. Las tablas, con `scripts/final/tablas_final.py`, en
+  `reports/final/resultados.md`. Las cifras del 1,7B son las de la entrada anterior (fase 4).
+- Coste por tarea: segundos × 3,5 €/h de una H200 × la fracción de MIG (1/7 para el 1,7B, 1/2
+  para el servicio del 27B). El servicio lo comparten varios equipos y agrupa peticiones, así que
+  para el 27B es una cota superior.
+
+**Qué pasó.** Configuración completa:
+
+| Cerebro | Éxito | IC 95 % | Tokens | s/tarea | c€/tarea |
+|---|---|---|---|---|---|
+| 1,7B base | 6/24 | 12–45 % | 44.846 | 19 | 0,26 |
+| 1,7B SFT con trazas del agente (#18) | 7/24 | 15–49 % | 34.151 | 34 | 0,46 |
+| **27B** | **21/24** | 69–96 % | 36.094 | 49 | 2,37 |
+| 27B, 2.ª pasada | 18/24 | 55–88 % | 35.911 | 40 | 1,96 |
+| 27B thinking | 22/24 | 74–98 % | 40.718 | 105 | 5,09 |
+
+- 27B frente al mejor 1,7B: 15 tareas solo el 27B, 1 solo el 1,7B (McNemar p = 0,001). Por
+  categoría, la diferencia está en las tareas largas: palancas 4/5 frente a 0/5.
+- **Ruido**: dos pasadas idénticas del 27B dan 21 y 18 (1 y 4 tareas discordantes, p = 0,375).
+- Thinking frente a sin thinking: 2 a 1 tareas discordantes (p = 1,0), con el doble de tiempo.
+- Ablaciones del 27B: full 21, sin auditor 18, sin playbook 21, sin expediente anclado 18. Todo
+  dentro del ruido de 3 tareas. Sin expediente, dos tareas agotan los 10 pasos (screening-01,
+  lever-04).
+
+**El auditor, mirado de cerca.** Sin auditor, el 27B falla lever-01, 02, 03 y 05 aunque la
+respuesta es buena: varios `check` exigen «asesor», y ese aviso **lo añade el propio auditor**.
+Recalculado sin ese requisito, el 27B sin auditor acierta 22/24. Pero el bucle audita también
+cuando el auditor no puede rechazar, y **21 de las 24 respuestas sin auditor llevan alguna cifra
+que ninguna tool calculó** (diferencias y sumas hechas por el modelo: «0,41 puntos», «26.500 €»).
+Con auditor, 1 de 24, que se entrega marcada como no aprobada. En el 1,7B: base 2 → 3, thinking 9 → 13.
+
+**Qué concluimos.**
+- **Escalar gana a entrenar en este agente**: el 27B sin entrenar triplica al mejor 1,7B, por unas
+  5 veces más de coste por tarea (céntimos en los dos casos). El 1,7B entrenado sigue teniendo
+  sentido para desplegarlo en local (5 GB) y para `/reasoning`.
+- El auditor **no sube el éxito**: garantiza que cada cifra entregada se pueda rastrear hasta el
+  motor. Hay que contarlo así en el informe, y no como «sin auditor baja de 21 a 18», que es un
+  artefacto del check.
+- Con 24 tareas, ninguna ablación del 27B es significativa. Lo que sí lo es: 27B frente a 1,7B.
+
+---
+
+### 2026-11-29 · Proyecto final · Multiagente ligero: planificador, ejecutores y sintetizador
+
+**Qué queríamos saber.** ¿Mejora repartir el trabajo entre agentes, con el mismo banco y el mismo
+auditor? ¿Puede el 27B pensar y el 1,7B entrenado ejecutar, que es lo barato?
+
+**Qué hicimos.** `agent/multi_agent.py` (`MultiAgent`, subclase de `ReActAgent`). El 27B
+**planifica** sin tools: ≤ 3 subtareas en JSON; si la tarea es simple, una sola, y entonces no hay
+síntesis. Los **ejecutores** ReAct resuelven una subtarea cada uno sobre el mismo `session_id`, y
+por tanto el mismo expediente. Reciben `max(3, 10 // n)` pasos. El 27B **sintetiza** (3 pasos) y
+el auditor verifica la síntesis contra todo el expediente. Se lanzó con
+`bash scripts/final/eval_multi.sh big` y `… rlm` (con `agent_sft_lora`).
+
+**Qué pasó.**
+
+| Sistema | Éxito | Tokens | s/tarea | c€/tarea |
+|---|---|---|---|---|
+| 27B, agente único | 21/24 | 36.094 | 49 | 2,37 |
+| Multi: el 27B planifica y ejecuta | 17/24 | 70.154 | 84 | 4,07 |
+| 1,7B #18, agente único | 7/24 | 34.151 | 34 | 0,46 |
+| Multi: el 27B planifica, el 1,7B #18 ejecuta | 7/24 | 71.125 | 83 | 5,21 |
+
+- Multi frente a único con el 27B: 2 a 6 tareas discordantes (p = 0,29). Con el 1,7B, 3 a 3.
+- **5 de los 7 fallos del multi con el 27B son del sintetizador**: «se agotaron los 3 pasos». En
+  vez de redactar con los hallazgos, vuelve a llamar a tools, el auditor le rechaza una vez y no
+  le queda presupuesto (law_on_date-01 y 02, kb_plus_tool-01 y 02, grey_or_illegal-02).
+- El planificador divide tareas que no hacía falta dividir: en screening-01, tres ejecutores
+  repiten el mismo `screen_properties`.
+- **Límite del auditor**: en screening-01 con el ejecutor 1,7B, la respuesta dice que pasan P02,
+  P06, P08… cuando `screen_properties` devolvió `passed: []`. Los números estaban en la
+  observación y el auditor lo dejó pasar: verifica que cada cifra exista, no que esté bien usada.
+
+**Qué concluimos.**
+- En este banco, repartir no mejora y duplica el coste: las tareas son de un solo hilo (un piso o
+  un CSV) y el agente único ya las encadena bien.
+- El presupuesto del sintetizador era el cuello de botella. Relanzamos con 6 pasos
+  (`UMBRAL_SYNTH_STEPS=6`), y con 6 pasos por ejecutor para el 1,7B (`UMBRAL_EXECUTOR_STEPS=6`):
+  resultados en la entrada siguiente.
+
+---
+
+### 2026-11-29 · Proyecto final · Multiagente: más pasos para el sintetizador y para el ejecutor 1,7B
+
+**Qué queríamos saber.** Si los fallos del multiagente de la entrada anterior eran del
+presupuesto de pasos, como decían las trazas, y no de la idea de repartir.
+
+**Qué hicimos.** `UMBRAL_SYNTH_STEPS=6 bash scripts/final/eval_multi.sh big` (sintetizador con 6
+pasos en vez de 3) y `bash scripts/final/eval_multi.sh rlm 6` (6 pasos por ejecutor 1,7B en vez de
+`10 // n`, normalmente 3). El resto, igual. Unos 20 y 45 min, en paralelo.
+
+**Qué pasó.**
+
+| Sistema | Éxito | IC 95 % | Tokens | s/tarea | c€/tarea |
+|---|---|---|---|---|---|
+| Multi 27B, sintetizador con 3 pasos | 17/24 | 51–85 % | 70.154 | 84 | 4,07 |
+| **Multi 27B, sintetizador con 6 pasos** | **22/24** | 74–98 % | 71.757 | 53 | 2,58 |
+| 27B, agente único | 21/24 | 69–96 % | 36.094 | 49 | 2,37 |
+| Multi: el 27B planifica, el 1,7B ejecuta con 3 pasos | 7/24 | 15–49 % | 71.125 | 83 | 5,21 |
+| **Multi: el 27B planifica, el 1,7B ejecuta con 6 pasos** | **12/24** | 31–69 % | 93.627 | 87 | 5,43 |
+| 1,7B #18, agente único | 7/24 | 15–49 % | 34.151 | 34 | 0,46 |
+
+- Con 6 pasos, el sintetizador recupera las 5 tareas que perdía: law_on_date 0/2 → 2/2,
+  kb_plus_tool 1/3 → 3/3. Frente al agente único: 3 a 2 discordantes (p = 1).
+- Con el ejecutor 1,7B y 6 pasos: palancas 1/5 → 3/5. Frente al 1,7B solo: 7 a 2 (p = 0,18).
+
+**Qué concluimos.**
+- El diagnóstico era correcto: el cuello de botella era el presupuesto del sintetizador. Se deja
+  `UMBRAL_SYNTH_STEPS` configurable; para la API conviene 6.
+- Con el 27B, repartir no mejora al agente único en este banco: tareas de un solo hilo.
+- Con el 1,7B, que el 27B planifique es la mejor configuración con un modelo pequeño ejecutando
+  (12/24), aunque cuesta más que el 27B solo, porque el 27B interviene igualmente. Tendría sentido
+  si los ejecutores fueran locales y el 27B solo planificara: trabajo futuro.
+
+---
+
+### 2026-11-29 · Proyecto final · Pasadas repetidas: el ruido del banco
+
+**Qué queríamos saber.** Cuánto cambia el éxito entre dos ejecuciones idénticas. Dos pasadas del
+27B habían dado 21 y 18, y las ablaciones se movían en ese mismo rango.
+
+**Qué hicimos.** `scripts/final/eval_repeticiones.sh` y `eval_repeticiones2.sh`: 9 procesos a la
+vez (~45 GB de GPU; el 27B en el servicio central), configuración completa, sin cambiar nada.
+Tabla en `reports/final/resultados.md`, sección «Repeticiones». A las 22:00 se congeló lo que
+había: tres pasadas quedaron a medias y se cuentan con su N.
+
+**Qué pasó.**
+
+| Sistema | Pasadas | Total | IC 95 % |
+|---|---|---|---|
+| 1,7B base | 6 · 4 · 4 de 24 | 14/72 (19 %) | 12–30 % |
+| 1,7B SFT con trazas (#18) | 7/24 · 6/21 · 6/24 | 19/69 (28 %) | 18–39 % |
+| **Qwen3.8-27B** | 21 · 18 · 21 · 22 de 24 | **82/96 (85 %)** | 77–91 % |
+| 27B thinking | 22/24 · 6/9 | 28/33 (85 %) | 69–93 % |
+| Multi 27B (sintetizador con 6 pasos) | 22/24 · 20/23 | 42/47 (89 %) | 77–95 % |
+| Multi: el 27B planifica, el 1,7B ejecuta (6 pasos) | 12/24 · 2/11 | 14/35 (40 %) | 26–56 % |
+
+**Qué concluimos.**
+- El 18/24 de la 2.ª pasada del 27B era la pasada baja: entre pasadas, el ruido es de unas 4 tareas.
+- La conclusión principal aguanta con los intervalos agregados: 27B 77–91 % frente al 1,7B
+  entrenado 18–39 %, sin solaparse. El #18 sigue por encima de base (28 % frente a 19 %), pero los
+  intervalos se solapan.
+- El 12/24 del multiagente con el 1,7B fue optimista: la 2.ª pasada va 2/11. Hay que tratarlo como
+  «entre el 26 y el 56 %», no como 50 %.
+- Thinking y multiagente con el 27B: iguales al 27B solo dentro del ruido.

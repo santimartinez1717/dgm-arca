@@ -598,9 +598,10 @@ def main() -> None:
     parser.add_argument("--bench", default="agent/bench/tasks.jsonl")
     parser.add_argument(
         "--agent",
-        choices=["json", "code"],
+        choices=["json", "code", "multi"],
         default="json",
-        help="json: our ReAct agent; code: smolagents' CodeAgent with the same tools (issue 16)",
+        help="json: our ReAct agent; code: smolagents' CodeAgent with the same tools (issue 16); "
+        "multi: planner + ReAct executors + synthesiser (agent/multi_agent.py)",
     )
     parser.add_argument("--brains", nargs="+", default=["rlm"])
     parser.add_argument("--configs", nargs="+", default=["full"], choices=sorted(CONFIGS))
@@ -626,6 +627,8 @@ def main() -> None:
 
     if args.agent == "code":
         from agent.code_agent import CodeAgentRunner as Agent
+    elif args.agent == "multi":
+        from agent.multi_agent import MultiAgent as Agent
     else:
         from agent.react_agent import ReActAgent as Agent
 

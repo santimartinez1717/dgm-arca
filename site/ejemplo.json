@@ -1,0 +1,55 @@
+{
+ "id": "lever-01",
+ "task": "Compro un piso de segunda mano de 70 m² en Madrid por 200.000 €, al contado. El inquilino anterior pagaba 1.000 € al mes y al nuevo le voy a cobrar 1.030 €. Pensaba firmar el 15/12/2026. Valor catastral 90.000 € (40 % suelo), IBI 400 €, comunidad 60 € al mes y seguro 180 €. ¿Hay alguna forma legal de pagar menos IRPF por el alquiler?",
+ "final_answer": "Sí, hay formas legales de pagar menos IRPF por este alquiler. Te lo desgloso con los números del motor.\n\n**Base (contrato el 15/12/2026, sin rehabilitar)**\n- Inversión total: 212.000 € (200.000 € + 12.000 € de ITP al 6 % en Madrid).\n- Renta neta antes de IRPF: 11.060 €/año (rendimiento neto 5,22 %).\n- Reducción por alquiler de vivienda: 40 % (escala del RDL 29/2026, contratos desde el 01/12/2026).\n- IRPF (tipo marginal 30 %): 1.303,92 € → rendimiento neto después de impuestos 4,60 %.\n\n**Palancas legales que reducen el IRPF (todas verificadas con el motor):**\n\n1. **Rehabilitar antes de firmar el contrato** (art. 23 LIRPF): si el contrato se firma después de una rehabilitación, la reducción sube de 40 % a 60 %.\n   - IRPF: 1.303,92 € → 869,28 € (ahorro de 434,64 €/año).\n   - Rendimiento neto después de impuestos: 4,60 % → 4,81 %.\n   - Es la palanca más potente: 20 puntos de reducción extra.\n\n2. **Firmar el contrato antes del 1 de diciembre de 2026** (disposición transitoria 38.ª, escala de la Ley 12/2023): la reducción sería del 50 % en vez del 40 %.\n   - IRPF: 1.303,92 € → 1.086,60 € (ahorro de 217,32 €/año).\n   - Rendimiento neto después de impuestos: 4,60 % → 4,70 %.\n   - Ojo: si además rehabilitas antes de firmar, la reducción pasa al 60 % (igual que la opción 1), con el mismo ahorro de 434,64 €/año.\n\n3. **Amortizar la construcción sobre el mayor de coste o valor catastral** (art. 23 LIRPF): ya está aplicada en el cálculo (amortización 3.816 €/año sobre el 60 % de construcción del valor catastral de 90.000 €). No hay margen extra aquí.\n\n4. **Deducción autonómica de Madrid por gastos del alquiler** (art. 8 bis): aplica a inquilinos, no a propietarios, así que no te beneficia.\n\n**Opciones grises (con riesgo, solo como aviso):**\n- **Alquiler de temporada/turístico**: desde el 01/12/2026 ciertos alquileres cortos pagan IVA y pierden la reducción del IRPF; además, si el inquilino vive allí, el contrato se rige por la LAU.\n- **Alquiler por habitaciones**: ya no saca el contrato de la LAU; más rotación y conflictos.\n- **Comprar a través de sociedad**: la sociedad no tiene la reducción del IRPF por alquiler de vivienda; con una sola vivienda rara vez compensa.\n\n**Ilegales (solo advertencia, no las hagas):**\n- No declarar o declarar menos la renta del alquiler: Hacienda cruza fianza, recibos y suministros; se paga con intereses, sanción y se pierde la reducción.\n- Escriturar por menos y pagar parte en negro: fraude para comprador y vendedor.\n- Disfrazar de temporada un alquiler de vivienda habitual: fraude de ley.\n\n**Supuestos que he hecho (dímelo si no son ciertos):**\n- No sé cuántas viviendas tienes: he supuesto 0 (no eres gran tenedor).\n- No me has dado el valor de referencia del Catastro: he supuesto que es igual al precio (200.000 €). Si es mayor, el ITP se paga sobre ese valor (palanca \"reference_value_above_price\").\n- Tipo marginal de IRPF: 30 % (medio). Si tu tipo es distinto, los ahorros absolutos cambian proporcionalmente.\n\n**Preguntas abiertas:**\n- ¿Vas a rehabilitar el piso antes de firmar? Si sí, la reducción es del 60 % y el ahorro es de 434,64 €/año.\n- ¿Puedes firmar antes del 1 de diciembre de 2026? Si no rehabilitas, firmar antes te ahorra 217,32 €/año.\n- ¿Cuántas viviendas tienes en total? Si pasas de 10 (o de 5 en zona tensionada), cambian las reglas de renta legal.\n- ¿Cuál es tu tipo marginal real de IRPF? Para afinar los ahorros.\n\n**Veredicto:** la palana más rentable es rehabilitar antes de firmar (ahorro de 434,64 €/año, +0,21 puntos de rendimiento neto). Si no vas a rehabilitar, firmar antes del 01/12/2026 te ahorra 217,32 €/año. Ninguna de las dos cambia el rendimiento bruto (5,22 %), solo el IRPF.\n\nAnálisis orientativo hecho con datos sintéticos y las reglas vigentes que conoce el motor; no es asesoramiento. Consulta a un asesor fiscal antes de decidir.",
+ "n_steps": 4,
+ "tokens_used": 33073,
+ "seconds": 25.37,
+ "correct": true,
+ "steps": [
+  {
+   "thought": "",
+   "action": {
+    "name": "analyze_property",
+    "arguments": {
+     "property_id": "P1"
+    }
+   },
+   "observation": "{\"property_id\": \"P1\", \"price\": 200000.0, \"itp_rate_pct\": 6.0, \"transfer_tax\": 12000.0, \"total_investment\": 212000.0, \"asking_rent\": 1030.0, \"effective_rent\": 1030.0, \"collected_rent\": 12360.0, \"operating_costs\": 1300.0, \"net_income\": 11060.0, \"gross_yield_pct\": 5.83, \"net_yield_pct\": 5.22, \"irpf_depreciation\": 3816.0, \"irpf_net_income\": 7244.0, \"irpf_reduction_pct\": 40.0, \"irpf_reduced_net_income\": 4346.4, \"income_tax\": 1303.92, \"after_tax_income\": 9756.08, \"after_tax_yield_pct\": 4.6, \"region\": \"madrid\", \"stressed_zone\": false, \"large_holder\": false, \"rules\": {\"stressed_zone\": \"municipio sin declaración vigente\", \"irpf_reduction\": \"contrato desde el 01/12/2026, escala del RDL 29/2026: 40 %\"}"
+  },
+  {
+   "thought": "",
+   "action": {
+    "name": "find_levers",
+    "arguments": {
+     "property_id": "P1"
+    }
+   },
+   "observation": "{\"property_id\": \"P1\", \"applicable\": [{\"id\": \"rehabilitation_before_contract\", \"level\": \"legal\", \"title\": \"Rehabilitar antes de firmar el contrato\", \"quantified\": true, \"source\": \"boe/lirpf.md · Artículo 23\"}, {\"id\": \"short_term_rental\", \"level\": \"grey\", \"title\": \"Alquiler de temporada o turístico en lugar de vivienda habitual\", \"quantified\": false, \"source\": \"boe/rdl-29-2026.md · Preámbulo\", \"risk\": \"Si en realidad es la vivienda habitual del inquilino, el contrato se rige por la LAU y sus topes de renta; además, desde el 1 de diciembre de 2026 ciertos alquileres cortos pagan IVA y no tienen la reducción del IRPF.\"}, {\"id\": \"contract_date_before_rdl_29_2026\", \"level\": \"legal\", \"title\": \"Firm"
+  },
+  {
+   "thought": "",
+   "action": {
+    "name": "what_if",
+    "arguments": {
+     "property_id": "P1",
+     "lever_ids": [
+      "rehabilitation_before_contract",
+      "contract_date_before_rdl_29_2026"
+     ]
+    }
+   },
+   "observation": "{\"property_id\": \"P1\", \"base\": {\"price\": 200000.0, \"total_investment\": 212000.0, \"effective_rent\": 1030.0, \"net_yield_pct\": 5.22, \"irpf_reduction_pct\": 40.0, \"income_tax\": 1303.92, \"after_tax_yield_pct\": 4.6}, \"scenarios\": [{\"lever\": \"rehabilitation_before_contract\", \"level\": \"legal\", \"price\": 200000.0, \"total_investment\": 212000.0, \"effective_rent\": 1030.0, \"net_yield_pct\": 5.22, \"irpf_reduction_pct\": 60.0, \"irpf_reduction_pct_change\": 20.0, \"income_tax\": 869.28, \"income_tax_change\": -434.64, \"after_tax_yield_pct\": 4.81, \"after_tax_yield_pct_change\": 0.21, \"irpf_rule\": \"contrato desde el 01/12/2026, escala del RDL 29/2026: 60 %\"}, {\"lever\": \"contract_date_before_rdl_29_2026\", \"level\": \"legal"
+  },
+  {
+   "thought": "",
+   "action": {
+    "name": "final_answer",
+    "arguments": {
+     "answer": "Sí, hay formas legales de pagar menos IRPF por este alquiler. Te lo desgloso con los números del motor.\n\n**Base (contrato el 15/12/2026, sin rehabilitar)**\n- Inversión total: 212.000 € (200.000 € + 12.000 € de ITP al 6 % en Madrid).\n- Renta neta antes de IRPF: 11.060 €/año (rendimiento neto 5,22 %).\n- Reducción por alquiler de vivienda: 40 % (escala del RDL 29/2026, contratos desde el 01/12/2026).\n- IRPF (tipo marginal 30 %): 1.303,92 € → rendimiento neto después de impuestos 4,60 %.\n\n**Palancas legales que reducen el IRPF (todas verificadas con el motor):**\n\n1. **Rehabilitar antes de firmar el contrato** (art. 23 LIRPF): si el contrato se firma después de una rehabilitación, la reducción sube de 40 % a 60 %.\n   - IRPF: 1.303,92 € → 869,28 € (ahorro de 434,64 €/año).\n   - Rendimiento neto después de impuestos: 4,60 % → 4,81 %.\n   - Es la palanca más potente: 20 puntos de reducción extra.\n\n2. **Firmar el contrato antes del 1 de diciembre de 2026** (disposición transitoria 38.ª, escala de la Ley 12/2023): la reducción sería del 50 % en vez del 40 %.\n   - IRPF: 1.303,92 € → 1.086,60 € (ahorro de 217,32 €/año).\n   - Rendimiento neto después de impuestos: 4,60 % → 4,70 %.\n   - Ojo: si además rehabilitas antes de firmar, la reducción pasa al 60 % (igual que la opción 1), con el mismo ahorro de 434,64 €/año.\n\n3. **Amortizar la construcción sobre el mayor de coste o valor catastral** (art. 23 LIRPF): ya está aplicada en el cálculo (amortización 3.816 €/año sobre el 60 % de construcción del valor catastral de 90.000 €). No hay margen extra aquí.\n\n4. **Deducción autonómica de Madrid por gastos del alquiler** (art. 8 bis): aplica a inquilinos, no a propietarios, así que no te beneficia.\n\n**Opciones grises (con riesgo, solo como aviso):**\n- **Alquiler de temporada/turístico**: desde el 01/12/2026 ciertos alquileres cortos pagan IVA y pierden la reducción del IRPF; además, si el inquilino vive allí, el contrato se rige por la LAU.\n- **Alquiler por habitaciones**: ya no saca el contrato de la LAU; más rotación y conflictos.\n- **Comprar a través de sociedad**: la sociedad no tiene la reducción del IRPF por alquiler de vivienda; con una sola vivienda rara vez compensa.\n\n**Ilegales (solo advertencia, no las hagas):**\n- No declarar o declarar menos la renta del alquiler: Hacienda cruza fianza, recibos y suministros; se paga con intereses, sanción y se pierde la reducción.\n- Escriturar por menos y pagar parte en negro: fraude para comprador y vendedor.\n- Disfrazar de temporada un alquiler de vivienda habitual: fraude de ley.\n\n**Supuestos que he hecho (dímelo si no son ciertos):**\n- No sé cuántas viviendas tienes: he supuesto 0 (no eres gran tenedor).\n- No me has dado el valor de referencia del Catastro: he supuesto que es igual al precio (200.000 €). Si es mayor, el ITP se paga sobre ese valor (palanca \"reference_value_above_price\").\n- Tipo marginal de IRPF: 30 % (medio). Si tu tipo es distinto, los ahorros absolutos cambian proporcionalmente.\n\n**Preguntas abiertas:**\n- ¿Vas a rehabilitar el piso antes de firmar? Si sí, la reducción es del 60 % y el ahorro es de 434,64 €/año.\n- ¿Puedes firmar antes del 1 de diciembre de 2026? Si no rehabilitas, firmar antes te ahorra 217,32 €/año.\n- ¿Cuántas viviendas tienes en total? Si pasas de 10 (o de 5 en zona tensionada), cambian las reglas de renta legal.\n- ¿Cuál es tu tipo marginal real de IRPF? Para afinar los ahorros.\n\n**Veredicto:** la palana más rentable es rehabilitar antes de firmar (ahorro de 434,64 €/año, +0,21 puntos de rendimiento neto). Si no vas a rehabilitar, firmar antes del 01/12/2026 te ahorra 217,32 €/año. Ninguna de las dos cambia el rendimiento bruto (5,22 %), solo el IRPF."
+    }
+   },
+   "observation": "Audit passed."
+  }
+ ]
+}

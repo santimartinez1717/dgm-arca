@@ -24,8 +24,8 @@ función.
 
 | Dónde | Qué |
 |---|---|
-| raíz de `docs/` | Lo del profesor (enunciado, rúbrica, `dgx.md`, `fase1_plan.md`, plantillas, temas, `github.md`, `datasets.md`), nuestra propuesta (`propuesta.md`, en la ruta que pide la plantilla, y `propuesta_investigacion.md`), `servir_api.md` y este fichero |
-| `docs/fase1/` | Análisis de fallos del modelo, guía de la sesión de 24 h |
+| raíz de `docs/` | Lo del profesor (enunciado, rúbrica, `dgx.md`, `fase1_plan.md`, plantillas, temas, `github.md`, `datasets.md`), nuestra propuesta (`propuesta.md`, en la ruta que pide la plantilla, y `propuesta_investigacion.md`), `servir_api.md`, `preguntas_prueba.md` (batería de preguntas para probar la API) y este fichero |
+| `docs/fase1/` | Qué hace cada fichero (`guia_ficheros.md`), cómo hacerle preguntas y probarlo (`como_probar.md`), todas las cifras (`resultados.md`), qué se hizo y por qué (`cronologia.md`), análisis de fallos del modelo, guía de la sesión de 24 h |
 | `docs/fase2/` | Diseño de la fase 2 y su investigación previa |
 | `docs/fase3/` | `fase3.md`: el RAG de principio a fin (corpus, conjunto dorado, troceado, retrievers, generación con citas y derecho por fecha) |
 | `docs/investigacion/` | El RDL 29/2026 leído en el BOE, el informe de mercado y sus notas |
