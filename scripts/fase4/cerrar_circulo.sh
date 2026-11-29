@@ -5,7 +5,8 @@
 #
 #   bash scripts/fase4/cerrar_circulo.sh antes      # bench, brain=rlm with GRPO 2 (full config)
 #   bash scripts/fase4/cerrar_circulo.sh collect    # traces on the 300 synthetic tasks (brain=base)
-#   bash scripts/fase4/cerrar_circulo.sh convert    # accepted traces -> outputs/agent_traces/sft.jsonl
+#   COLLECT_BRAIN=rlm bash scripts/fase4/cerrar_circulo.sh collect   # same tasks, brain=rlm (GRPO 2)
+#   bash scripts/fase4/cerrar_circulo.sh convert    # accepted traces of both -> sft_train.jsonl
 #   bash scripts/fase4/cerrar_circulo.sh train      # LoRA from GRPO 2 -> rlm/weights/agent_sft_lora
 #   bash scripts/fase4/cerrar_circulo.sh despues    # bench, brain=rlm with agent_sft_lora
 #   bash scripts/fase4/cerrar_circulo.sh compare    # table and McNemar, antes vs despues
@@ -44,17 +45,29 @@ case "$stage" in
             --traces-dir "reports/fase4/circulo_trazas_$stage" --resume
         ;;
     collect)
-        uv run python -m agent.collect_traces --tasks agent/bench/train_tasks.jsonl --brain base \
-            --runs "$TRACES/runs.jsonl" --out "$TRACES/sft.jsonl" \
-            --report reports/fase4/traces_acceptance.json --max-minutes "${COLLECT_MINUTES:-200}"
+        # brain=base keeps the file names of the first 61 runs; another brain gets a suffix.
+        brain="${COLLECT_BRAIN:-base}"
+        suffix=""; [ "$brain" = base ] || suffix="_$brain"
+        ARCA_AGENT_RLM_ADAPTER="$INIT" uv run python -m agent.collect_traces \
+            --tasks agent/bench/train_tasks.jsonl --brain "$brain" \
+            --runs "$TRACES/runs$suffix.jsonl" --out "$TRACES/sft$suffix.jsonl" \
+            --report "reports/fase4/traces_acceptance$suffix.json" \
+            --max-minutes "${COLLECT_MINUTES:-200}"
         ;;
     convert)
-        uv run python -m agent.collect_traces --only-convert --runs "$TRACES/runs.jsonl" \
-            --out "$TRACES/sft.jsonl" --report reports/fase4/traces_acceptance.json
+        # The filters (check, auditor, median of steps) apply per brain; the examples add up.
+        : > "$TRACES/sft_train.jsonl"
+        for suffix in "" _rlm; do
+            [ -f "$TRACES/runs$suffix.jsonl" ] || continue
+            uv run python -m agent.collect_traces --only-convert --runs "$TRACES/runs$suffix.jsonl" \
+                --out "$TRACES/sft$suffix.jsonl" --report "reports/fase4/traces_acceptance$suffix.json"
+            cat "$TRACES/sft$suffix.jsonl" >> "$TRACES/sft_train.jsonl"
+        done
+        echo "$(wc -l < "$TRACES/sft_train.jsonl") examples in $TRACES/sft_train.jsonl"
         ;;
     train)
         # shellcheck disable=SC2086 # TRAIN_ARGS is a list of arguments
-        uv run python -m agent.train_traces --data "$TRACES/sft.jsonl" --init-adapter "$INIT" \
+        uv run python -m agent.train_traces --data "$TRACES/sft_train.jsonl" --init-adapter "$INIT" \
             --output "$ADAPTER" ${TRAIN_ARGS:-}
         ;;
     compare)
