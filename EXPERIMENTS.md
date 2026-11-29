@@ -3524,8 +3524,8 @@ La frontera de Pareto (sin la 2.ª pasada del 27B, que es el mismo sistema) pasa
 - El agente con el 1,7B usa 6-6,7 GB, un tercio de nuestra MIG de 18 GB (la más pequeña de la
   H200): el coste de 1/7 de GPU que usamos ya es el mínimo. El 27B necesita la MIG de 71 GB del
   servicio. No la medimos nosotros: es la que reserva el servicio del curso.
-- El GRPO 2 ocupa 0,6-0,8 GB más que los demás. No es el LoRA (r16 en todos): sus respuestas sin
-  tools son más largas.
+- El GRPO 2 ocupa 0,6-0,8 GB más que los demás, con el mismo LoRA r16. No lo investigamos: con
+  dos tareas, el pico depende de la generación más larga de cada pasada.
 - Por tarea resuelta, el 27B cuesta solo 1,7 veces lo que el 1,7B #18, no 5. Además, la cifra del
   27B es una cota superior, porque el servicio lo comparte con otros equipos. El 1,7B base es el
   más barato por acierto, pero deja sin resolver tres de cada cuatro tareas.
