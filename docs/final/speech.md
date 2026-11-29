@@ -155,10 +155,11 @@ motor · el RAG descubre palancas, 56 % de acierto.
 ### 12 · Cerebros: ¿entrenar o escalar? (1:40)
 **Se ve:** `reports/final/pareto.png`.
 
-> Este es el resultado principal. En el eje horizontal, el coste en tokens; en el vertical, el
-> éxito. Los modelos de 1,7B se quedan entre el 8 y el 29 %. El mejor es el que entrenamos con
+> Este es el resultado principal. En el eje horizontal, el coste por tarea en céntimos de euro;
+> en el vertical, el éxito. La línea discontinua es la frontera de Pareto. Los modelos de 1,7B se quedan entre el 8 y el 29 %. El mejor es el que entrenamos con
 > trazas del propio agente: 7 de 24, un 29 %. El **27B sin entrenar** llega al **88 %, 21 de 24**, con McNemar
-> p = 0,001 frente al mejor 1,7B. A cambio, cuesta unas cinco veces más por tarea.
+> p = 0,001 frente al mejor 1,7B. A cambio, cuesta unas cinco veces más por tarea, pero por tarea
+> **resuelta** solo 1,7 veces más: 2,7 céntimos frente a 1,6.
 >
 > Hay una lección que no esperábamos: **entrenar para el formato equivocado empeora el agente**.
 > El GRPO de la fase 1 sube del 10 al 47 % en problemas sueltos, pero dentro del agente baja al
