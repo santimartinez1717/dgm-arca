@@ -1,7 +1,7 @@
 """Tables and the success/cost figure of the final report, from every evaluation of the bench.
 
-    uv run python scripts/final/tablas_final.py            # writes reports/final/resultados.{md,json}
-                                                            # and reports/final/pareto.png
+    uv run python scripts/final/tablas_final.py   # reports/final/resultados.{md,json}
+                                                  # reports/final/pareto.png and site/
 
 It reads the finished JSON of each run or, if the run is still going, its checkpoint
 (``.partial.jsonl``), so the tables can be built at any moment: the N column says how many of
