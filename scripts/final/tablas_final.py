@@ -31,6 +31,21 @@ COST_H200_EUR_H = 3.5
 # but our MIG slice is 1g.18gb (1/7 of the GPU); the 27B service has a 71 GB MIG (1/2).
 GPU_SHARE = {"1,7B": 1 / 7, "27B": 1 / 2}
 
+# Peak GPU memory of each local brain, torch.cuda.max_memory_reserved() on two bench tasks
+# (scripts/final/medir_vram.sh writes reports/final/vram.json). Keys by brain label; a brain
+# that is not there (CodeAct, the phase-2 adapter, not in this session) shows "—". The 27B is
+# not ours to measure: its column shows the MIG the course's service reserves for it.
+VRAM_JSON = FINAL / "vram.json"
+VRAM_KEY = {
+    "Qwen3-1.7B base": "base",
+    "Qwen3-1.7B thinking": "thinking",
+    "1,7B GRPO 2 (fase 1)": "rlm_grpo2",
+    "1,7B SFT con trazas del agente (#18)": "rlm_agent_sft",
+    "27B planifica · 1,7B #18 ejecuta": "rlm_agent_sft",
+    "27B planifica · 1,7B #18 ejecuta (6 pasos)": "rlm_agent_sft",
+}
+SERVICE_VRAM_GB = 71
+
 # (agent, brain label, size, trained, file, config/brain key in the file)
 SOURCES: list[tuple[str, str, str, str, Path, str]] = [
     ("único", "Qwen3-1.7B base", "1,7B", "no", F4 / "phase4_eval.json", "base"),
@@ -190,6 +205,23 @@ def cost_eur(seconds: float | None, size: str) -> float | None:
     return seconds / 3600 * COST_H200_EUR_H * share
 
 
+def vram_gb(label: str, agent: str, size: str) -> dict:
+    """Local peak (measured) and the service's reservation (not measured), in GB."""
+    measured = json.loads(VRAM_JSON.read_text()) if VRAM_JSON.exists() else {}
+    key = VRAM_KEY.get(label) if agent != "CodeAct" else None
+    local = measured.get(key, {}).get("peak_reserved_gb") if key else None
+    return {"vram_local_gb": local, "vram_service_gb": SERVICE_VRAM_GB if "27B" in size else None}
+
+
+def vram_cell(e: dict) -> str:
+    parts = []
+    if e.get("vram_local_gb") is not None:
+        parts.append(num(e["vram_local_gb"]))
+    if e.get("vram_service_gb") is not None:
+        parts.append(f"{e['vram_service_gb']}†")
+    return " + ".join(parts) or "—"
+
+
 def collect() -> list[dict]:
     entries = []
     for agent, label, size, trained, pattern, brain in SOURCES:
@@ -211,6 +243,7 @@ def collect() -> list[dict]:
                     **{k: v for k, v in summary.items()},
                     "mean_seconds": mean_s,
                     "cost_eur": cost_eur(mean_s, size),
+                    **vram_gb(label, agent, size),
                     "ids": {r["id"]: bool(r["correct"]) for r in rows},
                     "by_category": by_category(rows),
                     # Answers whose figures or citations no tool produced (the loop audits
@@ -269,14 +302,15 @@ def row_line(e: dict) -> str:
         f"| {e['agent']} | {e['brain']} | {e['trained']} | {e['correct']}/{e['n']} "
         f"({pct(e['success_rate'])}) | {100 * low:.0f}–{100 * high:.0f} % | "
         f"{num(e['mean_steps'])} | {num(e['mean_tokens'], 0)} | {num(e['mean_seconds'])} | "
-        f"{num(e['cost_eur'] and 100 * e['cost_eur'], 2)} | {pct(e['required_tools_rate'])} |"
+        f"{num(e['cost_eur'] and 100 * e['cost_eur'], 2)} | {vram_cell(e)} | "
+        f"{pct(e['required_tools_rate'])} |"
     )
 
 
 HEADER = [
     "| Agente | Cerebro | Entrenado | Éxito | IC 95 % | Pasos | Tokens | s/tarea | "
-    "c€/tarea | Tools req. |",
-    "|---|---|---|---|---|---|---|---|---|---|",
+    "c€/tarea | VRAM (GB) | Tools req. |",
+    "|---|---|---|---|---|---|---|---|---|---|---|",
 ]
 
 
@@ -300,6 +334,11 @@ def markdown(entries: list[dict]) -> str:
         f"Coste: tiempo por tarea × {COST_H200_EUR_H} €/h de una H200 × la fracción de GPU "
         "(1/7 la MIG del 1,7B, 1/2 la del servicio del 27B, que además atiende a otros equipos: "
         "cota superior). c€ = céntimos de euro.",
+        "",
+        "VRAM: pico de `torch.cuda.max_memory_reserved()` del proceso del agente (cerebro, "
+        "embeddings del RAG y contexto) en las dos tareas de cribado, las de contexto más largo "
+        "(`scripts/final/medir_vram.sh`, `reports/final/vram.json`). †: la MIG que el servicio "
+        "del curso reserva para el 27B, no medida por nosotros. «—»: no medida.",
         "",
         "## Ablaciones",
         "",
