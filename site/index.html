@@ -94,7 +94,7 @@
       operación. Cada cifra sale de un motor de reglas y un auditor rechaza las que no.</p>
     <div class="cta">
       <a href="https://github.com/santimartinez1717/dgm-arca">Código en GitHub</a>
-      <a class="ghost" href="https://github.com/santimartinez1717/dgm-arca/blob/main/docs/final/informe.md">Informe técnico</a>
+      <a class="ghost" href="https://github.com/santimartinez1717/dgm-arca/blob/main/docs/final/informe.pdf">Informe técnico (PDF)</a>
     </div>
   </div>
 </header>
@@ -197,7 +197,7 @@ curl -s localhost:8000/agent -H 'content-type: application/json' -d '{
   "brain": "base", "max_steps": 10}'
 
 uv run python -m agent.ui                 # visor de trazas: pensamiento, acción, palancas y auditor</pre>
-  <p class="note">El cerebro <code>rlm</code> necesita el adaptador GRPO 2 en <code>rlm/weights/grpo2_lora</code>; sin él, <code>/agent</code> responde con el modelo base y lo indica en <code>model</code>.
+  <p class="note">En <code>/agent</code>, el cerebro <code>rlm</code> es el 1,7B con SFT de trazas del agente (<code>rlm/weights/agent_sft_lora</code>, público en Hugging Face: <code>berordas/umbral-qwen3-1.7b-agent-sft-lora</code>); sin él, responde el modelo base y lo indica en <code>model</code>. Los cerebros <code>big</code> y <code>big_thinking</code> (Qwen3.8-27B) necesitan <code>UMBRAL_BIG_URL</code>, <code>UMBRAL_BIG_MODEL</code> y <code>UMBRAL_BIG_KEY</code> en <code>.env</code>.
     Cada cifra de esta página tiene su entrada en
     <a href="https://github.com/santimartinez1717/dgm-arca/blob/main/EXPERIMENTS.md">EXPERIMENTS.md</a>
     y su tabla en <a href="https://github.com/santimartinez1717/dgm-arca/blob/main/reports/final/resultados.md">reports/final/resultados.md</a>.</p>
