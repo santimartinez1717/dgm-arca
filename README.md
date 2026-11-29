@@ -56,7 +56,26 @@ Banco de 24 tareas en 9 categorías, cada una con su comprobación automática. 
 esperadas las calcula el motor, no están escritas a mano. Tabla completa (con ablaciones,
 categorías y McNemar) en [`reports/final/resultados.md`](reports/final/resultados.md).
 
-{{TABLA_README}}
+| Sistema | Éxito | IC 95 % | c€/tarea |
+|---|---|---|---|
+| Qwen3-1.7B base | 6/24 | 12–45 % | 0,26 |
+| 1,7B GRPO 2 (fase 1) | 2/24 | 2–26 % | 0,36 |
+| 1,7B + SFT con trazas del agente | 7/24 | 15–49 % | 0,46 |
+| **Qwen3.8-27B** (sin entrenar) | **21/24** (2.ª pasada: 18) | 69–96 % | 2,37 |
+| Qwen3.8-27B thinking | 22/24 | 74–98 % | 5,09 |
+| CodeAct · 1,7B base | 0/24 | 0–14 % | 2,72 |
+| Multiagente · 27B (sintetizador con 6 pasos) | 22/24 | 74–98 % | 2,58 |
+| Multiagente · el 27B planifica, el 1,7B ejecuta | 12/24 | 31–69 % | 5,43 |
+
+**Lo que aprendimos:**
+
+- **Escalar gana a entrenar.** 21 frente a 7 (McNemar p = 0,001), por unas 5 veces el coste.
+- **Entrenar para el formato equivocado empeora el agente.** El GRPO que sube del 10 al 47 % en
+  problemas sueltos baja al 8 % dentro del bucle.
+- **El auditor no sube el éxito: garantiza la procedencia.** Sin él, 21 de 24 respuestas del 27B
+  llevan alguna cifra que ninguna herramienta calculó; con él, 1.
+- **El multiagente no mejora al 27B solo** (22 frente a 21), pero que el 27B planifique sube al
+  1,7B de 7 a 12. Su primer fallo era el presupuesto del sintetizador, no el reparto.
 
 ![Éxito frente a coste](reports/final/pareto.png)
 

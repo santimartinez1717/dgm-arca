@@ -141,6 +141,7 @@
     <li><b>Escalar gana a entrenar.</b> El Qwen3.8-27B sin entrenar resuelve 21 de 24 tareas; el mejor 1,7B, 7 (McNemar p = 0,001). Cuesta unas 5 veces más por tarea y ocupa media H200.</li>
     <li><b>El auditor no sube el éxito: garantiza la procedencia.</b> Sin él, el 27B acierta casi lo mismo, pero entrega 21 de 24 respuestas con alguna cifra calculada «de cabeza». Con él, 1.</li>
     <li><b>Entrenar para el formato correcto importa más que entrenar.</b> El GRPO de la fase 1 empeora al agente (2/24): aprendió a responder sin tools. Un SFT con trazas del propio agente lo recupera (7/24).</li>
+    <li><b>El multiagente no mejora al 27B solo</b> (22 frente a 21 de 24), pero que el 27B planifique sube al 1,7B de 7 a 12. Su primer fallo era el presupuesto del sintetizador (3 pasos), no el reparto: con 6, de 17 a 22.</li>
     <li><b>CodeAct no funciona a 1,7B:</b> 0/24 frente a 6/24 del agente JSON (McNemar p = 0,031), con unos cuatro errores de Python por tarea.</li>
     <li><b>El auditor no busca subir el éxito:</b> garantiza que ninguna cifra entregada salga del modelo.</li>
   </ul>
